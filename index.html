@@ -714,8 +714,9 @@ setInterval(()=>{
 },1000);
 // ===== アプリの中で曲を流す。曲ごとに止めた場所を覚えて、次は続きから（2026-11-27 本人の希望） =====
 const AU = $("au"); let auId = null;
-function auPos(id){ return +(getJ("shugyo-aupos",{})[id]||0); }
-function auSave(){ if(!auId) return; const o=getJ("shugyo-aupos",{}); o[auId]=AU.ended?0:Math.floor(AU.currentTime); setJ("shugyo-aupos",o); }
+// 続きから流すのは、止めてから6時間以内だけ。それより前なら最初から（2026-12-05 本人「途中から始まった」）
+function auPos(id){ const v=getJ("shugyo-aupos",{})[id]; if(Array.isArray(v)) return (Date.now()-v[1]<6*3600e3)? +v[0]||0 : 0; return 0; }
+function auSave(){ if(!auId) return; const o=getJ("shugyo-aupos",{}); o[auId]=AU.ended?0:[Math.floor(AU.currentTime),Date.now()]; setJ("shugyo-aupos",o); }
 const mmss = s => { s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+":"+pad(s%60); };
 function pbarUpd(){ $("pPlay").textContent = AU.paused? (AU.currentTime>5?"▶ 続きから":"▶ 流す") : "⏸ 止める"; $("pNow").textContent=mmss(AU.currentTime); if(isFinite(AU.duration)){ $("pAll").textContent=mmss(AU.duration); $("pSeek").max=Math.floor(AU.duration); } $("pSeek").value=Math.floor(AU.currentTime); }
 function playTrack(id){
@@ -775,7 +776,7 @@ function karaBuild(){
   if(!lyrCur){ return; }
   if(LYR===null){ box.innerHTML='<p class="knone">歌詞を読みこみ中…</p>'; return; }
   const txt=LYR[lyrCur];
-  if(!txt){ box.innerHTML='<p class="knone">この曲の歌詞は、まだ入っていません。</p>'+(lyrCur==="songs/k37.mp4"?'<p class="knone"><a href="https://claude.ai/artifact/1Gj8CeongyXRQWFriS9C9r" target="_blank" rel="noopener">歌詞ナビを開く ↗</a></p>':""); return; }
+  if(!txt){ box.innerHTML='<p class="knone">この曲の歌詞は、まだ入っていません。</p>'+""; return; }
   const tm=TIM[lyrCur], lines=tm? tm.map(x=>x[1]) : txt.split("\n");
   const sungIdx=lines.map((l,i)=>(l.trim()&&!isSub(l))?i:-1).filter(i=>i>=0);
   const D=isFinite(AU.duration)&&AU.duration>0? AU.duration : 300;
