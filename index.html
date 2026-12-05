@@ -623,7 +623,8 @@ const IC_YT = '<svg class="mini" viewBox="0 0 24 24" fill="currentColor" aria-la
 function cntHtml(it){
   const g=goal(it), p=progress(it.id), run=tm[it.id]&&tm[it.id].run&&!done.has(it.id);
   // 音声つきの修行は、右のボタンで直接流す・止める（2026-12-05 本人「右上に再生ボタン。音声がついているものは全部」）
-  if((it.au||it.gpl) && !done.has(it.id)){ const on = it.gpl? (gplOn&&!AU.paused) : (auId===it.id&&!AU.paused);
+  // 2026-12-06 本人「五体投地は音楽とタイマーを別に」：五体投地の右のボタンはタイマー。音楽は中のボタンで
+  if(it.au && !it.gpl && !done.has(it.id)){ const on = it.gpl? (gplOn&&!AU.paused) : (auId===it.id&&!AU.paused);
     return `<button class="cnt${on?" run":""}" data-act="${it.gpl?"gpl":"au"}" data-id="${it.id}" type="button" aria-label="${on?"止める":"流す"}"><i class="pl">${on?IC_PAUSE:IC_PLAY}</i><span>${on?"流れています":"流す"}</span></button>`; }
   if(g.u==="分") return `<button class="cnt${run?" run":""}" data-act="timer" data-id="${it.id}" type="button" aria-label="${run?"止める":"計る"}"><i class="pl">${run?IC_PAUSE:IC_PLAY}</i><b data-t="${it.id}">${p}</b><span>/${g.n}分</span></button>`;
   return `<button class="cnt" data-act="inc" data-id="${it.id}" type="button" aria-label="1回ふやす"><b>${p}</b><span>/${g.n}${g.u}</span></button>`;
@@ -658,7 +659,7 @@ function cardHtml(it, curId){
   const acts = [
     it.pl && !plOn && !done.has("uta") && plSaved()? `<button class="go" data-act="plr" type="button">⏯ 続きから（${esc(SONGS[plSaved().q[plSaved().i]].t)}）</button>`:"",
     it.pl? `<button class="go" data-act="pl" data-m="band" type="button">🚶 カイラスバンドをランダム</button><button class="full" data-act="pl" data-m="seq" type="button">▶ 順番に流す</button><button class="full" data-act="pl" data-m="rand" type="button">🔀 ランダムで流す</button>`:"",
-    it.gpl? `<button class="go" data-act="gpl" type="button">▶ いつものプレイリスト＋45分タイマー</button>${getJ("shugyo-gpl",null)?`<button class="full" data-act="gplr" type="button">⏯ プレイリストを続きから</button>`:""}<p class="offp">${GPL.map((x,i)=>(i+1)+". "+esc(x.t)).join("<br>")}</p>`:"",
+    it.gpl? `<button class="go" data-act="timer" data-id="${it.id}" type="button">⏱ ${goal(it).n}分タイマーを始める</button><button class="full" data-act="gpl" type="button">${gplOn&&!AU.paused?"⏸ プレイリストを止める":"♪ いつものプレイリストを流す"}</button>${getJ("shugyo-gpl",null)&&!(gplOn&&!AU.paused)?`<button class="full" data-act="gplr" type="button">⏯ プレイリストを続きから</button>`:""}<p class="offp">${GPL.map((x,i)=>(i+1)+". "+esc(x.t)).join("<br>")}</p>`:"",
     it.au? `<button class="full" data-act="au" data-id="${it.id}" type="button">♪ アプリで流す${auPos(it.id)>5?"（続きから）":""}</button>`:"",
     false&&it.yt? `<a class="ytb" href="${esc(it.yt)}" target="_blank" rel="noopener">${IC_PLAY.replace("<svg","<svg width=18 height=18")}YouTubeで流す</a>`:"",
     false&&it.lyr? `<a class="lnk" href="${esc(it.lyr)}" target="_blank" rel="noopener">歌詞ナビ</a>`:"",
@@ -752,7 +753,7 @@ $("list").addEventListener("click",e=>{
   const id=b.dataset.id, act=b.dataset.act;
   if(act==="open"){ openId = openId===id? null : id; render(); return; }
   if(act==="au"){ if(auId===id && !AU.paused){ AU.pause(); } else playTrack(id); setTimeout(render,100); return; }
-  if(act==="gpl"||act==="gplr"){ if(gplOn && !AU.paused && b.classList.contains("cnt")){ AU.pause(); setTimeout(render,100); return; } gplStart(act==="gplr"||(b.classList.contains("cnt")&&!!getJ("shugyo-gpl",null))); return; }
+  if(act==="gpl"||act==="gplr"){ if(gplOn && !AU.paused && (b.classList.contains("cnt")||act==="gpl")){ AU.pause(); setTimeout(render,100); return; } gplStart(act==="gplr"||(b.classList.contains("cnt")&&!!getJ("shugyo-gpl",null))); return; }
   if(act==="read"){ readOpen(id); return; }
   if(act==="bank"){ bankToggle(id); render(); return; }
   if(act==="nowpin"){ setJ("shugyo-pin",{d:T,id}); openId=null; render(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(_){} return; }
@@ -853,8 +854,7 @@ function gplPlay(i,startAt){ auSave(); auId=null; plOn=false; gplOn=true; gplI=i
 function gplSave(){ if(gplOn) setJ("shugyo-gpl",{i:gplI,t:AU.ended?0:Math.floor(AU.currentTime)}); }
 AU.addEventListener("ended",()=>{ if(gplOn){ if(gplI+1<GPL.length) gplPlay(gplI+1); else { gplOn=false; setJ("shugyo-gpl",null); } } });
 AU.addEventListener("pause",gplSave);
-function gplStart(resume){ const sv=getJ("shugyo-gpl",null); if(resume&&sv) gplPlay(sv.i,sv.t); else gplPlay(0);
-  if(!done.has("gotai")){ const t=tm.gotai||(tm.gotai={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart("gotai"); } }
+function gplStart(resume){ const sv=getJ("shugyo-gpl",null); if(resume&&sv) gplPlay(sv.i,sv.t); else gplPlay(0); setTimeout(render,100); }
 function plStart(mode, from){
   let q=SONGS.map((_,i)=>i);
   // カイラスバンドだけをランダムに（2026-12-05 本人「歩きながら歌える」）
@@ -1026,7 +1026,6 @@ $("tbBig").addEventListener("click",()=>{ const id=$("tbar").dataset.id; if(id) 
 $("tbInfo").addEventListener("click",()=>{ const id=$("tbar").dataset.id; if(id) focusOpen(id); });
 function focusDone(id,quiet){
   if(tm[id]&&tm[id].rang) quiet=true;
-  if(id==="gotai" && gplOn){ setTimeout(()=>{ if(gplOn){ AU.pause(); gplOn=false; } },4000); }
   if(quiet){ try{ TAU.pause(); }catch(e){} if(focusId===id && !$("focus").hidden){ $("fcMsg").hidden=false; focusTick(); setTimeout(()=>{ if(focusId===id && !$("focus").hidden) focusClose(); },6000); } else focusTick(); return; }
   // 2026-12-05 馬歩で鳴らなかった：長い無音ファイルの読み込みが遅れ、鈴の位置まで届く前に止めていた。届いていなければ画面の鈴で鳴らす
   let tauAt=0; try{ tauAt=TAU.currentTime; }catch(e){}
