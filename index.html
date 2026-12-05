@@ -68,6 +68,10 @@ h1{font-family:var(--f-round)!important}
 .fcnum b{font:700 clamp(3rem,16vw,4.6rem)/1 var(--f-round);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .fcnum small{color:#aaa5c4;font-size:.9rem}
 .fchint{font-size:.72rem!important;opacity:.6}
+.dhint{margin:2px 4px 6px;font-size:.75rem;color:#aaa5c4;text-align:center}
+.card.lift{transform:scale(1.03);box-shadow:0 12px 30px rgba(0,0,0,.55);outline:2px solid #e8bf5a;position:relative;z-index:5;transition:transform .12s}
+body.dragging{user-select:none;-webkit-user-select:none}
+.card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .fcadj{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,360px)}
 .fcadj button{min-height:48px;border-radius:14px;border:1.5px solid #2c3360;background:#1b2147;color:#f4eddc;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
 .fcadj button:active{background:#2a3470}
@@ -432,6 +436,9 @@ const READ = {
   guruyoga: {t:"グルヨーガのマントラ", note:"グルヨーガのマントラ（朝 3回）。メモ帳より。", parts:[{p:[{m:"オーム　アー　フーム\nヴァジュラ　グル　パドマ　シッディ　フーム"}]}]},
   sanmu: {t:"四無量心の念正智の詞章", note:"四無量心の念正智の詞章（1日7回のまとまりごとに1回）。メモ帳より。", parts:[{p:["「わたしが今なしている行為は、四無量心に基づいているだろうか？","わたしが今なしている行為は、衆生を利しているだろうか？","わたしのすべての行為が、すべての魂を利しますように。」"]}]},
   sange: {t:"懺悔の瞑想の詞章", note:"懺悔の瞑想の詞章。メモ帳より。", parts:[{p:["「ああ今まで、真理に巡り会うことのできなかった私は","魔のささやきにそそのかされ、十悪をおかし、","菩薩としての約束を破り、グルとの契約を破ってきた。","その結果、今生では、いまだ覚醒に至ることができず、カルマによって苦しめられている。","今より、私のなした悪業のすべてを告白し、悔い改め、","二度と同じ過ちを犯しませぬゆえ、","どうぞカルマを消滅してください。」"]}]},
+  // 空性のマントラ1・2（2026-12-06 本人「メモ帳にマントラと日本語がある」）。メモ帳「第三弾2026」より
+  ku1: {t:"空性のマントラ１", note:"空性のマントラ１（3回）。メモ帳より。", parts:[{p:[{m:"オーム\nスワバーヴァシュッダーハ\nサルヴァダルマーハ\nスワバーヴァシュッドー　ハム"},"意味：わたしの本性は清浄であり、すべての現象の本性も清浄である。","ことばごとの意味","オーム","スワバーヴァ＝わたしの本性","シュッダーハ＝清浄な","サルヴァ＝すべての","ダルマーハ＝現象","スワバーヴァ＝本性","シュッドー＝清浄","ハム＝わたし"]}]},
+  ku2: {t:"空性のマントラ２", note:"空性のマントラ２（3回）。メモ帳より。", parts:[{p:[{m:"オーム　シューンヤター　ジュニャーナ\nヴァジュラスワバーヴァ　アートマコ　ハム"},"意味：わたしは空性と叡智のヴァジュラの本性にほかならない。","ことばごとの意味","オーム","シューンヤター＝空性","ジュニャーナ＝叡智","ヴァジュラスワバーヴァ＝金剛の本性","アートマコ＝本性","ハム＝わたしである"]}]},
   kie: {t:"帰依の集会樹の詞章", note:"五体投地は、この詞章を3回唱えてから1回投地します。メモ帳より。", parts:[{p:[{m:"グルと三宝と自性菩提心と\n心の本性のマンダラに\n覚醒の精髄を得るその日まで\n深く帰依し奉ります"}]}]},
   sandan: {t:"賛嘆の詞章", note:"賛嘆の詞章（目標1000回）。メモ帳より。", parts:[{p:[{m:"オーム　アー　フーム"},"ホー　私は私の偉大なる功徳に感謝いたします。","もしこの世に真理というものが存在していなかったならば、私は真理に巡り会うことができませんでした。","しかし、たとえ真理というものがこの世に存在していたとしても、私に身口意の功徳がなかったならば、私は真理に巡り会うことができなかったのです。","この現象界に真理の法輪をお残しになったシヴァ大神、およびブッダ方に感謝いたします。","そして真理の法をお説きになり、模範をお見せくださるグルに感謝いたします。","また、私、雄一に、無始の過去より今生の今まで、身口意における功徳と真理をお説きくださった数々の大師に感謝いたします。"]}]},
   kunsan: {note:"クンサン・ラマの教え 第一部 第二章「無常」。下はクロのまとめです。見出しを押すと開きます。", parts:[
@@ -557,7 +564,9 @@ const progress = id => { const g=goal(ITEM.get(id)); if(done.has(id)) return g.n
 const buildHist = ()=>{ const h={}; const d0=new Date(); for(let k=1;k<=28;k++){ const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-k); const o=getJ("shugyo-at-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()), null); if(o) Object.keys(o).forEach(id=>{ (h[id]=h[id]||[]).push(o[id]); }); } return h; };
 let HIST = buildHist();
 function usual(id){ const a=HIST[id]; if(!a||a.length<3) return null; const s=[...a].sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; }
-function learned(arr){ let prev=-1; const key=new Map(); FLEX.forEach(f=>{ const u=usual(f.id); const k=(u==null)? prev+0.001 : u; key.set(f.id,k); prev=k; }); return [...arr].sort((a,b)=>key.get(a.id)-key.get(b.id)); }
+// 2026-12-06 本人「長押しで上に下に移動。iPhoneのホーム画面みたいに」：自分で並べた順があれば、それを使う
+function learned(arr){ const my=getJ("shugyo-myorder",null); if(Array.isArray(my)&&my.length){ const ix=new Map(my.map((id,i)=>[id,i])); const base=new Map(FLEX.map((f,i)=>[f.id,i])); const k=id=> ix.has(id)? ix.get(id) : 1000+base.get(id); return [...arr].sort((a,b)=>k(a.id)-k(b.id)); }
+  let prev=-1; const key=new Map(); FLEX.forEach(f=>{ const u=usual(f.id); const k=(u==null)? prev+0.001 : u; key.set(f.id,k); prev=k; }); return [...arr].sort((a,b)=>key.get(a.id)-key.get(b.id)); }
 const gone = id => done.has(id) || skipped.has(id);
 
 function order(nowMin){
@@ -570,6 +579,9 @@ function order(nowMin){
   let li=0;
   flex.forEach(f=>{ while(li<later.length && toMin(later[li].time)<t+f.min){ const L=later[li++]; const at=Math.max(t,toMin(L.time)); seq.push({...L,at}); t=at+L.min; } seq.push({...f,at:t}); t+=f.min; });
   while(li<later.length){ const L=later[li++]; const at=Math.max(t,toMin(L.time)); seq.push({...L,at}); t=at+L.min; }
+  // 2026-12-06 本人「今これを変えたい時がある」：「これを今これに」で選んだ物を先頭へ（その日だけ）
+  const pin=getJ("shugyo-pin",null);
+  if(pin&&pin.d===T){ const k=seq.findIndex(x=>x.id===pin.id); if(k>0){ const [x]=seq.splice(k,1); seq.unshift(x); let tt=nowMin; seq.forEach(y=>{ y.at=tt; tt+=y.min; }); t=tt; } }
   return {seq,end:t};
 }
 
@@ -608,7 +620,7 @@ const snorm = t => String(t).normalize("NFKC").replace(/[ァ-ヶ]/g,c=>String.fr
 function songsHtml(){ const q=snorm(sQ); return `<details class="sbox"${sOpen?" open":""}><summary>曲の一覧（${SONGS.length}曲）・押すとその曲から流れます</summary><input class="sq" type="search" enterkeyhint="search" placeholder="🔍 曲名でさがす（ひらがなでもOK）" value="${esc(sQ)}" aria-label="曲名でさがす"><div class="slist">`+SONGS.map((x,i)=>`<button class="sitem${plOn&&plQ[plI]===i?" on":""}" data-act="pls" data-k="${i}" data-n="${esc(snorm(x.t))}" type="button"${q&&!snorm(x.t).includes(q)?" hidden":""}><span>${i+1}. ${esc(x.t)}</span><small>${fmtS(x.s)}</small></button>`).join("")+`<p class="snone"${q&&!SONGS.some(x=>snorm(x.t).includes(q))?"":" hidden"}>見つかりませんでした</p></div></details>`; }
 document.addEventListener("input",e=>{ if(!e.target.classList||!e.target.classList.contains("sq")) return; sQ=e.target.value; const q=snorm(sQ), box=e.target.nextElementSibling; let n=0; box.querySelectorAll(".sitem").forEach(b=>{ const hit=!q||b.dataset.n.includes(q); b.hidden=!hit; if(hit) n++; }); const no=box.querySelector(".snone"); if(no) no.hidden=n>0; });
 document.addEventListener("toggle",e=>{ if(e.target.classList&&e.target.classList.contains("sbox")) sOpen=e.target.open; },true);
-const NAME2READ = {"グルヨーガのマントラ":"guruyoga","四無量心の念正智の詞章":"sanmu"};
+const NAME2READ = {"グルヨーガのマントラ":"guruyoga","四無量心の念正智の詞章":"sanmu","空性のマントラ1":"ku1","空性のマントラ2":"ku2","空性のマントラ１":"ku1","空性のマントラ２":"ku2"};
 const readKey = it => READ[it.id]? it.id : (NAME2READ[it.name] || (it.id==="gotai"? "kie" : null));
 function cardHtml(it, curId){
   const isD=done.has(it.id), isS=skipped.has(it.id), u=usual(it.id);
@@ -626,9 +638,10 @@ function cardHtml(it, curId){
     // 押し忘れた時のため、済にした時刻を直せる（2026-12-05 本人から）。寝る前のまとまりは「寝た時刻」の自動入力にも使われる
     isD? `<label class="stampEd">🕒 済にした時刻<input type="time" data-stamp="${it.id}" value="${stamp[it.id]!=null?fmt(stamp[it.id]):""}"></label>`:"",
     isD && !getJ("shugyo-pre-"+T,[]).includes(it.id)? `<button class="full" data-act="bank" data-id="${it.id}" type="button">${bankHas(it.id)?"💰 明日の分も済（押すと取り消し）":"💰 明日の分も済にする（貯金）"}</button>`:"",
+    (!isD&&!isS&&curId!==it.id)? `<button class="full" data-act="nowpin" data-id="${it.id}" type="button">⬆ これを「今これ」にする</button>`:"",
     (isD||isS)? `<button class="ghost" data-act="undo" data-id="${it.id}" type="button">もどす</button>` : `<button class="ghost" data-act="skip" data-id="${it.id}" type="button">今日は飛ばす</button>`
   ].join("");
-  return `<div class="card${isD?" done":""}${isS?" skip":""}${openId===it.id?" open":""}${curId===it.id?" cur":""}">
+  return `<div class="card${isD?" done":""}${isS?" skip":""}${openId===it.id?" open":""}${curId===it.id?" cur":""}" data-card="${it.id}" data-sec="${it.fixed?"x":it.am?"am":"pm"}">
     <div class="row">
       <button class="chk" data-act="chk" data-id="${it.id}" type="button" aria-label="${isD?"済をはずす":"済にする"}"><i>${IC_CHK}</i></button>
       <button class="main" data-act="open" data-id="${it.id}" type="button" aria-expanded="${openId===it.id}"><span class="dot" style="background:${COLOR(it)}"></span><span class="nm">${esc(it.name)}${sub?`<small>${sub}</small>`:""}</span>${readKey(it)?'<span class="rbadge">読む</span>':""}${it.id==="f05_0"?'<span class="rbadge">馬歩</span>':""}</button>
@@ -639,6 +652,7 @@ function cardHtml(it, curId){
 }
 
 function render(){
+  if(document.body.classList.contains("dragging")) return;
   const d=new Date(), nowMin=d.getHours()*60+d.getMinutes();
   $("clock").textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+fmt(nowMin);
   const {seq,end}=order(nowMin), first=seq[0];
@@ -667,12 +681,29 @@ function render(){
     });
   } else {
     const L=learned(FLEX), am=L.filter(f=>f.am), pm=L.filter(f=>!f.am);
-    h+=`<div class="sec">朝<span style="font-weight:500;font-size:.85rem">（11時までに）</span></div>`+am.map(it=>cardHtml(it,cur)).join("");
+    h+=`<p class="dhint">長押ししたまま上下に動かすと、並べかえられます</p><div class="sec">朝<span style="font-weight:500;font-size:.85rem">（11時までに）</span></div>`+am.map(it=>cardHtml(it,cur)).join("");
     h+=`<div class="sec">夕方・夜</div>`+pm.map(it=>cardHtml(it,cur)).join("");
   }
   $("list").innerHTML=h;
 }
 
+// 長押しで並べかえ（時間指定なしのタブ）
+{ let lp=null, drag=null, sx=0, sy=0, justDragged=false;
+  const L=$("list");
+  const end=()=>{ clearTimeout(lp); lp=null; if(!drag) return; const el=drag; drag=null; el.classList.remove("lift"); document.body.classList.remove("dragging");
+    const ids=[...L.querySelectorAll("[data-card]")].filter(c=>c.dataset.sec!=="x").map(c=>c.dataset.card);
+    if(ids.length){ setJ("shugyo-myorder",ids); } justDragged=true; setTimeout(()=>{ justDragged=false; render(); },60); };
+  L.addEventListener("pointerdown",e=>{ if(tab!=="flex") return; const c=e.target.closest("[data-card]"); if(!c||c.dataset.sec==="x"||c.classList.contains("open")) return; sx=e.clientX; sy=e.clientY;
+    clearTimeout(lp); lp=setTimeout(()=>{ lp=null; drag=c; c.classList.add("lift"); document.body.classList.add("dragging"); try{ navigator.vibrate&&navigator.vibrate(20); }catch(_){} },450); });
+  L.addEventListener("pointermove",e=>{ if(lp && (Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)){ clearTimeout(lp); lp=null; } if(!drag) return;
+    const over=document.elementFromPoint(e.clientX,e.clientY); const t=over&&over.closest("[data-card]"); if(!t||t===drag||t.dataset.sec!==drag.dataset.sec) return;
+    const r=t.getBoundingClientRect(); if(e.clientY<r.top+r.height/2) t.before(drag); else t.after(drag); });
+  ["pointerup","pointercancel"].forEach(ev=>L.addEventListener(ev,end));
+  document.addEventListener("touchmove",e=>{ if(drag){ e.preventDefault(); const p=e.touches[0]; L.dispatchEvent(new PointerEvent("pointermove",{clientX:p.clientX,clientY:p.clientY,bubbles:true})); } },{passive:false});
+  document.addEventListener("touchend",()=>{ if(drag) end(); });
+  L.addEventListener("click",e=>{ if(justDragged){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+  L.addEventListener("contextmenu",e=>{ if(tab==="flex") e.preventDefault(); });
+}
 $("list").addEventListener("click",e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const id=b.dataset.id, act=b.dataset.act;
@@ -681,6 +712,7 @@ $("list").addEventListener("click",e=>{
   if(act==="gpl"||act==="gplr"){ if(gplOn && !AU.paused && b.classList.contains("cnt")){ AU.pause(); setTimeout(render,100); return; } gplStart(act==="gplr"||(b.classList.contains("cnt")&&!!getJ("shugyo-gpl",null))); return; }
   if(act==="read"){ readOpen(id); return; }
   if(act==="bank"){ bankToggle(id); render(); return; }
+  if(act==="nowpin"){ setJ("shugyo-pin",{d:T,id}); openId=null; render(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(_){} return; }
   if(act==="pl"){ plStart(b.dataset.m); return; }
   if(act==="plr"){ plResume(); return; }
   if(act==="pls"){ plStart("seq", +b.dataset.k); return; }
