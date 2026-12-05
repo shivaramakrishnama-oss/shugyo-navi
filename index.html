@@ -245,7 +245,15 @@ details.box[open]>summary::after{content:"－"}
 .numin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .numin input{width:96px;min-height:48px;font:inherit;font-size:20px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:center}
 .numin span{color:var(--sub);font-size:.85rem}
-.numwrap{display:flex;flex-direction:column;gap:8px}
+.numwrap{display:flex;flex-direction:column;gap:10px;padding:4px 0}
+.nlab{font-size:.85rem;color:var(--sub)}
+.nstep{display:flex;align-items:center;gap:12px}
+.nb{min-width:76px;min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.nb:active{background:#2a3470}
+.nval{flex:1;text-align:center;line-height:1.1}
+.nval b{display:block;font-size:2.4rem;font-variant-numeric:tabular-nums}
+.nval span{font-size:.85rem;color:var(--sub)}
+.nsl{width:100%;height:36px;accent-color:#e8bf5a}
 .quick{display:flex;gap:8px;flex-wrap:wrap}
 .qb{min-height:48px;min-width:72px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums}
 .qb.all{flex:1;border-color:var(--done);color:var(--done)}
@@ -605,10 +613,14 @@ function cntHtml(it){
 }
 // 回数を数字で入れる（108回など。2026-11-30 本人の希望）
 // 分の項目も数字で入れられるように。よく使う量は1回押すだけ（2026-12-04 本人「時間の入力をやりやすく」）
+// 2026-12-06 本人「途中の時間を入れる所、もっと直感的に」：大きな数字を −／＋ で変えるか、つまみを横に動かす。入れるボタンは無し（動かすとすぐ保存）
 function numHtml(it){ const g=goal(it); if(g.n<=1) return ""; const p=progress(it.id), isMin=g.u==="分";
-  const steps = isMin? (g.n>=30?[5,10]:[1,5]) : (g.n>21?[10,1]:[]);
-  const quick = steps.map(k=>`<button class="qb" data-act="addn" data-k="${k}" data-id="${it.id}" type="button">＋${k}${isMin?"分":""}</button>`).join("");
-  return `<div class="numwrap"><div class="numin"><input type="number" inputmode="numeric" min="0" max="${g.n}" value="${p}" data-n="${it.id}" aria-label="${isMin?"やった分数":"回数"}"><span>/${g.n}${g.u}</span><button class="full" data-act="setn" data-id="${it.id}" type="button">入れる</button></div><div class="quick">${quick}${done.has(it.id)?"":`<button class="qb all" data-act="addn" data-k="all" data-id="${it.id}" type="button">ぜんぶ（${g.n}${g.u}）</button>`}</div></div>`; }
+  const st = isMin? (g.n>=30?5:1) : (g.n>21?10:1);
+  return `<div class="numwrap"><div class="nlab">途中までやった${isMin?"時間":"回数"}</div>
+  <div class="nstep"><button class="nb" data-act="addn" data-k="-${st}" data-id="${it.id}" type="button" aria-label="${st}${g.u}へらす">−${st}</button>
+  <div class="nval"><b data-slv="${it.id}">${p}</b><span>${g.u} / ${g.n}${g.u}</span></div>
+  <button class="nb" data-act="addn" data-k="${st}" data-id="${it.id}" type="button" aria-label="${st}${g.u}ふやす">＋${st}</button></div>
+  <input class="nsl" type="range" min="0" max="${g.n}" step="1" value="${p}" data-sl="${it.id}" aria-label="${isMin?"やった分数":"回数"}"></div>`; }
 function readHtml(id){
   const r=READ[id]; if(!r) return "";
   const ph = q => typeof q==="string"? `<p>${esc(q)}</p>` : q.m? `<p class="mantra">${esc(q.m).replace(/\n/g,"<br>")}</p>` : `<img class="rimg" src="${esc(q.img)}" alt="${esc(q.alt||"")}">`;
@@ -687,13 +699,17 @@ function render(){
   $("list").innerHTML=h;
 }
 
+// つまみ：動かしている間は数字だけ変え、離したら保存
+$("list").addEventListener("input",e=>{ const r=e.target.closest("input[data-sl]"); if(!r) return; const v=document.querySelector('[data-slv="'+r.dataset.sl+'"]'); if(v) v.textContent=r.value; });
+$("list").addEventListener("change",e=>{ const r=e.target.closest("input[data-sl]"); if(!r) return; const id=r.dataset.sl, g=goal(ITEM.get(id)); let v=Math.max(0,Math.min(g.n,parseInt(r.value,10)||0));
+  if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); r.blur(); save(); render(); });
 // 長押しで並べかえ（時間指定なしのタブ）
 { let lp=null, drag=null, sx=0, sy=0, justDragged=false;
   const L=$("list");
   const end=()=>{ clearTimeout(lp); lp=null; if(!drag) return; const el=drag; drag=null; el.classList.remove("lift"); document.body.classList.remove("dragging");
     const ids=[...L.querySelectorAll("[data-card]")].filter(c=>c.dataset.sec!=="x").map(c=>c.dataset.card);
     if(ids.length){ setJ("shugyo-myorder",ids); } justDragged=true; setTimeout(()=>{ justDragged=false; render(); },60); };
-  L.addEventListener("pointerdown",e=>{ if(tab!=="flex") return; const c=e.target.closest("[data-card]"); if(!c||c.dataset.sec==="x"||c.classList.contains("open")) return; sx=e.clientX; sy=e.clientY;
+  L.addEventListener("pointerdown",e=>{ if(tab!=="flex") return; const c=e.target.closest("[data-card]"); if(!c||c.dataset.sec==="x"||c.classList.contains("open")||e.target.closest("input")) return; sx=e.clientX; sy=e.clientY;
     clearTimeout(lp); lp=setTimeout(()=>{ lp=null; drag=c; c.classList.add("lift"); document.body.classList.add("dragging"); try{ navigator.vibrate&&navigator.vibrate(20); }catch(_){} },450); });
   L.addEventListener("pointermove",e=>{ if(lp && (Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)){ clearTimeout(lp); lp=null; } if(!drag) return;
     const over=document.elementFromPoint(e.clientX,e.clientY); const t=over&&over.closest("[data-card]"); if(!t||t===drag||t.dataset.sec!==drag.dataset.sec) return;
@@ -718,7 +734,7 @@ $("list").addEventListener("click",e=>{
   if(act==="pls"){ plStart("seq", +b.dataset.k); return; }
   if(act==="chk"){ setDone(id, !done.has(id)); }
   else if(act==="inc"){ const g=goal(ITEM.get(id)); if(done.has(id)||g.n>21){ openId=id; render(); return; } const c=(cnt[id]||0)+1; cnt[id]=c; if(c>=g.n) setDone(id,true); }
-  else if(act==="setn"||act==="addn"){ const g=goal(ITEM.get(id)); const inp=document.querySelector('input[data-n="'+id+'"]'); let v= act==="setn"? parseInt(inp&&inp.value,10) : b.dataset.k==="all"? g.n : progress(id)+(+b.dataset.k); if(!isFinite(v)||v<0) v=0; v=Math.min(v,g.n); if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); }
+  else if(act==="setn"||act==="addn"){ const g=goal(ITEM.get(id)); const inp=document.querySelector('input[data-n="'+id+'"]'); let v= act==="setn"? parseInt(inp&&inp.value,10) : b.dataset.k==="all"? g.n : Math.round(progress(id))+(+b.dataset.k); if(!isFinite(v)||v<0) v=0; v=Math.min(v,g.n); if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); }
   else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if(id==="mabu"&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); focusOpen(id); return; }
   else if(act==="all"){ (GROUPS.get(b.dataset.grp)||[]).forEach(x=>setDone(x,true)); }
   else if(act==="skip"){ skipped.add(id); openId=null; }
