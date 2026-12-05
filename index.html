@@ -108,7 +108,7 @@ h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
 .eb{font-size:.78rem;font-weight:700;color:var(--accent)}
 .nowname{font-size:1.2rem;font-weight:700;line-height:1.4}
 .nowamt{font-size:.85rem;color:var(--sub)}
-.now{position:relative}.nowplay{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid color-mix(in oklab,var(--accent-ink) 55%,transparent);background:color-mix(in oklab,var(--accent-ink) 18%,transparent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:.9rem}.nowplay i{display:grid;place-items:center;font-style:normal;width:20px;height:20px}.nowplay svg{width:18px;height:18px}
+.now{position:relative}.nowread{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:10px 0 2px;border-radius:14px;border:1.5px solid color-mix(in oklab,var(--accent-ink) 55%,transparent);background:color-mix(in oklab,var(--accent-ink) 12%,transparent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:1rem}.nowread[hidden]{display:none!important}.nowplay{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid color-mix(in oklab,var(--accent-ink) 55%,transparent);background:color-mix(in oklab,var(--accent-ink) 18%,transparent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:.9rem}.nowplay i{display:grid;place-items:center;font-style:normal;width:20px;height:20px}.nowplay svg{width:18px;height:18px}
 #nowLabel,#nowName{padding-right:120px}
 .nowbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .go{flex:1;min-height:48px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1.05rem}
@@ -260,6 +260,7 @@ details.box[open]>summary::after{content:"－"}
     <div class="eb" id="nowLabel">今これ</div>
     <div class="nowname" id="nowName"></div>
     <div class="nowamt" id="nowAmount"></div>
+    <button class="nowread" id="nowRead" type="button" hidden>📖 文章を読む</button>
     <div class="nowbtn">
       <a class="ytb" id="nowYt" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>YouTube</a>
       <button class="go" id="goBtn" type="button">済 → 次へ</button>
@@ -690,7 +691,10 @@ $("list").addEventListener("click",e=>{
 $("tabFixed").addEventListener("click",()=>{ tab="fixed"; setJ("shugyo-tab",tab); openId=null; render(); });
 $("tabFlex").addEventListener("click",()=>{ tab="flex"; setJ("shugyo-tab",tab); openId=null; render(); });
 // 「今これ」の右上：音声つきは ▶ 流す、時間の修行は ⏱ タイマー（2026-12-05 本人「飛ばすの上に音を出せるもの・アラーム」）
-function nowPlayUi(it){ const b=$("nowPlay"); if(!it||done.has(it.id)){ b.hidden=true; return; }
+// 今これに「文章を読む」（2026-12-05 本人「瞑想系も読めるように」）
+function nowReadUi(it){ const r=$("nowRead"); const k=it&&!done.has(it.id)? readKey(it) : null; r.hidden=!k; r.dataset.id=k||""; }
+$("nowRead").addEventListener("click",e=>{ const k=e.currentTarget.dataset.id; if(k) readOpen(k); });
+function nowPlayUi(it){ nowReadUi(it); const b=$("nowPlay"); if(!it||done.has(it.id)){ b.hidden=true; return; }
   const g=goal(it); let k=null, on=false;
   if(it.gpl){ k="gpl"; on=gplOn&&!AU.paused; } else if(it.au){ k="au"; on=auId===it.id&&!AU.paused; } else if(g.u==="分"){ k="timer"; on=!!(tm[it.id]&&tm[it.id].run); }
   if(!k){ b.hidden=true; return; }
