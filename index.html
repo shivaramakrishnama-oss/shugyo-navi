@@ -274,20 +274,25 @@ details.box[open]>summary::after{content:"－"}
   </div>
   <div class="list" id="list"></div>
   <button class="ghost" id="allDayBtn" type="button">寝る前の詞章（23時）以外をぜんぶ済にする</button>
+  <button class="ghost" id="allUndoBtn" type="button" hidden style="border-color:#e8bf5a;color:#e8bf5a">↩ さっきの「ぜんぶ済」を取り消す</button>
 
 </div>
 <div class="view" id="vLog" hidden>
   <h2 class="vh">記録と予定</h2>
   <div id="yoteiBox"><!--YOTEI-START-->
   <section class="yotei" aria-label="今日と今週の予定">
-    <div class="eyebrow">今日の予定 ・ 12/5（土）</div>
-    <p class="ytoday">12:00 オンラインカイラス勉強会</p>
-    <p class="ytoday">🛕 自由修行：<em>7:00〜9:30</em>／勉強会後〜17:00／<em>19:00〜24:00</em>（勉強会前は13:20〜教室に入れる）</p>
+    <div class="eyebrow">今日の予定 ・ 12/6（日）</div>
+    <p class="ytoday"><em>11:50 湯河原に集合</em>（10:15ごろ横浜発の東海道線）→ 15:00 太極拳（〜16:00）</p>
+    <p class="ytoday">🛕 自由修行：<em>7:00〜8:00</em>／11:30〜12:30／14:30〜16:30／<em>19:30〜24:00</em>（湯河原の日なので、朝と夜が行ける時間）</p>
     <div class="eyebrow">これから</div>
     <ul class="yweek">
-      <li><b>日 12/6</b><em>11:50 湯河原に集合</em>（10:15ごろ横浜発の東海道線）→ 15:00 太極拳</li>
+      <li><b>月 12/7</b>13:30 シナテックアローズ定例 → <em>15:00 林さん定例。移動の予定があるなら今のうちに時間変更を</em> → 15:30 マヤさん定例 → 19:00 高さんちひろくんヨガ</li>
+      <li><b>水 12/9</b>15:00 マヤさん定例（第2水曜＝成瀬ヨーガのクンダリーニの日）</li>
+      <li><b>木 12/10</b>14:00 シナテックアローズ定例 → <em>15:00 林さん定例。移動の予定があるなら今のうちに時間変更を</em> → 16:00 FKJ</li>
+      <li><b>金 12/11</b>9:00 三浦先生クラス → 15:00 マヤさん定例</li>
+      <li><b>土 12/12</b>12:00 オンラインカイラス勉強会</li>
     </ul>
-    <p class="ynote">カイラスは今週、昨日（金）9:30のクラスで済み。クロが毎朝4時半に書きかえます。</p>
+    <p class="ynote">カイラスは今週、土12/12のオンライン勉強会（水曜の横浜は予定に入っていません）。クロが毎朝4時半に書きかえます。</p>
   </section>
 <!--YOTEI-END--></div>
 
@@ -707,7 +712,23 @@ $("nowPlay").addEventListener("click",e=>{ const b=e.currentTarget, id=b.dataset
   setTimeout(render,100); });
 $("goBtn").addEventListener("click",e=>{ setDone(e.currentTarget.dataset.id,true); save(); render(); });
 $("skipBtn").addEventListener("click",e=>{ skipped.add(e.currentTarget.dataset.id); save(); render(); });
-$("allDayBtn").addEventListener("click",()=>{ [...FIXED,...FLEX].forEach(it=>{ if(it.blk!=="f23" && !done.has(it.id)) setDone(it.id,true); }); save(); render(); });
+// 2026-12-06 本人「間違えて全部完了にしちゃった。戻せる？」：押す前の状態を覚えて「取り消す」ボタンを出す。まちがい防止に2回押しで実行
+const UNDO_K=()=>"navi-undo-"+T;
+function undoGet(){ try{ return JSON.parse(localStorage.getItem(UNDO_K())||"null"); }catch(e){ return null; } }
+function bulkGuess(){ const c={}; done.forEach(id=>{ const m=stamp[id]; if(m!=null) c[m]=(c[m]||0)+1; }); let best=null,n=0; Object.entries(c).forEach(([m,k])=>{ if(k>n){ n=k; best=+m; } }); return n>=5? best : null; }
+function undoUi(){ const b=$("allUndoBtn"); if(!b) return; const u=undoGet(); if(u && Date.now()-(u.w||0)<3*3600*1000){ b.hidden=false; b.textContent="↩ さっきの「ぜんぶ済」を取り消す"; return; }
+  const m=bulkGuess(); if(m!=null && T==="2026-12-06"){ b.hidden=false; b.textContent="↩ "+pad(Math.floor(m/60))+":"+pad(m%60)+"に一度に済にした物を戻す"; } else b.hidden=true; }
+let allArm=null;
+$("allDayBtn").addEventListener("click",e=>{ const b=e.currentTarget;
+  if(!allArm){ b.textContent="もう一度押すと、ぜんぶ済にします"; allArm=setTimeout(()=>{ allArm=null; b.textContent="寝る前の詞章（23時）以外をぜんぶ済にする"; },4000); return; }
+  clearTimeout(allArm); allArm=null; b.textContent="寝る前の詞章（23時）以外をぜんぶ済にする";
+  try{ localStorage.setItem(UNDO_K(),JSON.stringify({d:[...done],s:[...skipped],at:stamp,c:cnt,t:tm,w:Date.now()})); }catch(_){}
+  [...FIXED,...FLEX].forEach(it=>{ if(it.blk!=="f23" && !done.has(it.id)) setDone(it.id,true); }); save(); render(); undoUi(); });
+$("allUndoBtn").addEventListener("click",()=>{ const u=undoGet();
+  if(u){ done=new Set(u.d); skipped=new Set(u.s); stamp=u.at||{}; cnt=u.c||{}; tm=u.t||{}; try{ localStorage.removeItem(UNDO_K()); }catch(_){} }
+  else { const m=bulkGuess(); if(m==null) return; [...done].forEach(id=>{ if(stamp[id]===m) setDone(id,false); }); }
+  save(); render(); undoUi(); });
+setInterval(undoUi,5000); setTimeout(undoUi,1500);
 $("resetBtn").addEventListener("click",()=>{ done=new Set(); skipped=new Set(); stamp={}; cnt={}; tm={}; save(); render(); });
 // 計っている時間を1秒ごとに更新、目標に届いたら自動で済
 setInterval(()=>{
