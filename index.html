@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雄一の修行ナビ</title>
+<link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="修行ナビ"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#161b3d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* 2026-12-04 作り直し（本人が案1を選択）：下に4つのタブ（今日・歌・読む・記録）＋細い曲の帯
+   COLOUR: 大根の動画の色。昼＝黒板の紙の白と金（布施の棒グラフ・心のバッジ）、夜＝藍の夜空に金の光
+   TYPE: 見出し Zen Maru Gothic（やわらかい丸）、本文 Zen Kaku Gothic New */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f1e8,#0f1430);--card:light-dark(#fffdf8,#191f42);--ink:light-dark(#2b2116,#f4eddc);
+  --sub:light-dark(#7d705e,#aaa5c4);--line:light-dark(#e7dfce,#2c3360);--soft:light-dark(#efe7d6,#212854);
+  --accent:light-dark(#a8720c,#f1bb3e);--accent-ink:light-dark(#fffaf0,#1c1404);--done:light-dark(#4d8a3c,#79d39a);
+  --gold:light-dark(#e3a82b,#f1bb3e);--night:#141a3c;--yt:light-dark(#d4271d,#ff5a50);
+  --f-round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Zen Kaku Gothic New",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;overflow-x:clip;
+  padding:14px max(14px,env(safe-area-inset-right,0px)) 40px max(14px,env(safe-area-inset-left,0px))} /* 上下の安全域は外枠（:root）がすでに取っているので二重にしない 2026-12-04 */
+main{max-width:560px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+.view{display:flex;flex-direction:column;gap:14px}
+.vh{font:700 1.6rem/1.3 var(--f-round);margin:4px 0 0;letter-spacing:.02em}
+.vsub{margin:-6px 0 0;color:var(--sub);font-size:.88rem}
+h1{font-family:var(--f-round)!important}
+.hface{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--gold),0 4px 12px #0002}
+.nowname{font-family:var(--f-round)}
+.now{background:linear-gradient(160deg,var(--accent),color-mix(in oklab,var(--accent) 75%,#000))!important;color:var(--accent-ink);border:0!important;box-shadow:0 10px 24px color-mix(in oklab,var(--accent) 30%,transparent)}
+.now .eb,.now .nowamt{color:var(--accent-ink)!important;opacity:.85}
+.now .go{background:var(--accent-ink)!important;color:var(--accent)!important}
+.now .ghost{border-color:color-mix(in oklab,var(--accent-ink) 45%,transparent)!important;color:var(--accent-ink)!important}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in oklab,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px))}
+.tabbar button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;color:var(--sub);font-size:.72rem;font-weight:500}
+.tabbar button i{font-style:normal;font-size:1.3rem;line-height:1.2;filter:grayscale(1);opacity:.75}
+.tabbar button[aria-current=page]{color:var(--accent);font-weight:700}
+.tabbar button[aria-current=page] i{filter:none;opacity:1}
+.pbar{position:fixed!important;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important;z-index:31!important;border:1px solid var(--line)!important;border-radius:16px!important;padding:8px 10px!important;box-shadow:0 8px 24px #0003;max-width:540px;margin:0 auto}
+.pbar .pr,.pbar .pc{display:none!important}
+.pbar .art{width:36px;height:36px;border-radius:10px;flex:none;background:radial-gradient(circle at 50% 30%,var(--gold),color-mix(in oklab,var(--gold) 40%,var(--night)) 70%)}
+.pbar #pName{cursor:pointer;font-size:.92rem}
+.pm{width:40px;height:40px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:1rem;flex:none;display:grid;place-items:center}
+.vbody{display:flex;flex-direction:column;gap:12px}
+.utacard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.utacard .ub{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-round)}
+.utacard .ub b{font-size:1.15rem}.utacard .ub span{color:var(--sub);font-variant-numeric:tabular-nums}
+.ubar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.ubar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--accent))}
+.uacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uacts button{min-height:52px;border-radius:14px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;font-size:1rem}
+.uacts button.main{background:var(--accent);color:var(--accent-ink)}
+.vbody .sbox>summary{display:none}
+.rgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.rcard{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:64px}
+.rcard b{font:700 1.05rem/1.4 var(--f-round)}
+.rcard small{color:var(--sub);font-size:.8rem;line-height:1.5}
+#kara{background:radial-gradient(120% 60% at 50% 0%,#2a3470 0%,#141a3c 55%,#0b0f24 100%)!important;color:#f4eddc;--line:#2c3360;--card:#1b2147;--soft:#232a55;--sub:#aaa5c4;--ink:#f4eddc;--accent:#f1bb3e;--accent-ink:#1c1404}
+#kara .kl{color:#8d8fb5}
+#kara .kl.on{color:#fff4d6;background:transparent}
+#kara .kl.on:not(.sub){color:#f1bb3e;text-shadow:0 0 18px #f1bb3e55}
+#focus{background:radial-gradient(120% 70% at 50% 10%,#2a3470 0%,#141a3c 55%,#0b0f24 100%)!important;color:#f4eddc;--line:#2c3360;--card:#1b2147;--sub:#aaa5c4;--ink:#f4eddc}
+.fcbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.fcring{position:relative;width:min(70vw,300px,36vh);aspect-ratio:1;max-width:100%}
+.fcring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fcring circle{fill:none;stroke-width:7}
+.fcring .tr{stroke:#ffffff1f}
+.fcring .pg{stroke:#f1bb3e;stroke-linecap:round;transition:stroke-dasharray 1s linear;filter:drop-shadow(0 0 8px #f1bb3e66)}
+.fcnum{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;border-radius:50%;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.fcnum b{font:700 clamp(3rem,16vw,4.6rem)/1 var(--f-round);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.fcnum small{color:#aaa5c4;font-size:.9rem}
+.fchint{font-size:.72rem!important;opacity:.6}
+.fcadj{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,360px)}
+.fcadj button{min-height:48px;border-radius:14px;border:1.5px solid #2c3360;background:#1b2147;color:#f4eddc;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
+.fcadj button:active{background:#2a3470}
+#bellPick{background:radial-gradient(120% 70% at 50% 10%,#2a3470 0%,#141a3c 55%,#0b0f24 100%)!important;color:#f4eddc}
+.bpnote{margin:0 0 10px;color:#aaa5c4;font-size:.85rem}
+.bplist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:20px;overscroll-behavior:contain}
+.bpi{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 16px;border-radius:16px;border:1.5px solid #2c3360;background:#1b2147;color:#f4eddc;text-align:left;font-size:1.02rem}
+.bpi .pl{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2a3470;flex:none;font-size:.8rem}
+.bpi b{flex:1;font-weight:500}
+.bpi .ck{color:#f1bb3e;font-weight:700;visibility:hidden}
+.bpi.on{border-color:#f1bb3e;background:#2a2c55}.bpi.on .ck{visibility:visible}.bpi.on b{font-weight:700}
+.fcsound{border:1px solid #2c3360;background:transparent;color:#aaa5c4;border-radius:99px;padding:0 14px;min-height:40px;font-size:.82rem}
+.fcnote{margin:0;font-size:.8rem;color:#aaa5c4;text-align:center;max-width:30ch;line-height:1.6}
+#fcBell{padding:0 12px}
+.fcmsg{margin:0;font:700 1.3rem var(--f-round);color:#f1bb3e}
+/* 再生ボタンと済ボタンを離す。済は長押し（0.8秒）で誤タップ防止（2026-12-05 本人から） */
+.fcctl{display:flex;flex-direction:column;align-items:center;gap:16px}
+.fcback{width:100%;max-width:420px;min-height:56px;border-radius:16px;border:1.5px solid #2c3360;background:#1b2147;color:#f4eddc;font:inherit;font-weight:700;font-size:1rem}
+.fcsub2{display:flex;gap:12px;width:100%;justify-content:center}.fcsub2 button{flex:0 1 200px}
+#fcDone{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;position:relative;overflow:hidden;background:transparent!important;border-style:dashed!important;color:#aaa5c4!important;font-weight:500!important}#fcDone span{position:relative}#fcDoneBar{position:absolute;inset:0;width:0;background:#3a7a4a;transition:none}#fcDone.hold #fcDoneBar{width:100%;transition:width .8s linear}#fcDone.hold{color:#fff!important}
+.fcctl button{min-height:56px;border-radius:16px;border:1.5px solid #2c3360;background:#1b2147;color:#f4eddc;font-weight:700;font-size:1rem}
+.fcctl #fcPlay{width:84px;height:84px;border-radius:50%;border:0;background:#f1bb3e;color:#1c1404;font-size:1.8rem}
+.fchip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:40;border:0;border-radius:99px;padding:8px 16px;min-height:44px;background:#141a3c;color:#f4eddc;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums;box-shadow:0 8px 20px #0004;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.fchip i{width:8px;height:8px;border-radius:50%;background:#f1bb3e;box-shadow:0 0 0 4px #f1bb3e33;flex:none}
+body.lock .fchip{visibility:hidden}
+.kseek{display:flex;align-items:center;gap:8px;font-size:.75rem;color:#aaa5c4;font-variant-numeric:tabular-nums;padding:4px 2px}
+.kseek input{flex:1;accent-color:#f1bb3e}
+#kara .kctl #kPlay{border-radius:50%;width:64px;min-height:64px;justify-self:center;background:#f1bb3e;color:#1c1404}
+#kara .kctl{align-items:center}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
+.ring{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;font-size:1.15rem}
+.ring svg{width:34px;height:34px;transform:rotate(-90deg)}
+.clock{color:var(--sub);font-size:.85rem;font-variant-numeric:tabular-nums}
+.now{background:var(--card);border:2px solid var(--accent);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.eb{font-size:.78rem;font-weight:700;color:var(--accent)}
+.nowname{font-size:1.2rem;font-weight:700;line-height:1.4}
+.nowamt{font-size:.85rem;color:var(--sub)}
+.now{position:relative}.nowplay{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid color-mix(in oklab,var(--accent-ink) 55%,transparent);background:color-mix(in oklab,var(--accent-ink) 18%,transparent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:.9rem}.nowplay i{display:grid;place-items:center;font-style:normal;width:20px;height:20px}.nowplay svg{width:18px;height:18px}
+#nowLabel,#nowName{padding-right:120px}
+.nowbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.go{flex:1;min-height:48px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1.05rem}
+.ghost{min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--sub);font-size:.9rem}
+.ytb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 16px;border-radius:12px;background:var(--yt);color:#fff;font-weight:700;text-decoration:none}
+.ytb svg{width:18px;height:18px}
+.sumline{font-size:.82rem;color:var(--sub);display:flex;gap:6px 14px;flex-wrap:wrap}
+.sumline b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.tabs button{border:0;background:transparent;border-radius:10px;min-height:46px;color:var(--sub);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--accent);font-weight:700;box-shadow:0 1px 3px #0001}
+.sec{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;margin:10px 2px 2px}
+.sec .tag{font-size:.72rem;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 8px}
+.sec .fin{font-size:.75rem;color:var(--done);font-weight:500}
+.list{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;padding:6px 8px 6px 6px}
+.chk{width:48px;height:48px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.chk i{width:28px;height:28px;border-radius:50%;border:2px solid #c3c8d6;display:grid;place-items:center}
+.chk svg{width:16px;height:16px;opacity:0}
+.done .chk i{background:var(--done);border-color:var(--done)}
+.done .chk svg{opacity:1}
+.skip .chk i{border-style:dashed}
+.main{border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.nm{font-size:1.02rem;font-weight:500;line-height:1.4}
+.nm small{display:block;font-size:.76rem;color:var(--sub);font-weight:400}
+.done .nm{color:var(--sub);text-decoration:line-through}
+.skip .nm{color:var(--sub)}
+.mini{width:15px;height:15px;color:var(--yt);flex:none}
+.cnt{min-width:76px;min-height:48px;border:0;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt b{font-size:1.3rem}.cnt span{font-size:.8rem;color:var(--sub)}
+.cnt .pl{width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;color:var(--accent)}
+.cnt .pl svg{width:12px;height:12px}
+.cnt.run{background:var(--accent);color:var(--accent-ink)}.cnt.run span{color:inherit}.cnt.run .pl{border-color:var(--accent-ink);color:var(--accent-ink)}
+.done .cnt b{color:var(--done)}
+.det{display:none;border-top:1px solid var(--line);padding:12px 14px 14px;flex-direction:column;gap:10px;background:var(--soft)}
+.open .det{display:flex}
+.det p{margin:0;font-size:.9rem;line-height:1.7}
+.det .acts{display:flex;gap:8px;flex-wrap:wrap}
+.det .lnk{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none}
+.det .full{min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700}
+.read{background:var(--card);border-radius:14px;padding:18px 18px 8px;letter-spacing:.03em}
+.read .rnote{font-size:.8rem;color:var(--sub);line-height:1.8;margin:0 0 18px}
+.read h4{margin:22px 0 12px;font-size:1.02rem;font-weight:700;border-left:3px solid var(--accent);padding-left:10px;line-height:1.5}
+.read h4:first-of-type{margin-top:0}
+.read h4 small{display:block;font-size:.72rem;color:var(--sub);font-weight:400}
+.read p{margin:0 0 1.4em;font-size:1rem;line-height:2.1}
+.read .rlink{display:inline-block;margin:-.4em 0 1.2em;font-size:.85rem;color:var(--accent);font-weight:700;text-decoration:none;padding:8px 0}
+.read .mantra{font-weight:700;text-align:center;background:var(--soft);border-radius:12px;padding:12px 10px;line-height:1.9}
+.read .rimg{display:block;margin:0 auto 1.4em;width:140px;border-radius:10px}
+.pbar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:5;background:var(--card);border:2px solid var(--accent);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 20px #0002}
+.pbar .pt{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
+.pbar .pt span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pbar{padding:8px 10px!important;gap:6px!important}
+.pbar .pr{font-size:.75rem}
+.pbar .lyb{min-height:36px;padding:0 10px;font-size:.8rem;flex:none}
+.pbar .px{border:0;background:transparent;color:var(--sub);font-size:1.1rem;min-width:40px;min-height:40px}
+.pbar .pr{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--sub)}
+.pbar input[type=range]{flex:1;accent-color:var(--accent)}
+.pbar .pc{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}
+.pbar .pc button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-weight:700}
+.pbar .pc #pPlay{background:var(--accent);color:var(--accent-ink);border:0;font-size:1.05rem}
+.lyb{min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;font-size:.85rem}
+.lyb[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.fs{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 72px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(14px,env(safe-area-inset-left,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fs[hidden]{display:none!important}
+body.lock{overflow:hidden}
+body.lock .tabbar,body.lock .pbar{visibility:hidden}
+.fhead{display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700;font-size:1rem}
+.fhead span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdtm{background:#f1bb3e;color:#1c1404;border:0;font-variant-numeric:tabular-nums}.rdtm.run{background:var(--card);color:var(--ink);border:1.5px solid #f1bb3e}
+.read details{border-top:1px solid var(--line);padding:6px 0}.read details>summary{cursor:pointer;list-style:none;padding:8px 0}.read details>summary h4{display:inline}.read details>summary::after{content:" ▾";color:var(--sub)}.read details[open]>summary::after{content:" ▴"}
+.fx{min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1rem;flex:none}
+.klines{flex:1;overflow:auto;padding:30vh 4px 40vh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.kl{font-size:1.25rem;line-height:1.7;padding:6px 8px;border-radius:10px;color:var(--sub);transition:color .25s,font-weight .25s,background .25s;cursor:pointer;letter-spacing:.03em}
+.kl.gap{min-height:18px;cursor:default}
+.kl.sub{font-size:.9rem;cursor:default}
+.kl.past{opacity:.55}
+.kl.on{color:var(--ink);font-weight:700;background:var(--soft);opacity:1}
+.kl.on:not(.sub){font-size:1.45rem;color:var(--accent)}
+.kuta{flex:none;font-size:.8rem;color:var(--sub);font-weight:500}
+.kctl #kNext{font-size:.95rem}
+.knone{color:var(--sub);text-align:center;margin-top:-20vh}
+.fnote{font-size:.75rem;color:var(--sub);text-align:center;padding:4px 0}
+.kctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.kctl button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1.05rem}
+.kctl #kPlay{background:var(--accent);color:var(--accent-ink);border:0;font-size:1.4rem}
+.rdbody{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:30px}
+.rdbody .read{font-size:1.08rem}
+.lyr{max-height:42vh;overflow:auto;white-space:pre-wrap;font-size:1.05rem;line-height:2;background:var(--soft);border-radius:12px;padding:12px 14px;letter-spacing:.02em;overscroll-behavior:contain}
+.lyr .none{color:var(--sub);font-size:.85rem}
+.pbar .pmsg{font-size:.78rem;color:var(--sub)}
+.sbox{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.sbox>summary{min-height:48px;display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:.9rem;cursor:pointer}
+.slist{display:flex;flex-direction:column;max-height:50vh;overflow:auto;border-top:1px solid var(--line)}
+.sitem{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:48px;padding:6px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:.92rem}
+.sq{display:block;width:calc(100% - 20px);margin:0 10px 10px;min-height:48px;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.snone{margin:0;padding:14px;color:var(--sub);font-size:.9rem;text-align:center}
+.sitem small{color:var(--sub);font-variant-numeric:tabular-nums;flex:none}
+.sitem.on{color:var(--accent);font-weight:700}
+.rbadge{flex:none;font-size:.7rem;font-weight:700;color:var(--accent);border:1.5px solid var(--accent);border-radius:99px;padding:0 7px}
+.yotei{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.yotei .eyebrow{font-size:.78rem;font-weight:700;color:var(--accent)}
+.ytoday{margin:0;font-size:1rem;font-weight:700;line-height:1.6}
+.yweek{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;line-height:1.55}
+.yweek b{display:inline-block;min-width:4.6em;color:var(--sub);font-variant-numeric:tabular-nums}
+.yotei em{font-style:normal;color:var(--accent);font-weight:700}
+.ynote{margin:0;font-size:.75rem;color:var(--sub)}
+details.box{background:var(--card);border:1px solid var(--line);border-radius:16px}
+details.box>summary{min-height:52px;display:flex;align-items:center;padding:0 16px;font-weight:700;cursor:pointer;list-style:none}
+details.box>summary::after{content:"＋";margin-left:auto;color:var(--sub)}
+details.box[open]>summary::after{content:"－"}
+.rep{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.sleep{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sleep label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--sub)}
+.sleep input{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rhint{font-size:.8rem;color:var(--sub)}
+.ritems{display:flex;flex-direction:column;gap:6px}
+.ritem{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.ritem .mk{font-size:1.3rem;line-height:1}.ritem.unk{border-color:var(--accent)}
+.rfree{display:block;font-size:.85rem;color:var(--sub);margin:4px 0 8px}.rfree textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.offcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-top:14px}.offp{margin:0;font-size:.85rem;color:var(--sub)}
+.stampEd{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;font-size:.9rem;color:var(--sub)}.stampEd input{font:inherit;font-size:1.05rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.rtext{margin:0;white-space:pre-wrap;font:inherit;font-size:.8rem;line-height:1.6;background:var(--bg);border-radius:10px;padding:10px;color:var(--sub);max-height:9.5em;overflow:auto}
+.cfm{display:none;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem}.cfm.on{display:flex}
+.note{font-size:.8rem;color:var(--sub);line-height:1.8;margin:0}
+.reset{background:none;border:0;color:var(--sub);text-decoration:underline;padding:0;font-size:.8rem}
+.numin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numin input{width:96px;min-height:48px;font:inherit;font-size:20px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:center}
+.numin span{color:var(--sub);font-size:.85rem}
+.numwrap{display:flex;flex-direction:column;gap:8px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.qb{min-height:48px;min-width:72px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums}
+.qb.all{flex:1;border-color:var(--done);color:var(--done)}
+@media (prefers-reduced-motion:no-preference){.det{animation:op .18s ease-out}@keyframes op{from{opacity:0;transform:translateY(-4px)}}}
+</style></head><body>
+<main>
+<div class="view" id="vToday">
+  <header>
+    <img class="hface" src="face.jpg" alt="シャーンティデーヴァ" width="44" height="44"><h1>修行ナビ</h1>
+    <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ringArc" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" pathLength="100"/></svg><span id="ringTxt">0/41</span></div>
+  </header>
+  <div class="sumline"><span id="clock"></span><span>残りめやす <b id="sLeft">-</b></span><span>全部終わる <b id="sEnd">--:--</b></span><span id="sync"></span></div>
+
+  <section class="now" aria-live="polite">
+    <button class="nowplay" id="nowPlay" type="button" hidden></button>
+    <div class="eb" id="nowLabel">今これ</div>
+    <div class="nowname" id="nowName"></div>
+    <div class="nowamt" id="nowAmount"></div>
+    <div class="nowbtn">
+      <a class="ytb" id="nowYt" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>YouTube</a>
+      <button class="go" id="goBtn" type="button">済 → 次へ</button>
+      <button class="ghost" id="skipBtn" type="button">飛ばす</button>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabFixed" aria-selected="false">時間指定あり (<span id="cFixed">23</span>)</button>
+    <button type="button" role="tab" id="tabFlex" aria-selected="true">時間指定なし (<span id="cFlex">18</span>)</button>
+  </div>
+  <div class="list" id="list"></div>
+  <button class="ghost" id="allDayBtn" type="button">寝る前の詞章（23時）以外をぜんぶ済にする</button>
+
+</div>
+<div class="view" id="vLog" hidden>
+  <h2 class="vh">記録と予定</h2>
+  <div id="yoteiBox"><!--YOTEI-START-->
+  <section class="yotei" aria-label="今日と今週の予定">
+    <div class="eyebrow">今日の予定 ・ 12/5（土）</div>
+    <p class="ytoday">12:00 オンラインカイラス勉強会</p>
+    <p class="ytoday">🛕 自由修行：<em>7:00〜9:30</em>／勉強会後〜17:00／<em>19:00〜24:00</em>（勉強会前は13:20〜教室に入れる）</p>
+    <div class="eyebrow">これから</div>
+    <ul class="yweek">
+      <li><b>日 12/6</b><em>11:50 湯河原に集合</em>（10:15ごろ横浜発の東海道線）→ 15:00 太極拳</li>
+    </ul>
+    <p class="ynote">カイラスは今週、昨日（金）9:30のクラスで済み。クロが毎朝4時半に書きかえます。</p>
+  </section>
+<!--YOTEI-END--></div>
+
+  <details class="box">
+    <summary>朝の報告（グループに送る文）</summary>
+    <div class="rep">
+      <div class="sleep">
+        <label>昨夜 寝た<input type="time" id="rBed"></label>
+        <label>今朝 起きた<input type="time" id="rWake"></label>
+      </div>
+      <div class="rhint" id="rHint"></div>
+      <div class="ritems" id="rItems"></div>
+      <label class="rfree">自由欄（報告文のいちばん下に入ります）<textarea id="rFree" rows="3" placeholder="ひとこと・気づき・お知らせなど"></textarea></label>
+      <pre class="rtext" id="rText"></pre>
+      <div class="cfm" id="rCfm">「？」があります。このままコピーする？ <button class="ghost" id="rYes" type="button">コピーする</button></div>
+      <button class="go" id="rCopy" type="button">報告文をコピー</button>
+    </div>
+  </details>
+
+  <p class="note">
+    ○を押すと「済」。右の数字を押すと1回ずつ増えます。108回など多いものは、数字を押すと入力欄が開きます（▶を押すと、iPhoneのタイマーもその分数でスタートします。ショートカット「修行タイマー」が必要）。行をタップすると YouTube・めやす・読みもの（「読む」の印）が開きます。<br>
+    記録はクラウドに保存します（閉じても、別の画面で開いても消えません）。「済」を押した時刻が3日分たまると「いつも◯時ごろ」が出て、時間指定なしはその順に並びます。記録はいつもどおり修行手帖へ。<br>
+    <button class="reset" id="resetBtn" type="button">今日のチェックを全部はずす</button>
+  </p>
+
+</div>
+<div class="view" id="vSong" hidden><h2 class="vh">歌</h2><div id="vSongBody" class="vbody"></div><div class="vbody" id="offBox"></div></div>
+<div class="view" id="vRead" hidden><h2 class="vh">読む</h2><p class="vsub">詞章・マントラ・教え。押すと全画面で開きます。</p><div id="vReadBody" class="rgrid"></div></div>
+  <section class="pbar" id="pbar" hidden aria-label="曲を流す">
+    <div class="pt"><i class="art" aria-hidden="true"></i><span id="pName" role="button" tabindex="0" title="歌詞を開く"></span><button class="pm" id="pMini" type="button" aria-label="流す／止める">▶</button><button class="lyb" id="pLyrBtn" type="button" hidden>📖 歌詞</button><button class="px" id="pClose" type="button" aria-label="閉じる">✕</button></div>
+    <div class="pr"><span id="pNow">0:00</span><input id="pSeek" type="range" min="0" max="1" value="0" aria-label="曲の位置"><span id="pAll">0:00</span></div>
+    <div class="pc"><button id="pBack" type="button">−10秒</button><button id="pPlay" type="button">▶ 流す</button><button id="pFwd" type="button">＋10秒</button></div>
+    <div class="pmsg" id="pMsg"></div>
+    <audio id="au" preload="metadata" playsinline></audio>
+  </section>
+  <section class="fs" id="kara" hidden aria-label="歌詞（全画面）">
+    <div class="fhead"><span id="kTitle"></span><small id="kUta" class="kuta"></small><button class="fx" id="kClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="klines" id="kLines"></div>
+    <div class="fnote" id="kNote"></div>
+    <div class="kseek"><span id="kNow">0:00</span><input id="kSeek" type="range" min="0" max="1" value="0" aria-label="曲の位置"><span id="kAll">0:00</span></div>
+    <div class="kctl"><button id="kBack" type="button">−10秒</button><button id="kPlay" type="button">▶</button><button id="kNext" type="button">次の曲 ⏭</button></div>
+  </section>
+  <section class="fs" id="focus" hidden aria-label="集中タイマー">
+    <div class="fhead"><span id="fcName"></span><button class="fx" id="fcBell" type="button">🔔 鈴あり</button><button class="fx" id="fcMin" type="button">⌄ 小さく</button></div>
+    <div class="fcbody">
+      <div class="fcring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tr"/><circle cx="60" cy="60" r="52" class="pg" id="fcArc" pathLength="100" stroke-dasharray="0 100"/></svg>
+        <button class="fcnum" id="fcNum" type="button" aria-label="時間を変える"><b id="fcLeft">00:00</b><small id="fcSub"></small><small class="fchint" id="fcHint">数字を押すと時間を変えられます</small></button></div>
+      <div class="fcadj" id="fcAdj" aria-label="残り時間を変える" hidden><button type="button" data-m="-5">−5分</button><button type="button" data-m="-1">−1分</button><button type="button" data-m="1">＋1分</button><button type="button" data-m="5">＋5分</button></div>
+      <p class="fcmsg" id="fcMsg" hidden>おつかれさまでした 🙏</p>
+      <p class="fcnote" id="fcNote"></p>
+      <button class="fcsound" id="fcSound" type="button" hidden>🎵 鈴の音：おりん ▸</button>
+    </div>
+    <div class="fcctl"><button id="fcPlay" type="button" aria-label="止める／続ける">⏸</button><div class="fcsub2"><button id="fcDone" type="button"><i id="fcDoneBar"></i><span>長押しで 済 ✓</span></button><button id="fcRead" type="button" hidden>📖 読む</button></div><button class="fcback" id="fcBack" type="button">← 一覧に戻る（タイマーは続きます）</button></div>
+  </section>
+  <section class="fs" id="bellPick" hidden aria-label="鈴の音をえらぶ">
+    <div class="fhead"><span>鈴の音をえらぶ</span><button class="fx" id="bpClose" type="button">✓ これにする</button></div>
+    <p class="bpnote">押すと鳴ります。最後に押した音が、タイマーの鈴になります。</p>
+    <div class="bplist" id="bpList"></div>
+  </section>
+  <button class="fchip" id="fchip" type="button" hidden></button>
+  <section class="fs" id="reader" hidden aria-label="読みもの（全画面）">
+    <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="rdbody" id="rdBody"></div>
+  </section>
+</main>
+<nav class="tabbar" id="tabbar" aria-label="画面の切りかえ">
+  <button type="button" data-v="vToday" aria-current="page"><i>☀</i><span>今日</span></button>
+  <button type="button" data-v="vSong"><i>♪</i><span>歌</span></button>
+  <button type="button" data-v="vRead"><i>📖</i><span>読む</span></button>
+  <button type="button" data-v="vLog"><i>✓</i><span>記録</span></button>
+</nav>
+
+<script>
+{
+// 修行手帖（2026/9/19開始の加行、41項目）をもとにした1日の型
+const BLOCKS = [
+  {id:"f05", time:"05:00", open:"03:00", parts:["気功","グルヨーガのマントラ 3回","四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回"]},
+  {id:"f08", time:"08:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回"]},
+  {id:"f10", time:"10:00", parts:["四無量心の念正智の詞章 1回"]},
+  {id:"f12", time:"12:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回"]},
+  {id:"f16", time:"16:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回"]},
+  {id:"f19", time:"19:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ1 3回"]},
+  {id:"f23", time:"23:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ1 3回","ハリオーム・タット・サット 21回","主よ、あなただけが実在です 21回"]}
+];
+// 【大事】気功も詞章も1つずつ別の行にする（2026-11-26 本人の希望）。まとめた形に戻さないこと
+const PMIN = {"気功":45,"グルヨーガのマントラ 3回":3,"四無量心の念正智の詞章 1回":2,"懺悔・随喜・回向 1回":3,"空性のマントラ2 3回":2,"空性のマントラ1 3回":2,"ハリオーム・タット・サット 21回":3,"主よ、あなただけが実在です 21回":3};
+const blkName = b => b.id==="f05"?"朝":b.id==="f23"?"寝る前":b.time.slice(0,2).replace(/^0/,"")+"時";
+const FIXED = BLOCKS.flatMap(b=>b.parts.map((p,j)=>({id:b.id+"_"+j, blk:b.id, time:b.time, open:b.open, raw:p, name:p.replace(/\s\d+回$/,""), amount:blkName(b)+"のまとまり", min:PMIN[p]||2, count:1, fixed:true})));
+// 馬歩（まほ）3分＝気功の中のポーズの1つ。気功のカードの中にタイマーだけ置く（項目として数えない）。＋−も使える（2026-12-05 本人から）
+// 懺悔・随喜・回向の行に、カイラスの誘導音声（YouTube F61gi8QNYmo・11分33秒）。流し終わったら自動で済（2026-12-05 本人から）
+FIXED.forEach(f=>{ if(f.name==="懺悔・随喜・回向") f.au="medi/sange.mp4"; });
+const MABU = {id:"mabu", name:"馬歩（気功）", amount:"3分", min:3, sub:true};
+// 雄一さんのいつもの順番。grp＝修行手帖の1項目を分けたもの、extra＝報告用（41項目には数えない）、am＝午前、notBefore＝この時刻まで出さない
+// yt＝YouTubeリンク（シバのアカウント＝YouTubeプレミアムで開く）
+const FLEX = [
+  // 朝の瞑想はボタンにしない（四無量心・慈悲の瞑想のあとに延長でやる。2026-11-29 本人から）
+  {id:"maitri", name:"Maitri", amount:"1回（7分6秒）", min:7, am:true, au:"songs/k32.mp4", yt:"https://www.youtube.com/watch?v=pLkjFdJBTwQ"},
+  {id:"siddhartha", name:"シッダールタ", amount:"1回（5分51秒）", min:6, am:true, au:"songs/k23.mp4", yt:"https://www.youtube.com/watch?v=2c3IJaf6bhs"},
+  // トンレン＝慈悲の瞑想（本人の呼び方 2026-12-05）。カイラスの慈悲の瞑想【実践編】10分8秒を流せる
+  // 賛嘆の詞章 1時間。朝一のお散歩で唱える（2026-12-05 本人から。修行手帖「賛嘆の詞章（目標1000回）1時間」）
+  {id:"sandan", name:"賛嘆の詞章", amount:"60分（朝のお散歩で）", min:60, am:true},
+  {id:"tonglen", name:"トンレン（朝）", amount:"5分", min:5, am:true, au:"medi/jihi.mp4"},
+  // 五体投地：いつものプレイリスト4本を流しながら45分タイマー（2026-12-05 本人から）
+  {id:"gotai", name:"五体投地", amount:"45分（108回・7時に道場で）", min:45, am:true, gpl:true},
+  // 教学・ヴァーヤヴィーヤ・レーチャカは「のこり」と分けず1つにまとめる（2026-11-27 本人から）
+  {id:"kyogaku1", grp:"kyogaku", name:"教学", amount:"60分", min:60, am:true},
+  {id:"vayu1", grp:"vayu", name:"ヴァーヤヴィーヤ", amount:"30分", min:30, am:true},
+  {id:"recaka1", grp:"recaka", name:"レーチャカクリヤームドラー", amount:"3回", min:6, am:true},
+  // プラーナーヤーマを朝・昼・晩に5分ずつ（2026-12-05 本人から）
+  {id:"prana1", grp:"prana", name:"プラーナーヤーマ（朝）", amount:"5分", min:5, am:true},
+  {id:"prana2", grp:"prana", name:"プラーナーヤーマ（昼）", amount:"5分", min:5, notBefore:"12:00"},
+  {id:"prana3", grp:"prana", name:"プラーナーヤーマ（晩）", amount:"5分", min:5, notBefore:"19:00"},
+  {id:"nyubodai", name:"入菩提行論の歌（忍辱の完成）", amount:"1回・道場が閉まったら下でホーユーたちと（23分41秒）", min:24, am:true, au:"songs/k37.mp4", yt:"https://www.youtube.com/watch?v=koCPsrzZ-zM", lyr:"https://claude.ai/artifact/1Gj8CeongyXRQWFriS9C9r"},
+  {id:"kunsan", name:"無常を読む（クンサン・ラマの教え 第二章）", amount:"5分", min:5, am:true},
+  {id:"mujo", name:"無常の瞑想", amount:"5分", min:5, am:true},
+  {id:"maitreya", name:"グルヨーガ・マイトレーヤの瞑想を読む", amount:"1回", min:10, am:true},
+  {id:"chu", name:"チューの瞑想（安らぎ版）", amount:"1回", min:15, am:true},
+  {id:"kusho", name:"入菩提行論の空性の詞章", amount:"7回", min:10, am:true},
+  {id:"yattsu", name:"心を訓練するための八つの詩", amount:"2回", min:8, am:true},
+  {id:"guru", name:"グルへの祈りの詞章", amount:"60分", min:60, why:"先週より60分少ない"},
+  {id:"vajra", name:"ヴァジュラサットヴァのマントラ", amount:"21回唱える", min:5},
+  // 歌20分（加行手帖の項目。抜けていたので戻した 2026-12-04 本人から）。カイラスソング全曲から順番かランダムで流し、20分で止まる
+  {id:"uta", name:"歌", amount:"20分（カイラスソング）", min:20, pl:true},
+  {id:"tonglen2", name:"トンレン②（夕方）", amount:"10分", min:10, notBefore:"16:00", au:"medi/jihi.mp4"},
+  {id:"medi2", name:"夕方の瞑想", amount:"20分", min:20, extra:true, notBefore:"16:00"},
+  {id:"sns", name:"SNS動画の作成・投稿", amount:"1本", min:30, extra:true}
+];
+// クンサン・ラマ→無常の瞑想は五体投地のすぐあと（2026-11-26 本人から）
+// 朝の順番（2026-11-26 本人から）：瞑想→気功→グルヨーガ→朝の詞章→ヴァーヤヴィーヤ→レーチャカ→五体投地→Maitri…
+// トンレン（朝）は朝の瞑想のすぐあと（2026-11-27 本人から）
+const MORNING=["sandan","tonglen","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
+FLEX.forEach((f,i)=>{ const k=MORNING.indexOf(f.id); f._o = k>=0? k : 100+i; }); FLEX.sort((a,b)=>a._o-b._o);
+
+// 読みもの（オフラインで読める。ブログ本文そのままではなくクロのまとめ。全文は元の記事へ）
+const READ = {
+  // ここから5つは雄一さんのメモ帳から（2026-12-04）。t＝題名
+  guruyoga: {t:"グルヨーガのマントラ", note:"グルヨーガのマントラ（朝 3回）。メモ帳より。", parts:[{p:[{m:"オーム　アー　フーム\nヴァジュラ　グル　パドマ　シッディ　フーム"}]}]},
+  sanmu: {t:"四無量心の念正智の詞章", note:"四無量心の念正智の詞章（1日7回のまとまりごとに1回）。メモ帳より。", parts:[{p:["「わたしが今なしている行為は、四無量心に基づいているだろうか？","わたしが今なしている行為は、衆生を利しているだろうか？","わたしのすべての行為が、すべての魂を利しますように。」"]}]},
+  sange: {t:"懺悔の瞑想の詞章", note:"懺悔の瞑想の詞章。メモ帳より。", parts:[{p:["「ああ今まで、真理に巡り会うことのできなかった私は","魔のささやきにそそのかされ、十悪をおかし、","菩薩としての約束を破り、グルとの契約を破ってきた。","その結果、今生では、いまだ覚醒に至ることができず、カルマによって苦しめられている。","今より、私のなした悪業のすべてを告白し、悔い改め、","二度と同じ過ちを犯しませぬゆえ、","どうぞカルマを消滅してください。」"]}]},
+  kie: {t:"帰依の集会樹の詞章", note:"五体投地は、この詞章を3回唱えてから1回投地します。メモ帳より。", parts:[{p:[{m:"グルと三宝と自性菩提心と\n心の本性のマンダラに\n覚醒の精髄を得るその日まで\n深く帰依し奉ります"}]}]},
+  sandan: {t:"賛嘆の詞章", note:"賛嘆の詞章（目標1000回）。メモ帳より。", parts:[{p:[{m:"オーム　アー　フーム"},"ホー　私は私の偉大なる功徳に感謝いたします。","もしこの世に真理というものが存在していなかったならば、私は真理に巡り会うことができませんでした。","しかし、たとえ真理というものがこの世に存在していたとしても、私に身口意の功徳がなかったならば、私は真理に巡り会うことができなかったのです。","この現象界に真理の法輪をお残しになったシヴァ大神、およびブッダ方に感謝いたします。","そして真理の法をお説きになり、模範をお見せくださるグルに感謝いたします。","また、私、雄一に、無始の過去より今生の今まで、身口意における功徳と真理をお説きくださった数々の大師に感謝いたします。"]}]},
+  kunsan: {note:"クンサン・ラマの教え 第一部 第二章「無常」。下はクロのまとめです。見出しを押すと開きます。", parts:[
+    {t:"（１）世界の無常", d:"2022/7/29", u:"https://blog.yoga-kailas.com/%E3%82%AF%E3%83%B3%E3%82%B5%E3%83%B3%E3%83%BB%E3%83%A9%E3%83%9E%E3%81%AE%E6%95%99%E3%81%88%E3%80%80%E7%AC%AC%E4%B8%80%E9%83%A8%E3%80%80%E7%AC%AC%E4%BA%8C%E7%AB%A0%E3%80%8C%E7%84%A1%E5%B8%B8%E3%80%8D/", p:["山や大地のように、いちばん堅固に見える外の世界でさえ、いつかは壊れて何も残らない。","世界でさえそうなら、この体や今の暮らしが続くはずはない、と思いめぐらす。"]},
+    {t:"（２）命の無常・聖者の無常・権力者の無常", d:"2022/8/26", u:"https://blog.yoga-kailas.com/%E3%82%AF%E3%83%B3%E3%82%B5%E3%83%B3%E3%83%BB%E3%83%A9%E3%83%9E%E3%81%AE%E6%95%99%E3%81%88%E3%80%80%E7%AC%AC%E4%B8%80%E9%83%A8%E3%80%80%E7%AC%AC%E4%BA%8C%E7%AB%A0%E3%80%8C%E7%84%A1%E5%B8%B8%E3%80%8D-2/", p:["生まれた者で、死をまぬがれた者はひとりもいない。命は水の泡のようにもろい。","仏陀や偉大な成就者たちでさえ、肉体を去っていった。ミラレーパの話もここに出てくる。","神々や王、栄えた国の力も長くは続かない。財産や地位にしがみつく心を見直す。"]},
+    {t:"（３）その他の無常の例", d:"2022/8/27", u:"https://blog.yoga-kailas.com/%E3%82%AF%E3%83%B3%E3%82%B5%E3%83%B3%E3%83%BB%E3%83%A9%E3%83%9E%E3%81%AE%E6%95%99%E3%81%88%E3%80%80%E7%AC%AC%E4%B8%80%E9%83%A8%E3%80%80%E7%AC%AC%E4%BA%8C%E7%AB%A0%E3%80%8C%E7%84%A1%E5%B8%B8%E3%80%8D-3/", p:["季節がめぐり、豊かな人が貧しくなり、味方が敵に、敵が味方に変わる。","身のまわりの小さな変化を見るたびに、すべては移ろうと思い出す。"]},
+    {t:"（４）死の不確実さ", d:"2022/9/3", u:"https://blog.yoga-kailas.com/%E3%82%AF%E3%83%B3%E3%82%B5%E3%83%B3%E3%83%BB%E3%83%A9%E3%83%9E%E3%81%AE%E6%95%99%E3%81%88%E3%80%80%E7%AC%AC%E4%B8%80%E9%83%A8%E3%80%80%E7%AC%AC%E4%BA%8C%E7%AB%A0%E3%80%8C%E7%84%A1%E5%B8%B8%E3%80%8D-4/", p:["死が、いつ・どこで・何によって来るかは、だれにもわからない。","命を支えるはずの食べ物や住まいでさえ、死の原因になりうる。","だから「明日やろう」を当てにせず、今日修行する。"]},
+    {t:"（５）無常を強く認識する", d:"2022/9/3", u:"https://blog.yoga-kailas.com/%E3%82%AF%E3%83%B3%E3%82%B5%E3%83%B3%E3%83%BB%E3%83%A9%E3%83%9E%E3%81%AE%E6%95%99%E3%81%88%E3%80%80%E7%AC%AC%E4%B8%80%E9%83%A8%E3%80%80%E7%AC%AC%E4%BA%8C%E7%AB%A0%E3%80%8C%E7%84%A1%E5%B8%B8%E3%80%8D-5/", p:["無常を頭で知るだけでなく、何をしていても「これが最後かもしれない」と心から感じるまで、くり返し瞑想する。","その実感が、修行を前に進める力になる。"]}
+  ]},
+  // ここから下は雄一さんの修行テキスト（第六段 8/2）そのまま（2026-11-27）
+  yattsu: {note:"心を訓練するための八つの詩（2回）。修行テキストの文そのままです。", parts:[
+    {t:"一", p:["如意宝珠にもまさるすべての衆生の最高の幸福を実現しようとの決意をもって、いつも彼女たち（母なる衆生）を慈しむことを学べますように。"]},
+    {t:"二", p:["いつであれ、他者と交流するときは、自分自身を最も劣った者と見なし、自らの心の奥底から、他者を優れた者として慈しむことを学べますように。"]},
+    {t:"三", p:["あらゆる行為をするときに、心の中でよく吟味することを学べますように。","自分と他者を危機に陥れる思いが起こったならば、すみやかに断固としてそれに立ち向かい、退散させることができますように。"]},
+    {t:"四", p:["性根の悪い人たち、悪行や苦しみによって強くさいなまれている人たちを大事にすることを学べますように。","あたかも貴重な宝を見いだしたかのように。"]},
+    {t:"五", p:["他者が妬みから悪口、中傷などをもって私を不当に扱うときも、損失はすべて私が引き受け、勝利は他者に与えることを学べますように。"]},
+    {t:"六", p:["自分が大きな期待をもって尽くした人が理由もなく私をひどく傷つけるときも、すばらしい心の導き手として、その人を見なすことを学べますように。"]},
+    {t:"七", p:["要するに、直接的にも、間接的にもあらゆる手助けと幸福を、我が母なるすべての人々に例外なく与えることと、我が母なる人々のあらゆる危害と苦しみを謹んで私が引き受けることを学べますように。"]},
+    {t:"八", p:["これらすべての心の訓練が、八つの世間的な関心物の垢によっては汚されないことを学べますように。","また、あらゆる現象は幻のようであると理解することによって、執着の束縛から解放されますように。"]}
+  ]},
+  maitreya: {note:"グルヨーガ・マイトレーヤの瞑想（目標1000回）。※手印はマイトレーヤ印：右手は親指と人差し指の先をつけ、肘を曲げて手のひらを前に。左手は親指と中指の先をつけ、手のひらを上にして左腰に。つけている以外の指は少しだけ曲げる。（この注は読まなくてOK）", parts:[
+    {t:"観想", p:["好きな座法で座ります。","あなた方の上に白い雲を観想してください。そして、雲の上に１頭の羽の生えた白い馬がいます。この４本の足の意味合いは、この馬が「四諦」を成就しているということです。「四諦」というのは、「苦・苦の生起・苦の滅尽・苦の滅尽に至る道」のことで、これをしっかりと成就していることを表わしています。","そして、この白い馬は８枚の白い羽をつけています。この８枚の羽は、この馬が八つの聖なる道、「八正道」を成就していることを意味しています。そして、この上に白いマイトレーヤ如来が座っています。","マイトレーヤ如来の足は６本で、この６本の意味合いは、彼の修行体系そのものが「六つの極限」、この成就の上に成り立っていることを表わしています。そして、６本の足にすべて白い靴をはいています。これは、彼が清らかな者であり、地上には住んでおらず、兜率天（とそつてん）の住人であることを表わしています。","そして、手は４本。この象徴は、まず、","第１肢（右手上）に白蓮華を持っています。これは、マイトレーヤ如来が、「四つの無量心」の中の「慈悲」を成就していることを表わしています。","第２肢（右手下）には、赤い曲刀を持っています。これは、人の楽しみを粉砕するという意味があります。","第３肢（左手上）には、たくさんの宝物が自由自在に取り出せる宝石箱を持っています。「如意宝」といわれている宝石箱で、これは、すべての善行をなした人にそのお返しとして、幸福を与えるという意味合いがあります。","第４肢（左手下）には、水晶球を持っています。この水晶球の別名を「如意玉（にょいじゅ）」といいます。これは、すべての現象をありのままに見通す力を備えているという意味合いがあります（平等心を表わす）。","そして、目は二つ。しかし、アージュニャー・チァクラに第３の目が生じています。","そして、彼は王者の中の王ですから、幾重にも冠をかぶっています。冠がいくつもいくつも重なっています。その色は、あなた方のイメージできるすべての綺麗な色の冠、これをかぶっています。そして、もちろん、一番上には黄金の冠・白銀の冠があります。","その冠の一番上に、一つの巻物が載っています。この巻物の中心の棒の色は赤で、外側の巻紙は緑色をしています。これは、マイトレーヤ如来がすべての修行を完成していることを表わしています。この巻物の意味合いは、あなた方の智性と修行上のエネルギーによって成就をしたということを表わしています。","ここまでを雲の上に観想したなら、次のマントラを唱えます。"]},
+    {t:"マントラ", p:[{m:"オーム　アー　フーム\nヴァジュラ　マハー　マイトレーヤ\nマハー　シッディ　スワーハー"}]},
+    {t:"合一", p:["このマントラを唱えながら、あなた方は真っ赤に変身します。真紅（しんく）に変身します。つまり、あなた方が、頭上には雲、そしてマイトレーヤが乗る馬、マイトレーヤを観想しつつ、あなた方自体は、今の身体から真っ赤な身体に変わっていくということです。","次に、形が崩れ出して、真っ赤な切り株のような、低い円柱の形となります。これは、あなた方の心です。","円柱になったあなた方は、そのままマントラを唱えながら上昇し、雲の中に上がり、そしてマイトレーヤと合一します。","合一が完成したら、そこにできるだけ長くとどまります。","雑念がわいてきて、観想が続けられなくなったら、マイトレーヤである自分および周囲のものすべてが崩壊し、白銀の世界に変わります。そして、白銀の世界から白い世界に変わり、それから、それもない透明な空の状態に持っていき、できるだけ長くとどまります。","雑念がわいてきたら、再びマイトレーヤに戻ります。マイトレーヤに戻った後に、マイトレーヤの心臓から赤い切り株を抜き取って、雲の下に戻します。そして、あなた方の通常の状態に戻ります。","最後に、これはすべて幻影であったと強く思います。"]}
+  ]},
+  chu: {note:"チューの瞑想（安らぎ版）。修行テキストの文そのままです。", parts:[
+    {t:"①", p:["あなたのグルがあなたの眼前の空中に、彼の勇猛さを象徴するライオンの王座の上に座っておられ、系統の師、菩薩、およびダーカやダーキニーに囲まれている様を観想します。","そしてあなたはそのブッダと変わることのないグルの笑顔や華麗さについて思いを巡らすべきです。"]},
+    {t:"②", p:["自分の心臓にフーム字を観想します。",{img:"hum.jpg",alt:"フーム字"}]},
+    {t:"③", p:["そのフーム字から、自分の変化身である白い姿の勇者があらわれます。その勇者は、右手にカルタリ刀、左手にカパーラ（頭蓋骨のお椀）を持っています。"]},
+    {t:"④", p:["あなたの変化身であるその勇者を、あなたの頭頂から外に出します。"]},
+    {t:"⑤", p:["外に出た勇者は、カルタリ刀であなたの肉体の首を切り、またその頭を、眉のあたりから切りとります。","そして顔の部分の土台の上に、頭の部分をひっくり返してお椀にして載せます。"]},
+    {t:"⑥", p:["次に、肉体の残りの部分もカルタリ刀でバラバラに切り刻み、お椀の中に入れていきます。こうしてそのお椀は、あなたの体の肉、血液および骨で満たされます。"]},
+    {t:"⑦", p:["顔の部分に縦長の炎を観想し、お椀の上の空間に、逆さのハム字を観想します。",{img:"ham.jpg",alt:"逆さのハム字"}]},
+    {t:"⑧", p:["そこで次のマントラを数回唱えます。",{m:"オーム　アー　フーム\nオーム　ア　ハム　パット"},"「ア」のときに炎が燃え上がり、「ハム」のときにハム字から甘露が滴り落ちると観想します。","こうしてそのお椀の中は、三千大千世界を満たすのに十分な甘露であふれんばかりになります。"]},
+    {t:"⑨", p:["あなたの変化身である勇者は、さらに無数の分身を現わして、頭蓋骨からカパーラで甘露を取って、グルとすべての衆生に供養します。","こうしてすべての衆生が満足したとき、無始の過去からあなたを取り巻いていた災難は終わりを遂げたと考えます。","また、特に危害を引き起こす悪魔にも甘露を供養することによって、すべての障害は終わったと考えます。"]},
+    {t:"⑩", p:["次に、グルから「すべてを達成する光線」が発されて、あなたに入ってきます。それによって病は緩和され、邪悪な影響は終わり、そして障害は消え、恩寵を得ると考えます。"]},
+    {t:"⑪", p:["その後、絶対的な平静な心の状態の中に静止してください。あたかも幻が消えるかのように、すべてのヴィジョンを純粋な空の中へ溶解させてください。","こうして、功徳と智慧の二つの集積は完全になり、また無明と渇愛は取り除かれ、深い悟りに到達したと考えます。","もはやそこでは自我意識への信頼はなくなり、世界はすべてあなたの師そのものとなります。","人生において妨害はなく、また死後のバルド（中間状態）においても障害はありません。"]}
+  ]},
+  uta: {note:"歌の時間に。シャーンティ・マントラ（歌の本 p.47）と、キールタナの心がまえ（クロのまとめ）。", parts:[
+    {t:"シャーンティ・マントラ", p:[{m:"オーム　ローカーハ　サマスターハ　スキノー　バヴァントゥ\nローカーハ　サマスターハ　スキノー　バヴァントゥ"},"（世界のすべてが至福になりますように）",{m:"オーム　アサトー　マー　サッドガマヤ\nタマソー　マー　ジョーティルガマヤ\nムリティヨールマー　アムリタン　ガマヤ"},"（偽りから真理へ／暗闇から光明へ／死から不死〈アムリタ〉へと導きたまえ）",{m:"オーム　シャーンティ　シャーンティ　シャーンティ"},{m:"ローカーハ　サマスターハ　スキノー　バヴァントゥ\nローカーハ　サマスターハ　スキノー　バヴァントゥ"},{m:"オーム　サルヴェーシャーン　スワスティルバヴァトゥ\nサルヴェーシャーン　シャーンティルバヴァトゥ\nサルヴェーシャーン　プールナン　バヴァトゥ\nサルヴェーシャーン　マンガラン　バヴァトゥ"},"（すべての衆生に祝福が／平安が／完全さが／幸福がありますように）",{m:"オーム　シャーンティ　シャーンティ　シャーンティ"},{m:"ローカーハ　サマスターハ　スキノー　バヴァントゥ\nローカーハ　サマスターハ　スキノー　バヴァントゥ"}]},
+    {t:"キールタナの心がまえ", d:"スワーミー・シヴァーナンダ（クロのまとめ）", p:["キールタナは、神の栄光を歌うこと。歌ううちに神への愛でエゴが消えていく。","人に見せるためではなく、純粋な心から、素直に自然にあふれ出るものであること。","いまの時代（カリユガ）には、いちばんやさしく、最高の献身の道。"]}
+  ]},
+  kusho: {note:"入菩提行論の空性の詞章（7回）。", parts:[
+    {p:["この全世界は、生起することもなく、消滅することもない。","もろもろの輪廻世界は夢のようなもので、芭蕉のように核心がない。","ニルヴァーナに入った者と入っていない者も、真実においては相違はない。","かように諸法が空であれば、何が得られ、何が奪われることになろうか。","誰が誰に対して尊敬したり、あるいは軽蔑せられるであろうか。","楽や苦しみがどこにあろうか。","何が好きで、何が嫌いか。","何が渇愛であるか。","その本質を探求するとき、どこに渇愛があるか。","この生命世界を考察するなら、誰が実にそこで死ぬであろうか。","輪廻の中で、誰が敵になり、誰が親族であり、誰が友人であろうか。","一切を虚空に等しと理解せよ。"]}
+  ]},
+  vajra: {note:"ヴァジュラサットヴァのマントラ（目標10万回・今日は21回）。", parts:[
+    {p:[{m:"オーム　ヴァジュラサットヴァ　サマヤ　マヌパーラヤ\nヴァジュラサットヴァ　テーノーパ\nティシュタ　ドゥリドーメーバヴァ\nストーショーメーバヴァ\nスポーショーメーバヴァ\nアヌラクトーメーバヴァ\nサルヴァシッディム　メープラヤッチャ\nサルヴァカルマ　スチャメー\nチッタム　シュリェーヤム　クル　フーム　ハハハハ　ホー\nバガヴァーン　サルヴァ　タターガタ\nヴァジュラマーメームンチャ\nヴァジュリバヴァ　マハーサマヤ　サットヴァ　アー　フーム　パット"}]}
+  ]}
+};
+// カイラスソング全49曲（2026-12-04 ダウンロードの「カイラスソング」から。f＝ファイル、t＝曲名、s＝秒）
+const SONGS = [{"f": "songs/k01.mp4", "t": "マハームニに捧げる歌", "s": 367}, {"f": "songs/k02.mp4", "t": "すべてを魅了するクリシュナよ", "s": 263}, {"f": "songs/k03.mp4", "t": "クリシュナよ、私のすべてよ", "s": 280}, {"f": "songs/k04.mp4", "t": "ヤムナーの岸で遊び", "s": 213}, {"f": "songs/k05.mp4", "t": "願い", "s": 420}, {"f": "songs/k06.mp4", "t": "忘れないで", "s": 257}, {"f": "songs/k07.mp4", "t": "思い出して", "s": 330}, {"f": "songs/k08.mp4", "t": "神のしもべに", "s": 295}, {"f": "songs/k09.mp4", "t": "かわいいゴーパーラ", "s": 307}, {"f": "songs/k10.mp4", "t": "あなたの愛に", "s": 254}, {"f": "songs/k11.mp4", "t": "クリシュナクリシュナ", "s": 242}, {"f": "songs/k12.mp4", "t": "シーターラーム", "s": 337}, {"f": "songs/k13.mp4", "t": "神のシナリオ", "s": 337}, {"f": "songs/k14.mp4", "t": "バクティヨーガの歌", "s": 430}, {"f": "songs/k15.mp4", "t": "ホーリーマザー", "s": 195}, {"f": "songs/k16.mp4", "t": "クリシュナの家へ向かいゆかん", "s": 199}, {"f": "songs/k17.mp4", "t": "Rama-Christians", "s": 359}, {"f": "songs/k18.mp4", "t": "チャイタニヤチャイタニヤ", "s": 144}, {"f": "songs/k19.mp4", "t": "放棄の翼", "s": 333}, {"f": "songs/k20.mp4", "t": "AyodyaVasiRam", "s": 224}, {"f": "songs/k21.mp4", "t": "我が師", "s": 324}, {"f": "songs/k22.mp4", "t": "JaiJaiMaDurga", "s": 381}, {"f": "songs/k23.mp4", "t": "シッダールタ", "s": 342}, {"f": "songs/k24.mp4", "t": "月光", "s": 514}, {"f": "songs/k25.mp4", "t": "ジェイジェイシュリーラーム", "s": 446}, {"f": "songs/k26.mp4", "t": "オームシュリーラム", "s": 427}, {"f": "songs/k27.mp4", "t": "アヴァターラ", "s": 411}, {"f": "songs/k28.mp4", "t": "ハヌマーン", "s": 295}, {"f": "songs/k29.mp4", "t": "我が主", "s": 340}, {"f": "songs/k30.mp4", "t": "無限の恩寵", "s": 222}, {"f": "songs/k31.mp4", "t": "叡智の翼", "s": 310}, {"f": "songs/k32.mp4", "t": "Maitri", "s": 420}, {"f": "songs/k33.mp4", "t": "入菩提行論の歌 PART1 第一章~第四章", "s": 1568}, {"f": "songs/k34.mp4", "t": "空からの使者", "s": 339}, {"f": "songs/k35.mp4", "t": "入菩提行論の歌 PART2 第五章", "s": 1335}, {"f": "songs/k36.mp4", "t": "あなただけが救い", "s": 448}, {"f": "songs/k37.mp4", "t": "入菩提行論の歌 PART3 第六章", "s": 1413}, {"f": "songs/k38.mp4", "t": "MISSION", "s": 669}, {"f": "songs/k39.mp4", "t": "MISSION_BandVersion", "s": 667}, {"f": "songs/k40.mp4", "t": "入菩提行論の歌 PART4 第七章", "s": 1121}, {"f": "songs/k41.mp4", "t": "ヴィヴェーカーナンダ", "s": 360}, {"f": "songs/k42.mp4", "t": "ラーマーヤナの歌", "s": 863}, {"f": "songs/k43.mp4", "t": "魂捧ぐ、恐れなき母の御足に", "s": 352}, {"f": "songs/k44.mp4", "t": "サマヤの歌", "s": 708}, {"f": "songs/k45.mp4", "t": "入菩提行論の歌 PART5「禅定の完成」", "s": 2160}, {"f": "songs/k46.mp4", "t": "入菩提行論の歌 PART6「智慧の完成」 THE PERFECTION OF Wisdom", "s": 657}, {"f": "songs/k47.mp4", "t": "入菩提行論の歌 PART7「回向」PARINAMANA", "s": 1124}, {"f": "songs/k48.mp4", "t": "リクパの空へ", "s": 426}, {"f": "songs/k49.mp4", "t": "解脱が欲しいというのなら", "s": 330}, {"f": "band/b01.mp4", "t": "Achutam Keshavam", "s": 301, "band": 1}, {"f": "band/b02.mp4", "t": "All One MahaMantra", "s": 885, "band": 1}, {"f": "band/b03.mp4", "t": "Baba Hanuman", "s": 467, "band": 1}, {"f": "band/b04.mp4", "t": "Bolo Bolo Sab Mil Bolo Om Namah Shivaya", "s": 448, "band": 1}, {"f": "band/b05.mp4", "t": "Bolo Radha Ramana Hari Bolo", "s": 640, "band": 1}, {"f": "band/b06.mp4", "t": "Bolo Ram", "s": 284, "band": 1}, {"f": "band/b07.mp4", "t": "By Your Grace", "s": 755, "band": 1}, {"f": "band/b08.mp4", "t": "Chamundaye Kali Ma", "s": 661, "band": 1}, {"f": "band/b09.mp4", "t": "Devi Puja & Jay Jagatambe", "s": 1116, "band": 1}, {"f": "band/b10.mp4", "t": "Divine Guru -Om Shri Shakti Durga-", "s": 728, "band": 1}, {"f": "band/b11.mp4", "t": "Govinda Damodara Madhave", "s": 377, "band": 1}, {"f": "band/b12.mp4", "t": "Hanuman Bolo", "s": 499, "band": 1}, {"f": "band/b13.mp4", "t": "Hanuman Chalisa & あなたの愛に", "s": 875, "band": 1}, {"f": "band/b14.mp4", "t": "He Maha Lakshmi", "s": 531, "band": 1}, {"f": "band/b15.mp4", "t": "He Rama Rama Rama", "s": 451, "band": 1}, {"f": "band/b16.mp4", "t": "Heart Melting Devotion", "s": 652, "band": 1}, {"f": "band/b17.mp4", "t": "I phoned Govinda", "s": 524, "band": 1}, {"f": "band/b18.mp4", "t": "Jaya Sita Ram", "s": 598, "band": 1}, {"f": "band/b19.mp4", "t": "Jay Bajrangbali Jay Hanuman Ki", "s": 457, "band": 1}, {"f": "band/b20.mp4", "t": "Jay Jagadambe Ma", "s": 511, "band": 1}, {"f": "band/b21.mp4", "t": "Jay Jay Shiva Shambo", "s": 617, "band": 1}, {"f": "band/b22.mp4", "t": "Jay Shri Ma", "s": 389, "band": 1}, {"f": "band/b23.mp4", "t": "Kailash Ki Shakti Shiva", "s": 393, "band": 1}, {"f": "band/b24.mp4", "t": "Kainchi MahaMantra", "s": 939, "band": 1}, {"f": "band/b25.mp4", "t": "Kashi Vishwanath Gange", "s": 394, "band": 1}, {"f": "band/b26.mp4", "t": "空からの使者 LiveVer", "s": 348, "band": 1}, {"f": "band/b27.mp4", "t": "Ma Durga", "s": 714, "band": 1}, {"f": "band/b28.mp4", "t": "Man in Blue MahaMantra", "s": 337, "band": 1}, {"f": "band/b29.mp4", "t": "Mountain Hare Krishna Gita Jayanti", "s": 780, "band": 1}, {"f": "band/b30.mp4", "t": "NATARAJ", "s": 594, "band": 1}, {"f": "band/b31.mp4", "t": "Om Jagannath Namo Namah", "s": 400, "band": 1}, {"f": "band/b32.mp4", "t": "Om Namah Shivaya", "s": 716, "band": 1}, {"f": "band/b33.mp4", "t": "Om Namo Bhagavate", "s": 782, "band": 1}, {"f": "band/b34.mp4", "t": "Om Namo Bhagavate -Everywhere I go-", "s": 611, "band": 1}, {"f": "band/b35.mp4", "t": "Om Namo Gurudev", "s": 503, "band": 1}, {"f": "band/b36.mp4", "t": "Prema Chalisa", "s": 760, "band": 1}, {"f": "band/b37.mp4", "t": "Rama Bolo", "s": 542, "band": 1}, {"f": "band/b38.mp4", "t": "Rock Steady Hare Krishna", "s": 1082, "band": 1}, {"f": "band/b39.mp4", "t": "Samadhi SitaRam", "s": 733, "band": 1}, {"f": "band/b40.mp4", "t": "Shiva Shambho", "s": 610, "band": 1}, {"f": "band/b41.mp4", "t": "SitaRam 2017 RamaNavami", "s": 559, "band": 1}, {"f": "band/b42.mp4", "t": "SitaRama Kirtan", "s": 433, "band": 1}, {"f": "band/b43.mp4", "t": "SitaRama 2016 VivahaPanchami", "s": 894, "band": 1}, {"f": "band/b44.mp4", "t": "Shri Krishna Govinda", "s": 787, "band": 1}, {"f": "band/b45.mp4", "t": "Sundara Chalisa", "s": 828, "band": 1}, {"f": "band/b46.mp4", "t": "Sundara Chalisa -High Speed-", "s": 740, "band": 1}, {"f": "band/b47.mp4", "t": "Township Krishna", "s": 569, "band": 1}, {"f": "band/b48.mp4", "t": "4AM Hanuman Chalisa", "s": 626, "band": 1}];
+const fmtS = n => Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+const GROUPS = (()=>{ const m=new Map(); FLEX.filter(f=>!f.extra).forEach(f=>{ const g=f.grp||f.id; if(!m.has(g)) m.set(g,[]); m.get(g).push(f.id); }); return m; })();
+const TOTAL = FIXED.length + GROUPS.size; // 41
+const groupDone = (set,g) => GROUPS.get(g).every(id=>set.has(id));
+const ITEM = new Map([...FIXED,...FLEX,MABU].map(i=>[i.id,i]));
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const today = () => { const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+const tomorrow = () => { const d=new Date(); d.setDate(d.getDate()+1); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+// 明日の分を先にやった時（貯金）。2026-12-05 本人から
+const bankHas = id => getJ("shugyo-"+tomorrow(),[]).includes(id);
+function bankToggle(id){ const N=tomorrow(), dn=new Set(getJ("shugyo-"+N,[])), at=clone(getJ("shugyo-at-"+N,{})), pre=new Set(getJ("shugyo-pre-"+N,[]));
+  if(dn.has(id)){ dn.delete(id); delete at[id]; pre.delete(id); } else { const d=new Date(); dn.add(id); at[id]=d.getHours()*60+d.getMinutes(); pre.add(id); }
+  setJ("shugyo-"+N,[...dn]); setJ("shugyo-at-"+N,at); setJ("shugyo-pre-"+N,[...pre]); }
+const toMin = s => { const [h,m]=s.split(":").map(Number); return h*60+m; };
+const fmt = m => { m=((Math.round(m)%1440)+1440)%1440; return pad(Math.floor(m/60))+":"+pad(m%60); };
+const dur = m => m>=60 ? Math.floor(m/60)+"時間"+(m%60? (m%60)+"分":"") : m+"分";
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 記録はクラウド（db）に保存。localStorageは予備（2026-12-03 記録が途中で消える問題の対策）。日ごとに1つのドキュメント
+const DOCS = {}; let DBC = null, dbReady = false, touched = false;
+const keyMap = k => { const m=String(k).match(/^shugyo-(?:(skip|at|cnt|tm|rep|sleep|parts|pre)-)?(\d{4}-\d{2}-\d{2})$/); return m? {doc:"d"+m[2], f:m[1]||"done"} : {doc:"misc", f:String(k).replace(/^shugyo-/,"")}; };
+const getJ = (k,def) => { const p=keyMap(k), d=DOCS[p.doc]; if(d && d[p.f]!==undefined) return d[p.f]; try{ const v=localStorage.getItem(k); return v? JSON.parse(v):def; }catch(e){ return def; } };
+const wq = {};
+const pending = id => !!(wq[id]&&(wq[id].wait||wq[id].busy));
+const UNS_K="navi-unsynced";
+const unsGet=()=>{ try{ return new Set(JSON.parse(localStorage.getItem(UNS_K)||"[]")); }catch(e){ return new Set(); } };
+const unsSet=x=>{ try{ localStorage.setItem(UNS_K,JSON.stringify([...x])); }catch(e){} };
+let unsT=null;
+function unsRetry(){ clearTimeout(unsT); unsGet().forEach(id=>pushDoc(id)); }
+window.addEventListener("online",()=>{ setSync("☁ つながりました。送っています…"); unsRetry(); });
+window.addEventListener("offline",()=>setSync("📴 電波なし（この端末に保存。つながったら自動で送ります）"));
+function pushDoc(id){
+  { const u=unsGet(); if(!u.has(id)){ u.add(id); unsSet(u); } }
+  if(!DBC) return; const q=wq[id]||(wq[id]={});
+  clearTimeout(q.t); q.wait=true; q.t=setTimeout(run,600);
+  async function run(){ q.wait=false; if(q.busy){ q.again=true; return; } q.busy=true;
+    try{ await DBC.doc(id).set(JSON.parse(JSON.stringify(DOCS[id]||{}))); if(!q.again){ const u=unsGet(); u.delete(id); unsSet(u); } setSync(unsGet().size? "☁ 送っています…" : "☁ 保存OK"); }
+    catch(e){ setSync(navigator.onLine===false? "📴 電波なし（この端末に保存。つながったら自動で送ります）" : "⚠ 保存できず（この端末には残っています。あとで自動で送ります）"); clearTimeout(unsT); unsT=setTimeout(unsRetry,15000+Math.random()*5000); }
+    q.busy=false; if(q.again){ q.again=false; run(); } }
+}
+function setSync(t){ const el=document.getElementById("sync"); if(el) el.textContent=t; }
+const setJ = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} const p=keyMap(k); (DOCS[p.doc]=DOCS[p.doc]||{})[p.f]=v; if(dbReady) pushDoc(p.doc); else { const u=unsGet(); if(!u.has(p.doc)){ u.add(p.doc); unsSet(u); } if(p.doc==="d"+T) touched=true; } };
+
+// 回数・単位（修行手帖の「0/3回」「0/60分」）
+function goal(it){
+  let m = it.fixed ? (it.raw.match(/\s(\d+)(回|分)$/)||[0,1,"回"]) : null;
+  if(it.fixed) return {n:+m[1], u:m[2]};
+  m = (it.amount||"").match(/^(\d+)(回|分|本)/);
+  return m? {n:+m[1], u:m[2]} : {n:1, u:"回"};
+}
+const COLOR = it => /マントラ/.test(it.name)?"#8b3fe0" : /気功|ヴァーヤ|レーチャカ|五体/.test(it.name)?"#e8590c" : /瞑想|チュー|トンレン/.test(it.name)?"#0b87c9" : /詞章|教学|読む|八つの詩/.test(it.name)?"#2f5bea" : it.extra?"#2f9a62" : "#6b7189";
+
+const MIGRATE = {vayu:["vayu1"], recaka:["recaka1"], kyogaku:["kyogaku1"]};
+function migrate(set){ Object.entries(MIGRATE).forEach(([o,n])=>{ if(set.has(o)){ set.delete(o); n.forEach(x=>set.add(x)); } }); BLOCKS.forEach(b=>{ if(set.has(b.id)){ set.delete(b.id); b.parts.forEach((_,j)=>set.add(b.id+"_"+j)); } }); return set; }
+let T = today();
+let done = migrate(new Set(getJ("shugyo-"+T, [])));
+let skipped = migrate(new Set(getJ("shugyo-skip-"+T, [])));
+getJ("shugyo-parts-"+T, []).forEach(k=>{ const m=String(k).split(":"); if(m.length===2) done.add(m[0]+"_"+m[1]); });
+let stamp = getJ("shugyo-at-"+T, {});
+let cnt = getJ("shugyo-cnt-"+T, {});
+let tm = getJ("shugyo-tm-"+T, {});
+let tab = getJ("shugyo-tab", "flex"), openId = null;
+function save(){ setJ("shugyo-"+T,[...done]); setJ("shugyo-skip-"+T,[...skipped]); setJ("shugyo-at-"+T,stamp); setJ("shugyo-cnt-"+T,cnt); setJ("shugyo-tm-"+T,tm); }
+function setDone(id,on){
+  if(on){ done.add(id); skipped.delete(id); const d=new Date(); if(stamp[id]==null) stamp[id]=d.getHours()*60+d.getMinutes(); if(tm[id]&&tm[id].run){ tm[id].acc=elapsed(id); tm[id].run=null; } }
+  else { done.delete(id); skipped.delete(id); delete stamp[id]; delete cnt[id]; delete tm[id]; }
+}
+const elapsed = id => { const t=tm[id]; if(!t) return 0; return t.acc + (t.run? (Date.now()-t.run)/60000 : 0); };
+const progress = id => { const g=goal(ITEM.get(id)); if(done.has(id)) return g.n; return g.u==="分"? Math.min(g.n,Math.floor(elapsed(id))) : Math.min(g.n,cnt[id]||0); };
+
+const buildHist = ()=>{ const h={}; const d0=new Date(); for(let k=1;k<=28;k++){ const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-k); const o=getJ("shugyo-at-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()), null); if(o) Object.keys(o).forEach(id=>{ (h[id]=h[id]||[]).push(o[id]); }); } return h; };
+let HIST = buildHist();
+function usual(id){ const a=HIST[id]; if(!a||a.length<3) return null; const s=[...a].sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; }
+function learned(arr){ let prev=-1; const key=new Map(); FLEX.forEach(f=>{ const u=usual(f.id); const k=(u==null)? prev+0.001 : u; key.set(f.id,k); prev=k; }); return [...arr].sort((a,b)=>key.get(a.id)-key.get(b.id)); }
+const gone = id => done.has(id) || skipped.has(id);
+
+function order(nowMin){
+  const timed = [...FLEX.filter(f=>f.lead).map(f=>({...f,time:f.notBefore,flexTimed:true})), ...FIXED, ...FLEX.filter(f=>f.notBefore&&!f.lead).map(f=>({...f,time:f.notBefore,flexTimed:true}))].sort((a,b)=>toMin(a.time)-toMin(b.time));
+  const due = timed.filter(f=>!gone(f.id) && toMin(f.open||f.time)<=nowMin);
+  const later = timed.filter(f=>!gone(f.id) && toMin(f.open||f.time)>nowMin);
+  const flex = learned(FLEX.filter(f=>!gone(f.id) && !f.notBefore));
+  const seq=[]; let t=nowMin;
+  due.forEach(f=>{seq.push({...f,at:t}); t+=f.min;});
+  let li=0;
+  flex.forEach(f=>{ while(li<later.length && toMin(later[li].time)<t+f.min){ const L=later[li++]; const at=Math.max(t,toMin(L.time)); seq.push({...L,at}); t=at+L.min; } seq.push({...f,at:t}); t+=f.min; });
+  while(li<later.length){ const L=later[li++]; const at=Math.max(t,toMin(L.time)); seq.push({...L,at}); t=at+L.min; }
+  return {seq,end:t};
+}
+
+// ▶を押したら、iPhoneのショートカット「修行タイマー」に残りの分数を渡して、時計アプリのタイマーを始める（2026-11-27 本人の希望）
+function iphoneTimer(min){
+  const url="shortcuts://run-shortcut?name="+encodeURIComponent("修行タイマー")+"&input=text&text="+min;
+  try{ const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
+}
+const IC_CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IC_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const IC_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const IC_YT = '<svg class="mini" viewBox="0 0 24 24" fill="currentColor" aria-label="YouTubeあり"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>';
+
+function cntHtml(it){
+  const g=goal(it), p=progress(it.id), run=tm[it.id]&&tm[it.id].run&&!done.has(it.id);
+  // 音声つきの修行は、右のボタンで直接流す・止める（2026-12-05 本人「右上に再生ボタン。音声がついているものは全部」）
+  if((it.au||it.gpl) && !done.has(it.id)){ const on = it.gpl? (gplOn&&!AU.paused) : (auId===it.id&&!AU.paused);
+    return `<button class="cnt${on?" run":""}" data-act="${it.gpl?"gpl":"au"}" data-id="${it.id}" type="button" aria-label="${on?"止める":"流す"}"><i class="pl">${on?IC_PAUSE:IC_PLAY}</i><span>${on?"流れています":"流す"}</span></button>`; }
+  if(g.u==="分") return `<button class="cnt${run?" run":""}" data-act="timer" data-id="${it.id}" type="button" aria-label="${run?"止める":"計る"}"><i class="pl">${run?IC_PAUSE:IC_PLAY}</i><b data-t="${it.id}">${p}</b><span>/${g.n}分</span></button>`;
+  return `<button class="cnt" data-act="inc" data-id="${it.id}" type="button" aria-label="1回ふやす"><b>${p}</b><span>/${g.n}${g.u}</span></button>`;
+}
+// 回数を数字で入れる（108回など。2026-11-30 本人の希望）
+// 分の項目も数字で入れられるように。よく使う量は1回押すだけ（2026-12-04 本人「時間の入力をやりやすく」）
+function numHtml(it){ const g=goal(it); if(g.n<=1) return ""; const p=progress(it.id), isMin=g.u==="分";
+  const steps = isMin? (g.n>=30?[5,10]:[1,5]) : (g.n>21?[10,1]:[]);
+  const quick = steps.map(k=>`<button class="qb" data-act="addn" data-k="${k}" data-id="${it.id}" type="button">＋${k}${isMin?"分":""}</button>`).join("");
+  return `<div class="numwrap"><div class="numin"><input type="number" inputmode="numeric" min="0" max="${g.n}" value="${p}" data-n="${it.id}" aria-label="${isMin?"やった分数":"回数"}"><span>/${g.n}${g.u}</span><button class="full" data-act="setn" data-id="${it.id}" type="button">入れる</button></div><div class="quick">${quick}${done.has(it.id)?"":`<button class="qb all" data-act="addn" data-k="all" data-id="${it.id}" type="button">ぜんぶ（${g.n}${g.u}）</button>`}</div></div>`; }
+function readHtml(id){
+  const r=READ[id]; if(!r) return "";
+  const ph = q => typeof q==="string"? `<p>${esc(q)}</p>` : q.m? `<p class="mantra">${esc(q.m).replace(/\n/g,"<br>")}</p>` : `<img class="rimg" src="${esc(q.img)}" alt="${esc(q.alt||"")}">`;
+  return `<div class="read"><p class="rnote">${esc(r.note)}</p>`+r.parts.map(x=>x.u&&x.t? `<details><summary><h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4></summary>${x.p.map(ph).join("")}</details>` : (x.t?`<h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4>`:"")+x.p.map(ph).join("")).join("")+`</div>`;
+}
+// 曲名でさがす（ひらがな・カタカナ・英字どれでも。2026-12-04 本人の希望）。一覧の開き具合と検索語は30秒ごとの描き直しでも保つ
+let sOpen=false, sQ="";
+const snorm = t => String(t).normalize("NFKC").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).toLowerCase().replace(/[\s・、。,.\-ー〜~「」『』()（）]/g,"");
+function songsHtml(){ const q=snorm(sQ); return `<details class="sbox"${sOpen?" open":""}><summary>曲の一覧（${SONGS.length}曲）・押すとその曲から流れます</summary><input class="sq" type="search" enterkeyhint="search" placeholder="🔍 曲名でさがす（ひらがなでもOK）" value="${esc(sQ)}" aria-label="曲名でさがす"><div class="slist">`+SONGS.map((x,i)=>`<button class="sitem${plOn&&plQ[plI]===i?" on":""}" data-act="pls" data-k="${i}" data-n="${esc(snorm(x.t))}" type="button"${q&&!snorm(x.t).includes(q)?" hidden":""}><span>${i+1}. ${esc(x.t)}</span><small>${fmtS(x.s)}</small></button>`).join("")+`<p class="snone"${q&&!SONGS.some(x=>snorm(x.t).includes(q))?"":" hidden"}>見つかりませんでした</p></div></details>`; }
+document.addEventListener("input",e=>{ if(!e.target.classList||!e.target.classList.contains("sq")) return; sQ=e.target.value; const q=snorm(sQ), box=e.target.nextElementSibling; let n=0; box.querySelectorAll(".sitem").forEach(b=>{ const hit=!q||b.dataset.n.includes(q); b.hidden=!hit; if(hit) n++; }); const no=box.querySelector(".snone"); if(no) no.hidden=n>0; });
+document.addEventListener("toggle",e=>{ if(e.target.classList&&e.target.classList.contains("sbox")) sOpen=e.target.open; },true);
+const NAME2READ = {"グルヨーガのマントラ":"guruyoga","四無量心の念正智の詞章":"sanmu"};
+const readKey = it => READ[it.id]? it.id : (NAME2READ[it.name] || (it.id==="gotai"? "kie" : null));
+function cardHtml(it, curId){
+  const isD=done.has(it.id), isS=skipped.has(it.id), u=usual(it.id);
+  let sub = isD? (getJ("shugyo-pre-"+T,[]).includes(it.id)? "前の日に済（貯金）" : stamp[it.id]!=null? fmt(stamp[it.id])+"に済" : "済") : isS? "今日は飛ばし" : (it.notBefore&&!it.fixed? it.notBefore+"〜" : "");
+  const info = [it.amount? esc(it.amount):"", "めやす "+dur(it.min), u!=null? "いつもは "+fmt(u)+" ごろ":"", it.why? "※"+esc(it.why):"", it.extra? "報告用（41項目には数えない）":""].filter(Boolean).join("<br>");
+  const acts = [
+    it.pl && !plOn && !done.has("uta") && plSaved()? `<button class="go" data-act="plr" type="button">⏯ 続きから（${esc(SONGS[plSaved().q[plSaved().i]].t)}）</button>`:"",
+    it.pl? `<button class="go" data-act="pl" data-m="band" type="button">🚶 カイラスバンドをランダム</button><button class="full" data-act="pl" data-m="seq" type="button">▶ 順番に流す</button><button class="full" data-act="pl" data-m="rand" type="button">🔀 ランダムで流す</button>`:"",
+    it.gpl? `<button class="go" data-act="gpl" type="button">▶ いつものプレイリスト＋45分タイマー</button>${getJ("shugyo-gpl",null)?`<button class="full" data-act="gplr" type="button">⏯ プレイリストを続きから</button>`:""}<p class="offp">${GPL.map((x,i)=>(i+1)+". "+esc(x.t)).join("<br>")}</p>`:"",
+    it.au? `<button class="full" data-act="au" data-id="${it.id}" type="button">♪ アプリで流す${auPos(it.id)>5?"（続きから）":""}</button>`:"",
+    false&&it.yt? `<a class="ytb" href="${esc(it.yt)}" target="_blank" rel="noopener">${IC_PLAY.replace("<svg","<svg width=18 height=18")}YouTubeで流す</a>`:"",
+    false&&it.lyr? `<a class="lnk" href="${esc(it.lyr)}" target="_blank" rel="noopener">歌詞ナビ</a>`:"",
+    it.id==="f05_0"? `<button class="go" data-act="timer" data-id="mabu" type="button">🐎 馬歩 3分タイマー${done.has("mabu")?"（済・もう一度）":tm.mabu&&tm.mabu.run?"（計測中）":""}</button>`:"",
+    it.allBtn && !isD? `<button class="full" data-act="all" data-grp="${it.grp}" type="button">${esc(it.allBtn)}</button>`:"",
+    // 押し忘れた時のため、済にした時刻を直せる（2026-12-05 本人から）。寝る前のまとまりは「寝た時刻」の自動入力にも使われる
+    isD? `<label class="stampEd">🕒 済にした時刻<input type="time" data-stamp="${it.id}" value="${stamp[it.id]!=null?fmt(stamp[it.id]):""}"></label>`:"",
+    isD && !getJ("shugyo-pre-"+T,[]).includes(it.id)? `<button class="full" data-act="bank" data-id="${it.id}" type="button">${bankHas(it.id)?"💰 明日の分も済（押すと取り消し）":"💰 明日の分も済にする（貯金）"}</button>`:"",
+    (isD||isS)? `<button class="ghost" data-act="undo" data-id="${it.id}" type="button">もどす</button>` : `<button class="ghost" data-act="skip" data-id="${it.id}" type="button">今日は飛ばす</button>`
+  ].join("");
+  return `<div class="card${isD?" done":""}${isS?" skip":""}${openId===it.id?" open":""}${curId===it.id?" cur":""}">
+    <div class="row">
+      <button class="chk" data-act="chk" data-id="${it.id}" type="button" aria-label="${isD?"済をはずす":"済にする"}"><i>${IC_CHK}</i></button>
+      <button class="main" data-act="open" data-id="${it.id}" type="button" aria-expanded="${openId===it.id}"><span class="dot" style="background:${COLOR(it)}"></span><span class="nm">${esc(it.name)}${sub?`<small>${sub}</small>`:""}</span>${readKey(it)?'<span class="rbadge">読む</span>':""}${it.id==="f05_0"?'<span class="rbadge">馬歩</span>':""}</button>
+      ${cntHtml(it)}
+    </div>
+    <div class="det"><p>${info}</p>${numHtml(it)}<div class="acts">${acts}</div>${it.pl?songsHtml():""}${readKey(it)?`<button class="go" data-act="read" data-id="${readKey(it)}" type="button">📖 全画面で読む</button>`:""}</div>
+  </div>`;
+}
+
+function render(){
+  const d=new Date(), nowMin=d.getHours()*60+d.getMinutes();
+  $("clock").textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+fmt(nowMin);
+  const {seq,end}=order(nowMin), first=seq[0];
+  if(first){
+    $("nowLabel").textContent = first.fixed? "今これ（"+first.amount+"）" : "今これ";
+    $("nowName").textContent = first.name + (first.fixed&&goal(first).n>1? " "+goal(first).n+"回":"");
+    const amNote=(first.am && nowMin>=660 && nowMin<960)? "　11時を過ぎたので夕方に回してもOK":"";
+    $("nowAmount").textContent = (!first.fixed&&first.amount? first.amount+"・":"")+"めやす "+dur(first.min)+(usual(first.id)!=null? "・いつもは"+fmt(usual(first.id))+"ごろ":"")+amNote;
+    $("goBtn").hidden=false; $("skipBtn").hidden=false; $("goBtn").dataset.id=first.id; $("skipBtn").dataset.id=first.id;
+    $("nowYt").hidden=true; nowPlayUi(first);
+  } else {
+    $("nowLabel").textContent="今日の修行"; $("nowName").textContent="全部終わりました。おつかれさまでした🙏"; $("nowAmount").textContent="";
+    $("goBtn").hidden=true; $("skipBtn").hidden=true; $("nowYt").hidden=true; nowPlayUi(null);
+  }
+  let n=0; FIXED.forEach(f=>{ if(done.has(f.id)) n++; }); GROUPS.forEach((_,g)=>{ if(groupDone(done,g)) n++; });
+  $("ringTxt").textContent=n+"/"+TOTAL; $("ringArc").setAttribute("stroke-dasharray",(n/TOTAL*100)+" 100");
+  $("sLeft").textContent=dur(seq.reduce((a,s)=>a+s.min,0)); $("sEnd").textContent=seq.length? fmt(end):"済";
+  $("cFixed").textContent=FIXED.length; $("cFlex").textContent=GROUPS.size;
+  $("tabFixed").setAttribute("aria-selected",tab==="fixed"); $("tabFlex").setAttribute("aria-selected",tab==="flex");
+  const cur=first? first.id:null; let h="";
+  if(tab==="fixed"){
+    BLOCKS.forEach((b,i)=>{
+      const items=FIXED.filter(f=>f.blk===b.id), nx=BLOCKS[i+1], isNow=nowMin>=toMin(b.open||b.time)&&(!nx||nowMin<toMin(nx.time)), fin=items.every(f=>done.has(f.id));
+      h+=`<div class="sec">${b.time}<span style="font-weight:500;font-size:.85rem">${blkName(b)}</span>${isNow?'<span class="tag">今</span>':""}${fin?'<span class="fin">✓ 済</span>':""}</div>`;
+      h+=items.map(it=>cardHtml(it,cur)).join("");
+    });
+  } else {
+    const L=learned(FLEX), am=L.filter(f=>f.am), pm=L.filter(f=>!f.am);
+    h+=`<div class="sec">朝<span style="font-weight:500;font-size:.85rem">（11時までに）</span></div>`+am.map(it=>cardHtml(it,cur)).join("");
+    h+=`<div class="sec">夕方・夜</div>`+pm.map(it=>cardHtml(it,cur)).join("");
+  }
+  $("list").innerHTML=h;
+}
+
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  const id=b.dataset.id, act=b.dataset.act;
+  if(act==="open"){ openId = openId===id? null : id; render(); return; }
+  if(act==="au"){ if(auId===id && !AU.paused){ AU.pause(); } else playTrack(id); setTimeout(render,100); return; }
+  if(act==="gpl"||act==="gplr"){ if(gplOn && !AU.paused && b.classList.contains("cnt")){ AU.pause(); setTimeout(render,100); return; } gplStart(act==="gplr"||(b.classList.contains("cnt")&&!!getJ("shugyo-gpl",null))); return; }
+  if(act==="read"){ readOpen(id); return; }
+  if(act==="bank"){ bankToggle(id); render(); return; }
+  if(act==="pl"){ plStart(b.dataset.m); return; }
+  if(act==="plr"){ plResume(); return; }
+  if(act==="pls"){ plStart("seq", +b.dataset.k); return; }
+  if(act==="chk"){ setDone(id, !done.has(id)); }
+  else if(act==="inc"){ const g=goal(ITEM.get(id)); if(done.has(id)||g.n>21){ openId=id; render(); return; } const c=(cnt[id]||0)+1; cnt[id]=c; if(c>=g.n) setDone(id,true); }
+  else if(act==="setn"||act==="addn"){ const g=goal(ITEM.get(id)); const inp=document.querySelector('input[data-n="'+id+'"]'); let v= act==="setn"? parseInt(inp&&inp.value,10) : b.dataset.k==="all"? g.n : progress(id)+(+b.dataset.k); if(!isFinite(v)||v<0) v=0; v=Math.min(v,g.n); if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); }
+  else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if(id==="mabu"&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); focusOpen(id); return; }
+  else if(act==="all"){ (GROUPS.get(b.dataset.grp)||[]).forEach(x=>setDone(x,true)); }
+  else if(act==="skip"){ skipped.add(id); openId=null; }
+  else if(act==="undo"){ setDone(id,false); }
+  save(); render();
+});
+$("tabFixed").addEventListener("click",()=>{ tab="fixed"; setJ("shugyo-tab",tab); openId=null; render(); });
+$("tabFlex").addEventListener("click",()=>{ tab="flex"; setJ("shugyo-tab",tab); openId=null; render(); });
+// 「今これ」の右上：音声つきは ▶ 流す、時間の修行は ⏱ タイマー（2026-12-05 本人「飛ばすの上に音を出せるもの・アラーム」）
+function nowPlayUi(it){ const b=$("nowPlay"); if(!it||done.has(it.id)){ b.hidden=true; return; }
+  const g=goal(it); let k=null, on=false;
+  if(it.gpl){ k="gpl"; on=gplOn&&!AU.paused; } else if(it.au){ k="au"; on=auId===it.id&&!AU.paused; } else if(g.u==="分"){ k="timer"; on=!!(tm[it.id]&&tm[it.id].run); }
+  if(!k){ b.hidden=true; return; }
+  b.hidden=false; b.dataset.k=k; b.dataset.id=it.id;
+  b.innerHTML = k==="timer"? `<i>${on?"⏱":"⏱"}</i><span>${on?"タイマー中":"タイマー"}</span>` : `<i>${on?IC_PAUSE:IC_PLAY}</i><span>${on?"止める":"音を流す"}</span>`; }
+$("nowPlay").addEventListener("click",e=>{ const b=e.currentTarget, id=b.dataset.id, k=b.dataset.k;
+  if(k==="au"){ if(auId===id&&!AU.paused) AU.pause(); else playTrack(id); }
+  else if(k==="gpl"){ if(gplOn&&!AU.paused) AU.pause(); else gplStart(!!getJ("shugyo-gpl",null)); return; }
+  else if(k==="timer"){ const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); focusOpen(id); return; }
+  setTimeout(render,100); });
+$("goBtn").addEventListener("click",e=>{ setDone(e.currentTarget.dataset.id,true); save(); render(); });
+$("skipBtn").addEventListener("click",e=>{ skipped.add(e.currentTarget.dataset.id); save(); render(); });
+$("allDayBtn").addEventListener("click",()=>{ [...FIXED,...FLEX].forEach(it=>{ if(it.blk!=="f23" && !done.has(it.id)) setDone(it.id,true); }); save(); render(); });
+$("resetBtn").addEventListener("click",()=>{ done=new Set(); skipped=new Set(); stamp={}; cnt={}; tm={}; save(); render(); });
+// 計っている時間を1秒ごとに更新、目標に届いたら自動で済
+setInterval(()=>{
+  let changed=false;
+  Object.keys(tm).forEach(id=>{ const t=tm[id]; if(!t.run||done.has(id)) return; const g=goal(ITEM.get(id)), e=elapsed(id);
+    if(e>=g.n){ setDone(id,true); changed=true; focusDone(id); } else { const el=document.querySelector(`[data-t="${id}"]`); if(el) el.textContent=Math.floor(e); } });
+  if(changed){ save(); render(); }
+},1000);
+// ===== アプリの中で曲を流す。曲ごとに止めた場所を覚えて、次は続きから（2026-11-27 本人の希望） =====
+const AU = $("au"); let auId = null;
+function auPos(id){ return +(getJ("shugyo-aupos",{})[id]||0); }
+function auSave(){ if(!auId) return; const o=getJ("shugyo-aupos",{}); o[auId]=AU.ended?0:Math.floor(AU.currentTime); setJ("shugyo-aupos",o); }
+const mmss = s => { s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+":"+pad(s%60); };
+function pbarUpd(){ $("pPlay").textContent = AU.paused? (AU.currentTime>5?"▶ 続きから":"▶ 流す") : "⏸ 止める"; $("pNow").textContent=mmss(AU.currentTime); if(isFinite(AU.duration)){ $("pAll").textContent=mmss(AU.duration); $("pSeek").max=Math.floor(AU.duration); } $("pSeek").value=Math.floor(AU.currentTime); }
+function playTrack(id){
+  gplSave(); gplOn=false; plOn=false; { const t=ITEM.get(id); if(t&&t.au) lyrShow(t.au); }
+  const it=ITEM.get(id); if(!it||!it.au) return;
+  if(auId!==id){ auSave(); auId=id; $("pName").textContent=it.name; $("pMsg").textContent=""; AU.src=srcOf(it.au); const st=auPos(id);
+    AU.addEventListener("loadedmetadata",()=>{ if(st>0 && st<AU.duration-3){ try{AU.currentTime=st;}catch(e){} } pbarUpd(); },{once:true}); }
+  $("pbar").hidden=false;
+  AU.play().catch(()=>{ $("pMsg").textContent="流せませんでした。もう一度「▶」を押してください"; pbarUpd(); });
+}
+AU.addEventListener("error",()=>{ $("pMsg").textContent="この曲はまだナビに入っていません（クロが準備中）。今は YouTube で流してください"; });
+["play","pause","timeupdate","ended"].forEach(ev=>AU.addEventListener(ev,()=>{ pbarUpd(); if(ev!=="timeupdate"||Math.floor(AU.currentTime)%3===0) auSave(); }));
+AU.addEventListener("ended",()=>{ const prev=auId; if(auId && !done.has(auId)){ setDone(auId,true); save(); render(); }
+  // 朝いちばん(5時)と16時の懺悔・随喜・回向が終わったら、そのままトンレン（慈悲の瞑想）へ（2026-12-05 本人から）。済・飛ばしなら流さない
+  const nx = {"f05":"tonglen","f16":"tonglen2"}[String(prev||"").split("_")[0]];
+  const it = prev && ITEM.get(prev);
+  if(nx && it && it.name==="懺悔・随喜・回向" && !done.has(nx) && !skipped.has(nx)){ setTimeout(()=>{ playTrack(nx); setTimeout(render,100); },2500); } });
+$("pPlay").addEventListener("click",()=>{ if(AU.paused) AU.play().catch(()=>{}); else AU.pause(); });
+$("pBack").addEventListener("click",()=>{ AU.currentTime=Math.max(0,AU.currentTime-10); });
+$("pFwd").addEventListener("click",()=>{ AU.currentTime=Math.min(AU.duration||0,AU.currentTime+10); });
+$("pSeek").addEventListener("input",e=>{ AU.currentTime=+e.target.value; });
+$("pClose").addEventListener("click",()=>{ AU.pause(); auSave(); $("pbar").hidden=true; if(plOn){ plOn=false; render(); } });
+// ===== 歌20分：全曲を順番かランダムで流し、実際に流れた時間が20分になったら止める（2026-12-04 本人の希望） =====
+var plOn=false, plQ=[], plI=0, plSec=0, plLast=null; const UTA_MIN=20;
+// ===== 五体投地のプレイリスト（カイラス AmritaChannel の聖典朗読4本。いつも本人がかけているもの） =====
+const GPL=[{f:"gotai/g1.mp4",t:"聖典朗読「前行の詩」"},{f:"gotai/g2.mp4",t:"バガヴァッド・ギーター 第5章"},{f:"gotai/g3.mp4",t:"バガヴァッド・ギーター 第18章"},{f:"gotai/g4.mp4",t:"バクティヨーガ・サーダナー"}];
+let gplOn=false, gplI=0;
+function gplPlay(i,startAt){ auSave(); auId=null; plOn=false; gplOn=true; gplI=i; const x=GPL[i]; AU.src=srcOf(x.f);
+  if(startAt>0) AU.addEventListener("loadedmetadata",()=>{ try{ AU.currentTime=startAt; }catch(e){} },{once:true});
+  $("pName").textContent="五体投地 "+(i+1)+"/"+GPL.length+"："+x.t; $("pMsg").textContent=""; $("pbar").hidden=false;
+  AU.play().catch(()=>{ $("pMsg").textContent="流せませんでした。もう一度「▶」を押してください"; }); }
+function gplSave(){ if(gplOn) setJ("shugyo-gpl",{i:gplI,t:AU.ended?0:Math.floor(AU.currentTime)}); }
+AU.addEventListener("ended",()=>{ if(gplOn){ if(gplI+1<GPL.length) gplPlay(gplI+1); else { gplOn=false; setJ("shugyo-gpl",null); } } });
+AU.addEventListener("pause",gplSave);
+function gplStart(resume){ const sv=getJ("shugyo-gpl",null); if(resume&&sv) gplPlay(sv.i,sv.t); else gplPlay(0);
+  if(!done.has("gotai")){ const t=tm.gotai||(tm.gotai={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); focusOpen("gotai"); } }
+function plStart(mode, from){
+  let q=SONGS.map((_,i)=>i);
+  // カイラスバンドだけをランダムに（2026-12-05 本人「歩きながら歌える」）
+  if(mode==="band"){ q=q.filter(i=>SONGS[i].band); mode="rand"; }
+  else if(mode==="kailas"){ q=q.filter(i=>!SONGS[i].band); }
+  if(mode==="rand"){ for(let i=q.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [q[i],q[j]]=[q[j],q[i]]; } }
+  else if(from!=null){ q=q.slice(from).concat(q.slice(0,from)); }
+  plQ=q; plI=0; plSec=done.has("uta")? 0 : Math.round(elapsed("uta")*60); plOn=true; plPlay(); karaOpen();
+}
+function plName(){ return SONGS[plQ[plI]].t+"（歌 "+Math.floor(plSec/60)+"/"+UTA_MIN+"分）"; }
+// ===== 歌詞：歌の本（2026-12-04 本人が撮った85枚を文字に起こしたもの）。全画面のカラオケ表示（2026-12-04 本人の希望） =====
+// timing.json＝歌声から出した「各行が何秒から歌われるか」。無い曲は曲の長さで割りふる
+let LYR=null, TIM={}, lyrCur=null, kHold=0, kIdx=-1;
+fetch("lyrics.json").then(r=>r.ok?r.json():null).then(j=>{ LYR=j||{}; if(!$("kara").hidden) karaBuild(); }).catch(()=>{ LYR={}; });
+fetch("timing.json").then(r=>r.ok?r.json():null).then(j=>{ TIM=j||{}; if(!$("kara").hidden) karaBuild(); }).catch(()=>{});
+const isSub = t => /^\s*[（(【※]/.test(t);
+function lyrShow(f){ lyrCur=f; $("pLyrBtn").hidden=!f; if(!$("kara").hidden) karaBuild(); }
+function karaBuild(){
+  const box=$("kLines"); box.innerHTML=""; kIdx=-1;
+  $("kTitle").textContent = plOn? SONGS[plQ[plI]].t : $("pName").textContent; kUtaUpd();
+  if(!lyrCur){ return; }
+  if(LYR===null){ box.innerHTML='<p class="knone">歌詞を読みこみ中…</p>'; return; }
+  const txt=LYR[lyrCur];
+  if(!txt){ box.innerHTML='<p class="knone">この曲の歌詞は、まだ入っていません。</p>'+(lyrCur==="songs/k37.mp4"?'<p class="knone"><a href="https://claude.ai/artifact/1Gj8CeongyXRQWFriS9C9r" target="_blank" rel="noopener">歌詞ナビを開く ↗</a></p>':""); return; }
+  const tm=TIM[lyrCur], lines=tm? tm.map(x=>x[1]) : txt.split("\n");
+  const sungIdx=lines.map((l,i)=>(l.trim()&&!isSub(l))?i:-1).filter(i=>i>=0);
+  const D=isFinite(AU.duration)&&AU.duration>0? AU.duration : 300;
+  lines.forEach((l,i)=>{
+    const d=document.createElement("div"); d.className="kl"+(l.trim()?"":" gap")+(isSub(l)?" sub":"");
+    d.textContent=l||" ";
+    let t = tm? tm[i][0] : null;
+    if(t==null){ const k=sungIdx.indexOf(i); t = k>=0? D*0.04 + (D*0.92)*k/Math.max(1,sungIdx.length) : null; }
+    if(t!=null && !isSub(l) && l.trim()){ d.dataset.t=t; d.addEventListener("click",()=>{ try{ AU.currentTime=+d.dataset.t; }catch(e){} if(AU.paused) AU.play().catch(()=>{}); kHold=0; karaTick(true); }); }
+    box.appendChild(d);
+  });
+  $("kNote").textContent = tm? "行を押すと、そこから流れます" : "（時刻合わせ前の曲です）";
+  karaTick(true);
+}
+function kUtaUpd(){ const el=$("kUta"); if(!el) return; el.textContent = plOn? "歌 "+Math.floor(plSec/60)+"/"+UTA_MIN+"分" : ""; $("kNext").textContent = plOn? "次の曲 ⏭" : "＋10秒"; }
+function karaTick(force){
+  if(force||Math.floor(AU.currentTime||0)%5===0) kUtaUpd();
+  const box=$("kLines"); if($("kara").hidden||!box.children.length) return;
+  const ct=AU.currentTime||0, kids=[...box.children]; let cur=-1;
+  kids.forEach((d,i)=>{ if(d.dataset.t!=null && +d.dataset.t<=ct+0.3) cur=i; });
+  if(cur===kIdx && !force) return; kIdx=cur;
+  kids.forEach((d,i)=>{ d.classList.toggle("on", i===cur || (cur>=0 && i>cur && d.classList.contains("sub") && kids.slice(cur+1,i).every(x=>x.classList.contains("sub")))); d.classList.toggle("past", cur>=0 && i<cur); });
+  if(cur>=0 && Date.now()>kHold) kids[cur].scrollIntoView({block:"center",behavior:force?"auto":"smooth"});
+}
+function karaOpen(){ $("kara").hidden=false; document.body.classList.add("lock"); karaBuild(); kSync(); }
+function karaClose(){ $("kara").hidden=true; document.body.classList.remove("lock"); }
+function kSync(){ $("kPlay").textContent=AU.paused?"▶":"⏸"; }
+$("pLyrBtn").addEventListener("click",karaOpen);
+$("kClose").addEventListener("click",karaClose);
+$("kPlay").addEventListener("click",()=>{ if(AU.paused) AU.play().catch(()=>{}); else AU.pause(); });
+$("kBack").addEventListener("click",()=>{ AU.currentTime=Math.max(0,AU.currentTime-10); kHold=0; karaTick(true); });
+$("kNext").addEventListener("click",()=>{ if(plOn){ plI=(plI+1)%plQ.length; plPlay(); } else { AU.currentTime=Math.min(AU.duration||0,AU.currentTime+10); } kHold=0; });
+["touchstart","wheel"].forEach(ev=>$("kLines").addEventListener(ev,()=>{ kHold=Date.now()+6000; },{passive:true}));
+["play","pause"].forEach(ev=>AU.addEventListener(ev,kSync));
+AU.addEventListener("timeupdate",()=>karaTick(false));
+AU.addEventListener("loadedmetadata",()=>{ if(!$("kara").hidden) karaBuild(); });
+// ===== 読みもの（詞章・マントラなど）を全画面で読む＋閉じるボタン（2026-12-04 本人の希望） =====
+// 読む画面にもタイマー（2026-12-05 本人：無常を読んだ時に5分の鈴が鳴らなかった）。読んでいる間は画面を消さない
+let rdItem=null;
+function rdTmUpd(){ const b=$("rdTm"); if(!b) return; const it=rdItem&&ITEM.get(rdItem); if(!it||$("reader").hidden){ b.hidden=true; return; } const g=goal(it); if(g.u!=="分"){ b.hidden=true; return; }
+  const run=!!(tm[rdItem]&&tm[rdItem].run)&&!done.has(rdItem); b.hidden=false; b.classList.toggle("run",run);
+  b.textContent = done.has(rdItem)? "✓ 済" : run? "⏱ あと "+fmtMS((g.n-elapsed(rdItem))*60) : (elapsed(rdItem)>0? "▶ 続き（あと "+fmtMS((g.n-elapsed(rdItem))*60)+"）" : "▶ "+g.n+"分タイマー"); }
+$("rdTm").addEventListener("click",()=>{ const id=rdItem; if(!id||done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null});
+  if(t.run){ t.acc=elapsed(id); t.run=null; } else { t.run=Date.now(); primeBell(); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} }
+  save(); render(); tauSync(); setTimeout(tauSync,50); rdTmUpd(); });
+setInterval(rdTmUpd,1000);
+function readOpen(id){ const r=READ[id]; if(!r) return; { const f=[...ITEM.values()].find(x=>readKey(x)===id); rdItem=f?f.id:null; } wakeOn(); if(runningId()){ primeBell(); tauSync(); } const it=ITEM.get(id); $("rdTitle").textContent=(it&&it.name)||r.t||""; $("rdBody").innerHTML=readHtml(id); $("reader").hidden=false; $("rdBody").scrollTop=0; document.body.classList.add("lock"); rdTmUpd(); }
+$("rdClose").addEventListener("click",()=>{ $("reader").hidden=true; if($("focus").hidden) wakeOff(); rdTmUpd(); if($("focus").hidden && $("kara").hidden) document.body.classList.remove("lock"); });
+// ===== 下のタブで画面を切りかえる（2026-12-04 作り直し） =====
+let curView="vToday";
+function showView(v){ curView=v; ["vToday","vSong","vRead","vLog"].forEach(id=>{ $(id).hidden = id!==v; }); document.querySelectorAll("#tabbar button").forEach(b=>{ if(b.dataset.v===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); if(v==="vSong") renderSong(); if(v==="vRead") renderRead(); if(v==="vLog") renderRep(); try{ setJ("shugyo-view",v); }catch(e){} window.scrollTo(0,0); }
+$("tabbar").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(b) showView(b.dataset.v); });
+// ===== 音をこの機械に保存（2026-12-05 本人「YouTubeに飛ばず、全部アプリの中で。オフラインでも」）=====
+// アプリを開く時だけネットが要る。開いたあとは、保存した音は電波がなくても流れる
+const OFF_NAME="shugyo-audio-v1", blobs=new Map(); let offBusy=false, offHave=0, offOk=("caches" in window);
+const srcOf = p => blobs.get(p) || p;
+function offList(){ const a=new Set(); SONGS.forEach(x=>a.add(x.f)); GPL.forEach(x=>a.add(x.f)); [...FIXED,...FLEX,MABU].forEach(x=>{ if(x.au) a.add(x.au); }); a.add("bells-pv"+bellK+".mp4"); a.add("bells-timer"+bellK+".mp4"); return [...a]; }
+async function offLoad(){ if(!offOk) return offUi(); try{ const c=await caches.open(OFF_NAME); for(const p of offList()){ if(blobs.has(p)) continue; const r=await c.match(p); if(r){ blobs.set(p,URL.createObjectURL(await r.blob())); } } }catch(e){ offOk=false; } offHave=offList().filter(p=>blobs.has(p)).length; offUi(); }
+async function offSave(){ if(offBusy||!offOk) return; offBusy=true; try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
+  const L=offList(); let n=0, bad=0;
+  try{ const c=await caches.open(OFF_NAME);
+    for(const p of L){ n++; $("offMsg").textContent="保存中… "+n+" / "+L.length; if(await c.match(p)) continue; try{ const r=await fetch(p); if(!r.ok) throw 0; await c.put(p,r); }catch(e){ bad++; } }
+  }catch(e){ offOk=false; }
+  offBusy=false; await offLoad(); if(bad) $("offMsg").textContent="保存できなかった音が "+bad+" 個あります。電波のよい所でもう一度押してください";
+}
+function offUi(){ const box=$("offBox"); if(!box) return; if(!offOk){ box.innerHTML='<p class="offp">この機械では音の保存が使えません。ネットにつながっていれば流せます。</p>'; return; }
+  const L=offList().length, all=offHave>=L;
+  box.innerHTML=`<div class="offcard"><b>📥 音をこの機械に保存</b><p class="offp">歌・瞑想・鈴を全部（${L}個）保存すると、アプリを開いたあとは電波がなくても流れます。${all?"<br>✓ 全部保存ずみ":offHave? "<br>いま "+offHave+" / "+L+" 個保存ずみ":""}</p><p class="offp" id="offMsg"></p>${all?"":`<button class="go" id="offGo" type="button">${offHave?"のこりを保存する":"保存する（Wi‑Fiで）"}</button>`}</div>`;
+  box.insertAdjacentHTML("beforeend",`<div class="offcard"><b>📂 iPhoneのファイルから音を取りこむ</b><p class="offp">Macから送った「修行ナビの音」フォルダの中身を全部えらんでください（1回だけでOK）。</p><input type="file" id="offPick" multiple accept="audio/*,video/mp4,.mp4,.m4a"><p class="offp" id="offPickMsg"></p></div>`);
+  const pk=$("offPick"); if(pk) pk.addEventListener("change",async()=>{ const fs=[...pk.files]; let n=0; const c=await caches.open(OFF_NAME);
+    for(const f of fs){ const m=f.name.match(/^(k\d\d|b\d\d|g\d|jihi|sange)\.mp4$/); if(!m) continue; const k=m[1], p=k[0]==="k"?"songs/"+k+".mp4":k[0]==="b"?"band/"+k+".mp4":k[0]==="g"?"gotai/"+k+".mp4":"medi/"+k+".mp4";
+      await c.put(p,new Response(f,{headers:{"Content-Type":"video/mp4"}})); n++; $("offPickMsg").textContent="取りこみ中… "+n+" / "+fs.length; }
+    $("offPickMsg").textContent=n+" 個取りこみました"; blobs.clear(); await offLoad(); });
+  const g=$("offGo"); if(g) g.addEventListener("click",offSave);
+}
+setTimeout(offLoad,1500);
+function renderSong(){
+  const m=Math.min(UTA_MIN, plOn? plSec/60 : (done.has("uta")? UTA_MIN : elapsed("uta"))), sv=(!plOn&&!done.has("uta"))? plSaved():null;
+  $("vSongBody").innerHTML = `<div class="utacard"><div class="ub"><b>今日の歌</b><span>${Math.floor(m)} / ${UTA_MIN}分${done.has("uta")?"　✓ 済":""}</span></div><div class="ubar"><i style="width:${Math.min(100,m/UTA_MIN*100)}%"></i></div>`+
+    (sv? `<button class="go" data-act="plr" type="button">⏯ 続きから（${esc(SONGS[sv.q[sv.i]].t)}）</button>`:"")+
+    `<button class="go" data-act="pl" data-m="band" type="button">🚶 カイラスバンドをランダム（歩きながら）</button><div class="uacts"><button class="main" data-act="pl" data-m="rand" type="button">🔀 ランダム</button><button data-act="pl" data-m="seq" type="button">▶ 順番に</button></div></div>`+ songsHtml().replace('<details class="sbox"','<details class="sbox" open');
+}
+$("vSongBody").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); if(!b) return; const a=b.dataset.act; if(a==="pl") plStart(b.dataset.m); else if(a==="pls") plStart("seq",+b.dataset.k); else if(a==="plr") plResume(); });
+function renderRead(){ $("vReadBody").innerHTML = Object.keys(READ).map(id=>{ const it=ITEM.get(id), r=READ[id]; return `<button class="rcard" data-id="${id}" type="button"><b>${esc((it&&it.name)||r.t||id)}</b><small>${esc((it&&it.amount)||r.note.split("。")[0])}</small></button>`; }).join(""); }
+$("vReadBody").addEventListener("click",e=>{ const b=e.target.closest(".rcard"); if(b) readOpen(b.dataset.id); });
+// 細い帯：曲名を押すと歌詞の全画面、▶で流す／止める
+$("pName").addEventListener("click",()=>{ if(lyrCur) karaOpen(); });
+$("pMini").addEventListener("click",()=>$("pPlay").click());
+["play","pause","loadedmetadata"].forEach(ev=>AU.addEventListener(ev,()=>{ $("pMini").textContent=AU.paused?"▶":"⏸"; }));
+// 全画面の位置バー
+AU.addEventListener("timeupdate",()=>{ if($("kara").hidden) return; $("kNow").textContent=mmss(AU.currentTime); if(isFinite(AU.duration)){ $("kAll").textContent=mmss(AU.duration); $("kSeek").max=Math.floor(AU.duration); } $("kSeek").value=Math.floor(AU.currentTime); });
+$("kSeek").addEventListener("input",e=>{ AU.currentTime=+e.target.value; kHold=0; karaTick(true); });
+// ===== 集中タイマー（2026-12-04 本人「いちいちiPhoneのタイマーまで行っている」→ナビの中だけで完結） =====
+// 全画面の大きな残り時間。⌄で上の小さな札にでき、ほかの操作もできる。時間が来たら鈴を鳴らして自動で済
+let focusId=null, fcLock=null;
+const fmtMS = sec => { sec=Math.max(0,Math.ceil(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), x=sec%60; return (h? h+":"+pad(m) : pad(m))+":"+pad(x); };
+function runningId(){ return Object.keys(tm).find(id=>tm[id]&&tm[id].run&&!done.has(id)&&ITEM.get(id)) || null; }
+async function wakeOn(){ try{ if("wakeLock" in navigator && !fcLock) fcLock=await navigator.wakeLock.request("screen"); }catch(e){} }
+function wakeOff(){ try{ fcLock&&fcLock.release(); }catch(e){} fcLock=null; }
+// 押した瞬間に鈴の音を「使える状態」にしておく（iPhoneは押した時しか音を出させてくれない）
+// 2026-12-05 教学のタイマーを開いた時に鈴が鳴ってしまった：iPhoneは消音の指定を守らないことがある→鈴ではなく「無音の音」で準備する
+let SILENT=null;
+function silentUrl(){ if(SILENT) return SILENT; const n=800, b=new ArrayBuffer(44+n*2), v=new DataView(b), w=(o,t)=>{ for(let i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i)); };
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,16000,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  SILENT=URL.createObjectURL(new Blob([b],{type:"audio/wav"})); return SILENT; }
+function primeBell(){ try{ if(PV._ok) return; PV.src=silentUrl(); PV.play().then(()=>{ PV._ok=true; }).catch(()=>{}); }catch(e){} }
+function focusOpen(id){ primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; const it=ITEM.get(id); $("fcName").textContent=it.name; $("fcMsg").hidden=true; const rk=readKey(it); $("fcRead").hidden=!rk; $("fcRead").dataset.id=rk||""; $("focus").hidden=false; document.body.classList.add("lock"); wakeOn(); focusTick(); }
+function focusClose(){ adjShow(false); $("focus").hidden=true; document.body.classList.remove("lock"); wakeOff(); focusTick(); }
+function focusTick(){
+  const id=focusId && ITEM.get(focusId)? focusId : runningId(); const chip=$("fchip");
+  if(!id){ chip.hidden=true; return; }
+  const g=goal(ITEM.get(id)), e=done.has(id)? g.n : elapsed(id), left=(g.n-e)*60, run=!!(tm[id]&&tm[id].run)&&!done.has(id);
+  if(!$("focus").hidden && id===focusId){
+    $("fcLeft").textContent=fmtMS(left); $("fcSub").textContent=(run?"":"⏸ 止めています ・ ")+"目標 "+dur(g.n);
+    $("fcArc").setAttribute("stroke-dasharray",Math.min(100,e/g.n*100)+" 100"); $("fcPlay").textContent=run?"⏸":"▶"; $("fcPlay").disabled=done.has(id);
+  }
+  const rid=runningId() || (focusId&&tm[focusId]&&!done.has(focusId)&&elapsed(focusId)>0? focusId : null);
+  if(rid && $("focus").hidden){ const it=ITEM.get(rid), gg=goal(it), r=!!tm[rid].run; chip.hidden=false; chip.dataset.id=rid; chip.innerHTML=`<i${r?"":' style="background:#aaa5c4;box-shadow:none"'}></i>${esc(it.name)}　${r?"あと ":"⏸ "}${fmtMS((gg.n-elapsed(rid))*60)}`; }
+  else chip.hidden=true;
+}
+function focusDone(id){
+  if(id==="gotai" && gplOn){ setTimeout(()=>{ if(gplOn){ AU.pause(); gplOn=false; } },4000); }
+  // 2026-12-05 馬歩で鳴らなかった：長い無音ファイルの読み込みが遅れ、鈴の位置まで届く前に止めていた。届いていなければ画面の鈴で鳴らす
+  let tauAt=0; try{ tauAt=TAU.currentTime; }catch(e){}
+  if(!TAU.paused && tauAt>=BELL_AT-1){ /* 音の鈴が鳴っている所。画面の鈴は重ねない */ setTimeout(()=>{ if(!runningId()) TAU.pause(); },9000); }
+  else { try{ TAU.pause(); }catch(e){} bell(); }
+  if(focusId===id && !$("focus").hidden){ $("fcMsg").hidden=false; focusTick(); setTimeout(()=>{ if(focusId===id && !$("focus").hidden) focusClose(); },6000); }
+  else { focusTick(); }
+}
+let AC=null;
+function bell(){ try{ PV.muted=false; PV.src=srcOf("bells-pv"+bellK+".mp4"); PV.play().catch(()=>bellSynth()); return; }catch(e){} bellSynth(); }
+function bellSynth(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime; [[523.25,0],[783.99,0.02],[1046.5,0.04]].forEach(([f,d])=>{ const o=AC.createOscillator(), gn=AC.createGain(); o.type="sine"; o.frequency.value=f; gn.gain.setValueAtTime(0.0001,t+d); gn.gain.exponentialRampToValueAtTime(0.25,t+d+0.02); gn.gain.exponentialRampToValueAtTime(0.0001,t+d+3.5); o.connect(gn).connect(AC.destination); o.start(t+d); o.stop(t+d+3.6); }); }catch(e){} }
+$("fcMin").addEventListener("click",focusClose);
+$("fcBack").addEventListener("click",focusClose);
+$("fchip").addEventListener("click",e=>focusOpen(e.currentTarget.dataset.id));
+$("fcPlay").addEventListener("click",()=>{ const id=focusId; if(!id||done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(t.run){ t.acc=elapsed(id); t.run=null; } else t.run=Date.now(); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} save(); render(); focusTick(); });
+{ let hT=null; const fd=$("fcDone");
+  const stop=()=>{ clearTimeout(hT); hT=null; fd.classList.remove("hold"); };
+  fd.addEventListener("pointerdown",e=>{ e.preventDefault(); stop(); void fd.offsetWidth; fd.classList.add("hold"); hT=setTimeout(()=>{ stop(); const id=focusId; if(!id) return; try{ navigator.vibrate&&navigator.vibrate(30); }catch(_){} setDone(id,true); save(); render(); focusDone(id); },800); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>fd.addEventListener(ev,stop));
+  fd.addEventListener("contextmenu",e=>e.preventDefault());
+  fd.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); const id=focusId; if(id){ setDone(id,true); save(); render(); focusDone(id); } } }); }
+$("fcRead").addEventListener("click",e=>{ const rk=e.currentTarget.dataset.id; if(rk){ readOpen(rk); } });
+setInterval(focusTick,1000);
+// ===== 画面を消しても鈴を鳴らす（2026-12-04 本人がロック画面でも曲が鳴り続けるのを確認）
+// 60分の無音の最後に鈴が入った音（timer.mp4）を、残り時間ぶん手前から流す。iPhoneは「曲を流している」と見て止めない
+let bellOn = getJ("shugyo-bell", true);
+// 鈴の音は3つから選べる（2026-12-04 本人「心地よくてシンプルで耳障りじゃない鈴」）。押すたびに次の音を試し聞き
+const BELLS=["おりん","ティンシャ","やわらかい和音","低いおりん","高いおりん","おりん2打","シンギングボウル","遠くのお寺の鐘","ポロン（3音）","ウィンドチャイム","グロッケン（キラッ）","ピアノの2音","本物のシンギングボウル","本物のティンシャ","本物のチャリスチャイム"]; let bellK = +getJ("shugyo-bellk2", 14) || 14; // 2026-12-04 本人「ティンシャが一番いい。高い音が気持ちいい」→14を標準に
+const PV = new Audio(); PV.setAttribute("playsinline","");
+function soundUi(){ $("fcSound").textContent="🎵 鈴の音："+BELLS[bellK-1]+" ▸"; }
+const TAU = new Audio(); TAU.preload="auto"; TAU.setAttribute("playsinline",""); const BELL_AT=3600;
+function bellUi(){ $("fcBell").textContent = bellOn? "🔔 鈴あり" : "🔕 鈴なし"; $("fcNote").textContent = bellOn? "画面を消しても、時間が来たら鈴が鳴ります（ほかのアプリの音は止まります）" : "説法などを聞きながらの時はこちら。時間が来たら、開いた時に済になります"; }
+function tauSync(){
+  const id=runningId();
+  if(!bellOn || !id){ if(!TAU.paused) TAU.pause(); return; }
+  const left=(goal(ITEM.get(id)).n-elapsed(id))*60;
+  if(left<=0 || left>BELL_AT){ if(!TAU.paused) TAU.pause(); return; }
+  const want=BELL_AT-left, go=()=>{ try{ if(Math.abs(TAU.currentTime-want)>2) TAU.currentTime=want; }catch(e){} TAU.play().catch(()=>{}); };
+  const want_src="bells-timer"+bellK+".mp4";
+  if(TAU.dataset.p!==want_src){ TAU.dataset.p=want_src; TAU.src=srcOf(want_src); TAU.addEventListener("loadedmetadata",go,{once:true}); TAU.load(); } else go();
+  if("mediaSession" in navigator && AU.paused){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:ITEM.get(id).name+"（タイマー）",artist:"修行ナビ"}); }catch(e){} }
+}
+// 残り時間を進める／戻す（2026-12-04 本人「5分のところを1分でやりたい時」）：−1分＝1分ぶん進んだことにする
+// 時間を変えるボタンはふだん隠す。数字を押すと6秒だけ出る（さわるたびに延長）
+let adjT=null;
+function adjShow(on){ clearTimeout(adjT); $("fcAdj").hidden=!on; $("fcHint").hidden=on; if(on) adjT=setTimeout(()=>adjShow(false),6000); }
+$("fcNum").addEventListener("click",()=>adjShow($("fcAdj").hidden));
+$("fcAdj").addEventListener("click",()=>adjShow(true));
+$("fcAdj").addEventListener("click",e=>{ const b=e.target.closest("button[data-m]"); const id=focusId; if(!b||!id||done.has(id)) return; const g=goal(ITEM.get(id)), t=tm[id]||(tm[id]={acc:0,run:null});
+  const left=g.n-elapsed(id), nl=Math.max(0,left+(+b.dataset.m)); t.acc += left-nl; if(t.acc<0) t.acc=0;
+  if(nl<=0.001){ setDone(id,true); save(); render(); focusDone(id); } else { save(); render(); focusTick(); tauSync(); } });
+$("fcBell").addEventListener("click",()=>{ bellOn=!bellOn; setJ("shugyo-bell",bellOn); bellUi(); tauSync(); });
+["fcPlay","fcDone"].forEach(k=>$(k).addEventListener("click",()=>setTimeout(tauSync,50)));
+bellUi(); soundUi();
+// 鈴の一覧（12種類）から選ぶ（2026-12-04 本人「多めに出して1つずつ聞いて決めたい」）
+function bpRender(){ $("bpList").innerHTML=BELLS.map((n,i)=>`<button class="bpi${bellK===i+1?" on":""}" data-k="${i+1}" type="button"><span class="pl">▶</span><b>${i+1}. ${esc(n)}</b><span class="ck">✓ えらんだ音</span></button>`).join(""); }
+$("fcSound").addEventListener("click",()=>{ TAU.pause(); bpRender(); $("bellPick").hidden=false; });
+$("bpList").addEventListener("click",e=>{ const b=e.target.closest(".bpi"); if(!b) return; bellK=+b.dataset.k; setJ("shugyo-bellk2",bellK); soundUi(); bpRender(); PV.pause(); PV.src="bells-pv"+bellK+".mp4"; PV.currentTime=0; PV.play().catch(()=>{}); });
+$("bpClose").addEventListener("click",()=>{ PV.pause(); $("bellPick").hidden=true; if(runningId()) tauSync(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ if(!$("focus").hidden) wakeOn(); focusTick(); } });
+// 閉じても続きから：今の曲・位置・並びを保存（クラウド）。開き直すと「続きから」ボタンが出る
+const plSaved = () => { const p=getJ("shugyo-pl",null); return (p && p.d===T && p.q && SONGS[p.q[p.i]])? p : null; };
+let plStoreAt=0;
+function plStore(force){ const n=Date.now(); if(!force && n-plStoreAt<5000) return; plStoreAt=n; setJ("shugyo-pl",{d:T,q:plQ,i:plI,pos:Math.floor(AU.currentTime||0)}); }
+function plResume(){ const p=plSaved(); if(!p) return; plQ=p.q; plI=p.i; plSec=Math.round(elapsed("uta")*60); plOn=true; plPlay(p.pos); karaOpen(); }
+function plPlay(startAt){
+  gplSave(); gplOn=false; auSave(); auId=null; plLast=null;
+  AU.src=srcOf(SONGS[plQ[plI]].f); lyrShow(SONGS[plQ[plI]].f); if(curView==="vSong") renderSong();
+  if(startAt>0) AU.addEventListener("loadedmetadata",()=>{ try{ AU.currentTime=startAt; }catch(e){} },{once:true}); $("pName").textContent=plName(); $("pMsg").textContent=""; $("pbar").hidden=false;
+  AU.play().catch(()=>{ $("pMsg").textContent="流せませんでした。もう一度「▶」を押してください"; pbarUpd(); });
+  render();
+}
+AU.addEventListener("timeupdate",()=>{
+  if(!plOn||AU.paused){ plLast=null; return; }
+  const t=AU.currentTime; if(plLast!=null && t>plLast && t-plLast<2) plSec+=t-plLast; plLast=t;
+  const m=plSec/60; tm.uta={acc:Math.min(m,UTA_MIN),run:null}; $("pName").textContent=plName();
+  plStore();
+  if(m>=UTA_MIN){ plOn=false; AU.pause(); setDone("uta",true); setJ("shugyo-pl",null); save(); render(); $("pMsg").textContent="20分歌いました。おつかれさまでした🙏（▶でこの曲の続きを流せます）"; }
+  else if(Math.floor(plSec)%15===0) save();
+});
+AU.addEventListener("pause",()=>{ plLast=null; if(plOn) plStore(true); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden" && plOn){ plStore(true); save(); } });
+AU.addEventListener("ended",()=>{ if(plOn){ plI=(plI+1)%plQ.length; plPlay(); } });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") auSave(); });
+if("mediaSession" in navigator){ try{ navigator.mediaSession.setActionHandler("seekbackward",()=>$("pBack").click()); navigator.mediaSession.setActionHandler("seekforward",()=>$("pFwd").click()); }catch(e){} }
+
+document.addEventListener("change",e=>{ const id=e.target&&e.target.dataset&&e.target.dataset.stamp; if(!id) return; const v=e.target.value; if(!v) return; stamp[id]=toMin(v); save(); render(); });
+["play","pause"].forEach(ev=>AU.addEventListener(ev,()=>setTimeout(()=>{ const x=document.activeElement; if(x&&x.tagName==="INPUT") return; render(); },60)));
+render(); setInterval(()=>{ const a=document.activeElement; if(a&&a.tagName==="INPUT"&&a.closest("#list")) return; render(); },30000);
+
+// ===== 朝の報告：昨日のチェックから○△×を作り、グループに送る文にする =====
+const NINNIKU_BASE = {date:"2026-11-20", n:29}; // 2026-12-02 本人から：休んだ1日を12/1に補填したので1つ足す
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const addDay = (s,k) => { const [y,m,d]=s.split("-").map(Number); return ymd(new Date(y,m-1,d+k)); };
+const daysBetween = (a,b) => { const [y1,m1,d1]=a.split("-").map(Number), [y2,m2,d2]=b.split("-").map(Number); return Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/86400000); };
+const MARKS = ["⭕️","🔺","❌"];
+function repItems(day){
+  const n = NINNIKU_BASE.n + daysBetween(NINNIKU_BASE.date, day);
+  return [{k:"kagyo",label:"加行完遂"},{k:"gotai",label:"五体投地108"},{k:"tong",label:"トンレン朝夕20"},{k:"nin",label:"忍辱（"+n+"/100）"},{k:"sns",label:"SNS動画作成投稿"},{k:"medi",label:"瞑想朝夕40"}];
+}
+function autoMark(k,d){
+  if(!d) return "？"; const has=id=>d.has(id);
+  if(k==="kagyo"){ migrate(d); let c=0; FIXED.forEach(f=>{ if(has(f.id)) c++; }); GROUPS.forEach((_,g)=>{ if(groupDone(d,g)) c++; }); return c>=TOTAL?"⭕️":c>0?"🔺":"❌"; }
+  if(k==="medi"){ return has("medi2")?"⭕️":"🔺"; }
+  if(k==="sns") return has("sns")?"⭕️":"❌";
+  if(k==="gotai") return has("gotai")?"⭕️":"❌";
+  if(k==="tong"){ const c=(has("tonglen")?1:0)+(has("tonglen2")?1:0); return c===2?"⭕️":c===1?"🔺":"❌"; }
+  if(k==="nin") return has("nyubodai")?"⭕️":"❌";
+  return "？";
+}
+async function copyRep(){
+  const b=$("rCopy"), txt=b.dataset.txt; let ok=false;
+  try{ await navigator.clipboard.writeText(txt); ok=true; }catch(err){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ ok=document.execCommand("copy"); }catch(e2){} ta.remove(); }
+  $("rCfm").classList.remove("on");
+  b.textContent = ok? "コピーしました ✓ グループに貼ってね" : "コピーできませんでした。上の文を長押しで選んでください";
+  setTimeout(()=>{ b.textContent="報告文をコピー"; },3000);
+}
+function renderRep(){
+  const t=today(), y=addDay(t,-1), raw=getJ("shugyo-"+y,null), yd=raw? new Set(raw):null, over=getJ("shugyo-rep-"+y,{}), sleep=getJ("shugyo-sleep-"+t,{});
+  // 寝た時刻の初期値＝昨日の「寝る前（23時）のまとまり」を最後に済にした時刻＋30分（2026-12-04 本人から）。手で入れたらそちらを使う
+  const yat=getJ("shugyo-at-"+y,{}), last23=Object.keys(yat).filter(k=>k.startsWith("f23_")).map(k=>yat[k]).filter(v=>v!=null);
+  const bedV = sleep.bed || (last23.length? fmt(Math.max(...last23)+30) : "");
+  if(document.activeElement!==$("rBed")) $("rBed").value=bedV;
+  if(document.activeElement!==$("rWake")) $("rWake").value=sleep.wake||"";
+  $("rHint").textContent=(yd?"":"昨日のチェックがこの機械にありません。")+"昨日の分です。押すと ⭕️→🔺→❌ と変わります。";
+  const items=repItems(y), box=$("rItems"), marks={}; box.innerHTML="";
+  items.forEach(it=>{
+    const m=over[it.k]||autoMark(it.k,yd); marks[it.k]=m;
+    const b=document.createElement("button"); b.type="button"; b.className="ritem"+(m==="？"?" unk":"");
+    const s=document.createElement("span"); s.textContent=it.label; const mk=document.createElement("span"); mk.className="mk"; mk.textContent=m;
+    b.append(s,mk); b.addEventListener("click",()=>{ const i=MARKS.indexOf(m); over[it.k]=MARKS[(i+1)%3]; setJ("shugyo-rep-"+y,over); renderRep(); });
+    box.appendChild(b);
+  });
+  let txt=["ハレ　クリシュナ　ハレ　ラーマ","オームナマシヴァーヤ　カリーシャラナーガタ！","","🔱 "+y+" の報告","睡眠："+(bedV||"--:--")+" → "+(sleep.wake||"--:--"),...items.map((it,i)=>(i+1)+". "+it.label+" "+marks[it.k]),"","🎯 "+t+" の目標",...repItems(t).map((it,i)=>(i+1)+". "+it.label)].join("\n");
+  // 自由欄（2026-12-05 本人から）。報告文のいちばん下に足す
+  const free=getJ("shugyo-free-"+t,""); if(document.activeElement!==$("rFree")) $("rFree").value=free;
+  const freeT=(document.activeElement===$("rFree")? $("rFree").value : free).trim();
+  if(freeT) txt+="\n\n"+freeT;
+  $("rText").textContent=txt; $("rCopy").dataset.txt=txt; $("rCopy").dataset.unk=Object.values(marks).includes("？")?"1":"";
+}
+["rBed","rWake"].forEach(id=>$(id).addEventListener("change",()=>{ const k="shugyo-sleep-"+today(), s=getJ(k,{}); s[id==="rBed"?"bed":"wake"]=$(id).value; setJ(k,s); renderRep(); }));
+let rFreeT=null; $("rFree").addEventListener("input",()=>{ clearTimeout(rFreeT); rFreeT=setTimeout(()=>{ setJ("shugyo-free-"+today(),$("rFree").value); renderRep(); },600); });
+$("rFree").addEventListener("blur",()=>{ clearTimeout(rFreeT); setJ("shugyo-free-"+today(),$("rFree").value); renderRep(); });
+$("rCopy").addEventListener("click",()=>{ if($("rCopy").dataset.unk){ $("rCfm").classList.add("on"); return; } copyRep(); });
+$("rYes").addEventListener("click",copyRep);
+renderRep();
+
+// ===== クラウドから読みこむ・引っ越し・画面に戻ったら最新に =====
+const clone = o => JSON.parse(JSON.stringify(o||{}));
+function loadState(){
+  done = migrate(new Set(getJ("shugyo-"+T, []))); skipped = migrate(new Set(getJ("shugyo-skip-"+T, [])));
+  stamp = clone(getJ("shugyo-at-"+T, {})); cnt = clone(getJ("shugyo-cnt-"+T, {})); tm = clone(getJ("shugyo-tm-"+T, {}));
+  tab = getJ("shugyo-tab", tab); HIST = buildHist();
+}
+const syncTimer = setTimeout(()=>{ if(!dbReady) setSync("⚠ この端末だけに保存中"); },10000);
+const SYNC_URL="https://script.google.com/macros/s/AKfycby9VnGgZbA-kqxcLCTybb5_r7KEX1BeLRwKjo2IpEa9S9eCAgjotJFWBP-T_PsxHIlS/exec", SYNC_KEY="c0ac6d7bfa35a931856db60e";
+function yoteiSet(h){ const bx=document.getElementById("yoteiBox"); if(bx&&h) bx.innerHTML=h; }
+try{ const h=localStorage.getItem("navi-yotei"); if(h) yoteiSet(h); }catch(e){}
+const SHEET={ doc(id){ return {
+  async set(d){ const r=await fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:SYNC_KEY,op:"set",id,data:d})}); if(!r.ok) throw 0; try{ const j=await r.json(); if(j&&j.ok===false) throw 0; }catch(e){ if(e===0) throw 0; } },
+  async get(){ const r=await fetch(SYNC_URL+"?k="+SYNC_KEY+"&op=get&id="+encodeURIComponent(id),{cache:"no-store"}); const j=await r.json(); if(!j.ok) throw 0; return {exists:j.data!=null, data:()=>j.data}; } }; } };
+let syncBusy=false;
+async function syncInit(){ if(dbReady||syncBusy) return; syncBusy=true;
+  try{
+    const r=await fetch(SYNC_URL+"?k="+SYNC_KEY+"&op=all",{cache:"no-store"}); const j=await r.json(); if(!j||!j.ok) throw 0;
+    const prev={d:new Set(done), s:new Set(skipped), at:clone(stamp), c:clone(cnt), t:clone(tm)};
+    Object.keys(DOCS).forEach(k=>delete DOCS[k]);
+    Object.entries(j.docs||{}).forEach(([k,v])=>{ if(k==="yotei"||k==="test") return; DOCS[k]=clone(v); });
+    if(j.docs&&j.docs.yotei&&j.docs.yotei.html){ yoteiSet(j.docs.yotei.html); try{ localStorage.setItem("navi-yotei",j.docs.yotei.html); }catch(e){} }
+    const moved=new Set();
+    try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||!/^shugyo-/.test(k)) continue; const p=keyMap(k); if(p.f==="parts") continue; const d=DOCS[p.doc]||(DOCS[p.doc]={}); if(d[p.f]===undefined){ try{ d[p.f]=JSON.parse(localStorage.getItem(k)); moved.add(p.doc); }catch(e){} } } }catch(e){}
+    { const u=unsGet(); if(u.size){ try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||!/^shugyo-/.test(k)) continue; const p=keyMap(k); if(!u.has(p.doc)) continue; try{ (DOCS[p.doc]=DOCS[p.doc]||{})[p.f]=JSON.parse(localStorage.getItem(k)); }catch(_){} } }catch(_){} u.forEach(id=>moved.add(id)); } }
+    DBC=SHEET; dbReady=true; clearTimeout(syncTimer);
+    loadState();
+    if(touched){ prev.d.forEach(x=>done.add(x)); prev.s.forEach(x=>{ if(!done.has(x)) skipped.add(x); }); Object.assign(stamp,prev.at); Object.assign(cnt,prev.c); Object.assign(tm,prev.t); save(); }
+    [...moved].forEach((id,i)=>setTimeout(()=>pushDoc(id),i*700));
+    render(); renderRep(); setSync(unsGet().size? "☁ 送っています…" : "☁ 保存OK");
+  }catch(e){ clearTimeout(syncTimer); setSync(navigator.onLine===false? "📴 電波なし（この端末に保存。つながったら自動で送ります）" : "⚠ いまはこの端末だけに保存中（あとで自動で送ります）"); }
+  syncBusy=false; }
+syncInit();
+window.addEventListener("online",()=>syncInit());
+setInterval(()=>{ if(!dbReady) syncInit(); },45000);
+document.addEventListener("visibilitychange",async()=>{
+  if(document.visibilityState!=="visible"||!DBC) return;
+  const nt=today(), rolled=nt!==T; T=nt; const td="d"+T;
+  try{ const s=await DBC.doc(td).get(); if(pending(td)) return; if(s.exists) DOCS[td]=clone(s.data()); loadState(); render(); renderRep(); }
+  catch(e){ if(rolled){ loadState(); render(); renderRep(); } }
+});
+}
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body></html>
