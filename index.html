@@ -413,7 +413,7 @@ const FLEX = [
   {id:"uta", name:"歌", amount:"20分（カイラスソング）", min:20, pl:true},
   {id:"tonglen2", name:"トンレン②（夕方）", amount:"10分", min:10, notBefore:"16:00", au:"medi/jihi.mp4"},
   {id:"medi2", name:"夕方の瞑想", amount:"20分", min:20, extra:true, notBefore:"16:00"},
-  {id:"sns", name:"SNS動画の作成・投稿", amount:"1本", min:30, extra:true}
+  {id:"sns", name:"SNS動画作成", amount:"1本", min:30, extra:true}
 ];
 // クンサン・ラマ→無常の瞑想は五体投地のすぐあと（2026-11-26 本人から）
 // 朝の順番（2026-11-26 本人から）：瞑想→気功→グルヨーガ→朝の詞章→ヴァーヤヴィーヤ→レーチャカ→五体投地→Maitri…
@@ -1000,7 +1000,7 @@ const daysBetween = (a,b) => { const [y1,m1,d1]=a.split("-").map(Number), [y2,m2
 const MARKS = ["⭕️","🔺","❌"];
 function repItems(day){
   const n = NINNIKU_BASE.n + daysBetween(NINNIKU_BASE.date, day);
-  return [{k:"kagyo",label:"加行完遂"},{k:"gotai",label:"五体投地108"},{k:"tong",label:"トンレン朝夕20"},{k:"nin",label:"忍辱（"+n+"/100）"},{k:"sns",label:"SNS動画作成投稿"},{k:"medi",label:"瞑想朝夕40"}];
+  return [{k:"kagyo",label:"加行完遂"},{k:"gotai",label:"五体投地108"},{k:"tong",label:"トンレン朝夕20"},{k:"nin",label:"忍辱（"+n+"/100）"},{k:"sns",label:"SNS動画作成"},{k:"medi",label:"瞑想朝夕40"}];
 }
 function autoMark(k,d){
   if(!d) return "？"; const has=id=>d.has(id);
