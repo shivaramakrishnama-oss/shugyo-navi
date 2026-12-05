@@ -547,7 +547,7 @@ function setDone(id,on){
   else { done.delete(id); skipped.delete(id); delete stamp[id]; delete cnt[id]; delete tm[id]; }
 }
 const elapsed = id => { const t=tm[id]; if(!t) return 0; return t.acc + (t.run? (Date.now()-t.run)/60000 : 0); };
-const progress = id => { const g=goal(ITEM.get(id)); if(done.has(id)) return g.n; return g.u==="分"? Math.min(g.n,Math.floor(elapsed(id))) : Math.min(g.n,cnt[id]||0); };
+const progress = id => { const g=goal(ITEM.get(id)); if(done.has(id)) return g.n; return g.u==="分"? Math.max(0,Math.min(g.n,Math.floor(elapsed(id)))) : Math.min(g.n,cnt[id]||0); };
 
 const buildHist = ()=>{ const h={}; const d0=new Date(); for(let k=1;k<=28;k++){ const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-k); const o=getJ("shugyo-at-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()), null); if(o) Object.keys(o).forEach(id=>{ (h[id]=h[id]||[]).push(o[id]); }); } return h; };
 let HIST = buildHist();
@@ -895,9 +895,9 @@ function focusTick(){
   const g=goal(ITEM.get(id)), e=done.has(id)? g.n : elapsed(id), left=(g.n-e)*60, run=!!(tm[id]&&tm[id].run)&&!done.has(id);
   if(!$("focus").hidden && id===focusId){
     $("fcLeft").textContent=fmtMS(left); $("fcSub").textContent=(run?"":"⏸ 止めています ・ ")+"目標 "+dur(g.n);
-    $("fcArc").setAttribute("stroke-dasharray",Math.min(100,e/g.n*100)+" 100"); $("fcPlay").textContent=run?"⏸":"▶"; $("fcPlay").disabled=done.has(id);
+    $("fcArc").setAttribute("stroke-dasharray",Math.max(0,Math.min(100,e/g.n*100))+" 100"); $("fcPlay").textContent=run?"⏸":"▶"; $("fcPlay").disabled=done.has(id);
   }
-  const rid=runningId() || (focusId&&tm[focusId]&&!done.has(focusId)&&elapsed(focusId)>0? focusId : null);
+  const rid=runningId() || (focusId&&tm[focusId]&&!done.has(focusId)&&elapsed(focusId)!==0? focusId : null);
   if(rid && $("focus").hidden){ const it=ITEM.get(rid), gg=goal(it), r=!!tm[rid].run; chip.hidden=false; chip.dataset.id=rid; chip.innerHTML=`<i${r?"":' style="background:#aaa5c4;box-shadow:none"'}></i>${esc(it.name)}　${r?"あと ":"⏸ "}${fmtMS((gg.n-elapsed(rid))*60)}`; }
   else chip.hidden=true;
 }
@@ -951,7 +951,7 @@ function adjShow(on){ clearTimeout(adjT); $("fcAdj").hidden=!on; $("fcHint").hid
 $("fcNum").addEventListener("click",()=>adjShow($("fcAdj").hidden));
 $("fcAdj").addEventListener("click",()=>adjShow(true));
 $("fcAdj").addEventListener("click",e=>{ const b=e.target.closest("button[data-m]"); const id=focusId; if(!b||!id||done.has(id)) return; const g=goal(ITEM.get(id)), t=tm[id]||(tm[id]={acc:0,run:null});
-  const left=g.n-elapsed(id), nl=Math.max(0,left+(+b.dataset.m)); t.acc += left-nl; if(t.acc<0) t.acc=0;
+  const left=g.n-elapsed(id), nl=Math.max(0,left+(+b.dataset.m)); t.acc += left-nl; /* 2026-12-05 ＋5分で目標より長くできるように（前は0で止めていた） */
   if(nl<=0.001){ setDone(id,true); save(); render(); focusDone(id); } else { save(); render(); focusTick(); tauSync(); } });
 $("fcBell").addEventListener("click",()=>{ bellOn=!bellOn; setJ("shugyo-bell",bellOn); bellUi(); tauSync(); });
 ["fcPlay","fcDone"].forEach(k=>$(k).addEventListener("click",()=>setTimeout(tauSync,50)));
