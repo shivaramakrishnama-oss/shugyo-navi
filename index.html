@@ -69,7 +69,7 @@ h1{font-family:var(--f-round)!important}
 .fcnum small{color:#aaa5c4;font-size:.9rem}
 .fchint{font-size:.72rem!important;opacity:.6}
 .dhint{margin:2px 4px 6px;font-size:.75rem;color:#aaa5c4;text-align:center}
-.card.lift{transform:scale(1.03);box-shadow:0 12px 30px rgba(0,0,0,.55);outline:2px solid #e8bf5a;position:relative;z-index:5;transition:transform .12s}
+.card.lift{box-shadow:0 16px 36px rgba(0,0,0,.55);outline:2px solid #e8bf5a;position:relative;z-index:5;will-change:transform}
 body.dragging{user-select:none;-webkit-user-select:none}
 .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .fcadj{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,360px)}
@@ -94,6 +94,17 @@ body.dragging{user-select:none;-webkit-user-select:none}
 #fcDone{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;position:relative;overflow:hidden;background:transparent!important;border-style:dashed!important;color:#aaa5c4!important;font-weight:500!important}#fcDone span{position:relative}#fcDoneBar{position:absolute;inset:0;width:0;background:#3a7a4a;transition:none}#fcDone.hold #fcDoneBar{width:100%;transition:width .8s linear}#fcDone.hold{color:#fff!important}
 .fcctl button{min-height:56px;border-radius:16px;border:1.5px solid #2c3360;background:#1b2147;color:#f4eddc;font-weight:700;font-size:1rem}
 .fcctl #fcPlay{width:84px;height:84px;border-radius:50%;border:0;background:#f1bb3e;color:#1c1404;font-size:1.8rem}
+.tbar{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:32;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:18px;background:#141a3c;color:#f4eddc;border:1px solid #2c3360;box-shadow:0 10px 28px #0006;max-width:540px;margin:0 auto;transition:bottom .25s ease}
+.tbar.up{bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
+.tdot{width:10px;height:10px;border-radius:50%;background:#f1bb3e;box-shadow:0 0 0 4px #f1bb3e33;flex:none}
+.tdot.off{background:#aaa5c4;box-shadow:none}
+.tinfo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15;cursor:pointer}
+.tinfo small{font-size:.75rem;color:#aaa5c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tinfo b{font-size:1.6rem;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tinfo b.over{color:#f1bb3e}
+.tbtn{width:52px;height:52px;border-radius:50%;border:0;background:#f1bb3e;color:#1c1404;font-size:1.25rem;flex:none}
+.tbx{width:44px;height:44px;border-radius:12px;border:1px solid #2c3360;background:#1b2147;color:#f4eddc;font-size:1.2rem;flex:none}
+body.tbon main{padding-bottom:90px}
 .fchip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:40;border:0;border-radius:99px;padding:8px 16px;min-height:44px;background:#141a3c;color:#f4eddc;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums;box-shadow:0 8px 20px #0004;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .fchip i{width:8px;height:8px;border-radius:50%;background:#f1bb3e;box-shadow:0 0 0 4px #f1bb3e33;flex:none}
 body.lock .fchip{visibility:hidden}
@@ -365,6 +376,12 @@ details.box[open]>summary::after{content:"－"}
     <div class="bplist" id="bpList"></div>
   </section>
   <button class="fchip" id="fchip" type="button" hidden></button>
+  <section class="tbar" id="tbar" hidden aria-label="タイマー">
+    <i class="tdot" id="tbDot"></i>
+    <div class="tinfo" id="tbInfo" role="button" tabindex="0" title="大きく開く"><small id="tbName"></small><b id="tbTime">0:00</b></div>
+    <button class="tbtn" id="tbPlay" type="button" aria-label="止める／再開">⏸</button>
+    <button class="tbx" id="tbBig" type="button" aria-label="全画面で開く">⤢</button>
+  </section>
   <section class="fs" id="reader" hidden aria-label="読みもの（全画面）">
     <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <div class="rdbody" id="rdBody"></div>
@@ -703,19 +720,29 @@ function render(){
 $("list").addEventListener("input",e=>{ const r=e.target.closest("input[data-sl]"); if(!r) return; const v=document.querySelector('[data-slv="'+r.dataset.sl+'"]'); if(v) v.textContent=r.value; });
 $("list").addEventListener("change",e=>{ const r=e.target.closest("input[data-sl]"); if(!r) return; const id=r.dataset.sl, g=goal(ITEM.get(id)); let v=Math.max(0,Math.min(g.n,parseInt(r.value,10)||0));
   if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); r.blur(); save(); render(); });
-// 長押しで並べかえ（時間指定なしのタブ）
-{ let lp=null, drag=null, sx=0, sy=0, justDragged=false;
+// 長押しで並べかえ（時間指定なしのタブ）。2026-12-06 本人「iPhoneみたいに柔らかく」：持った項目は指について動き、ほかの項目はすっと場所をあける
+{ let lp=null, drag=null, sx=0, sy=0, grab=0, justDragged=false;
   const L=$("list");
-  const end=()=>{ clearTimeout(lp); lp=null; if(!drag) return; const el=drag; drag=null; el.classList.remove("lift"); document.body.classList.remove("dragging");
-    const ids=[...L.querySelectorAll("[data-card]")].filter(c=>c.dataset.sec!=="x").map(c=>c.dataset.card);
-    if(ids.length){ setJ("shugyo-myorder",ids); } justDragged=true; setTimeout(()=>{ justDragged=false; render(); },60); };
+  const cards=()=>[...L.querySelectorAll("[data-card]")].filter(c=>c.dataset.sec!=="x");
+  const layoutTop=c=>{ const tr=c===drag? (c._ty||0) : 0; return c.getBoundingClientRect().top-tr; };
+  const follow=y=>{ if(!drag) return; const base=layoutTop(drag); drag._ty=y-grab-base; drag.style.transform=`translateY(${drag._ty}px) scale(1.03)`; };
+  const end=()=>{ clearTimeout(lp); lp=null; if(!drag) return; const el=drag; drag=null;
+    el.style.transition="transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s"; el.style.transform=""; el._ty=0;
+    setTimeout(()=>{ el.classList.remove("lift"); el.style.transition=""; document.body.classList.remove("dragging");
+      const ids=cards().map(c=>c.dataset.card); if(ids.length) setJ("shugyo-myorder",ids); justDragged=true; setTimeout(()=>{ justDragged=false; render(); },40); },230); };
+  const flipMove=(fn)=>{ const cs=cards().filter(c=>c!==drag), before=new Map(cs.map(c=>[c,c.getBoundingClientRect().top])); fn();
+    cs.forEach(c=>{ const d=before.get(c)-c.getBoundingClientRect().top; if(!d) return; c.style.transition="none"; c.style.transform=`translateY(${d}px)`; requestAnimationFrame(()=>{ c.style.transition="transform .25s cubic-bezier(.2,.8,.2,1)"; c.style.transform=""; }); }); };
   L.addEventListener("pointerdown",e=>{ if(tab!=="flex") return; const c=e.target.closest("[data-card]"); if(!c||c.dataset.sec==="x"||c.classList.contains("open")||e.target.closest("input")) return; sx=e.clientX; sy=e.clientY;
-    clearTimeout(lp); lp=setTimeout(()=>{ lp=null; drag=c; c.classList.add("lift"); document.body.classList.add("dragging"); try{ navigator.vibrate&&navigator.vibrate(20); }catch(_){} },450); });
-  L.addEventListener("pointermove",e=>{ if(lp && (Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)){ clearTimeout(lp); lp=null; } if(!drag) return;
-    const over=document.elementFromPoint(e.clientX,e.clientY); const t=over&&over.closest("[data-card]"); if(!t||t===drag||t.dataset.sec!==drag.dataset.sec) return;
-    const r=t.getBoundingClientRect(); if(e.clientY<r.top+r.height/2) t.before(drag); else t.after(drag); });
+    clearTimeout(lp); lp=setTimeout(()=>{ lp=null; drag=c; c._ty=0; grab=sy-c.getBoundingClientRect().top; c.classList.add("lift"); c.style.transition="box-shadow .15s"; document.body.classList.add("dragging"); follow(sy); try{ navigator.vibrate&&navigator.vibrate(15); }catch(_){} },420); });
+  const move=(x,y)=>{ if(lp && (Math.abs(x-sx)>8||Math.abs(y-sy)>8)){ clearTimeout(lp); lp=null; } if(!drag) return;
+    follow(y);
+    const mid=y-grab+drag.offsetHeight/2, sib=cards().filter(c=>c!==drag&&c.dataset.sec===drag.dataset.sec);
+    for(const t of sib){ const r=t.getBoundingClientRect(), tm_=r.top+r.height/2, after=!!(drag.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING);
+      if(after && mid>tm_){ flipMove(()=>t.after(drag)); follow(y); break; }
+      if(!after && mid<tm_){ flipMove(()=>t.before(drag)); follow(y); break; } } };
+  L.addEventListener("pointermove",e=>move(e.clientX,e.clientY));
   ["pointerup","pointercancel"].forEach(ev=>L.addEventListener(ev,end));
-  document.addEventListener("touchmove",e=>{ if(drag){ e.preventDefault(); const p=e.touches[0]; L.dispatchEvent(new PointerEvent("pointermove",{clientX:p.clientX,clientY:p.clientY,bubbles:true})); } },{passive:false});
+  document.addEventListener("touchmove",e=>{ if(drag){ e.preventDefault(); const p=e.touches[0]; move(p.clientX,p.clientY); } else if(lp){ const p=e.touches[0]; move(p.clientX,p.clientY); } },{passive:false});
   document.addEventListener("touchend",()=>{ if(drag) end(); });
   L.addEventListener("click",e=>{ if(justDragged){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
   L.addEventListener("contextmenu",e=>{ if(tab==="flex") e.preventDefault(); });
@@ -735,7 +762,7 @@ $("list").addEventListener("click",e=>{
   if(act==="chk"){ setDone(id, !done.has(id)); }
   else if(act==="inc"){ const g=goal(ITEM.get(id)); if(done.has(id)||g.n>21){ openId=id; render(); return; } const c=(cnt[id]||0)+1; cnt[id]=c; if(c>=g.n) setDone(id,true); }
   else if(act==="setn"||act==="addn"){ const g=goal(ITEM.get(id)); const inp=document.querySelector('input[data-n="'+id+'"]'); let v= act==="setn"? parseInt(inp&&inp.value,10) : b.dataset.k==="all"? g.n : Math.round(progress(id))+(+b.dataset.k); if(!isFinite(v)||v<0) v=0; v=Math.min(v,g.n); if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); }
-  else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if(id==="mabu"&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); focusOpen(id); return; }
+  else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if(id==="mabu"&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart(id); return; }
   else if(act==="all"){ (GROUPS.get(b.dataset.grp)||[]).forEach(x=>setDone(x,true)); }
   else if(act==="skip"){ skipped.add(id); openId=null; }
   else if(act==="undo"){ setDone(id,false); }
@@ -756,7 +783,7 @@ function nowPlayUi(it){ nowReadUi(it); const b=$("nowPlay"); if(!it||done.has(it
 $("nowPlay").addEventListener("click",e=>{ const b=e.currentTarget, id=b.dataset.id, k=b.dataset.k;
   if(k==="au"){ if(auId===id&&!AU.paused) AU.pause(); else playTrack(id); }
   else if(k==="gpl"){ if(gplOn&&!AU.paused) AU.pause(); else gplStart(!!getJ("shugyo-gpl",null)); return; }
-  else if(k==="timer"){ const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); focusOpen(id); return; }
+  else if(k==="timer"){ const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart(id); return; }
   setTimeout(render,100); });
 $("goBtn").addEventListener("click",e=>{ setDone(e.currentTarget.dataset.id,true); save(); render(); });
 $("skipBtn").addEventListener("click",e=>{ skipped.add(e.currentTarget.dataset.id); save(); render(); });
@@ -827,7 +854,7 @@ function gplSave(){ if(gplOn) setJ("shugyo-gpl",{i:gplI,t:AU.ended?0:Math.floor(
 AU.addEventListener("ended",()=>{ if(gplOn){ if(gplI+1<GPL.length) gplPlay(gplI+1); else { gplOn=false; setJ("shugyo-gpl",null); } } });
 AU.addEventListener("pause",gplSave);
 function gplStart(resume){ const sv=getJ("shugyo-gpl",null); if(resume&&sv) gplPlay(sv.i,sv.t); else gplPlay(0);
-  if(!done.has("gotai")){ const t=tm.gotai||(tm.gotai={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); focusOpen("gotai"); } }
+  if(!done.has("gotai")){ const t=tm.gotai||(tm.gotai={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart("gotai"); } }
 function plStart(mode, from){
   let q=SONGS.map((_,i)=>i);
   // カイラスバンドだけをランダムに（2026-12-05 本人「歩きながら歌える」）
@@ -962,7 +989,7 @@ function focusOpen(id){ primeBell(); tauSync(); setTimeout(()=>tauSync(),50); tr
 function focusClose(){ adjShow(false); $("focus").hidden=true; document.body.classList.remove("lock"); wakeOff(); focusTick(); }
 function focusTick(){
   const id=focusId && ITEM.get(focusId)? focusId : runningId(); const chip=$("fchip");
-  if(!id){ chip.hidden=true; return; }
+  if(!id){ chip.hidden=true; tbUpdate(null); return; }
   const g=goal(ITEM.get(id)), e=done.has(id)? g.n : elapsed(id), left=(g.n-e)*60, run=!!(tm[id]&&tm[id].run)&&!done.has(id);
   if(!$("focus").hidden && id===focusId){
     const ov=!done.has(id) && e>=g.n;
@@ -970,8 +997,7 @@ function focusTick(){
     $("fcArc").setAttribute("stroke-dasharray",Math.max(0,Math.min(100,e/g.n*100))+" 100"); $("fcPlay").textContent=ov? "⏹" : run?"⏸":"▶"; $("fcPlay").disabled=done.has(id);
   }
   const rid=runningId() || (focusId&&tm[focusId]&&!done.has(focusId)&&elapsed(focusId)!==0? focusId : null);
-  if(rid && $("focus").hidden){ const it=ITEM.get(rid), gg=goal(it), r=!!tm[rid].run; chip.hidden=false; chip.dataset.id=rid; chip.innerHTML=`<i${r?"":' style="background:#aaa5c4;box-shadow:none"'}></i>${esc(it.name)}　${elapsed(rid)>=gg.n? (r?"＋":"⏸ ＋")+fmtMS((elapsed(rid)-gg.n)*60) : (r?"あと ":"⏸ ")+fmtMS((gg.n-elapsed(rid))*60)}`; }
-  else chip.hidden=true;
+  chip.hidden=true; tbUpdate(rid);
 }
 function focusBell(id){
   let tauAt=0; try{ tauAt=TAU.currentTime; }catch(e){}
@@ -980,6 +1006,24 @@ function focusBell(id){
   focusTick();
 }
 function overSec(id){ const t=tm[id]; if(!t||!ITEM.get(id)) return 0; return Math.max(0,(elapsed(id)-goal(ITEM.get(id)).n)*60); }
+// 2026-12-06 本人「時間のアラーム、下のところにポンって出るように。全画面で開くこともできる」：▶を押すと下に小さなタイマー。⤢で全画面
+let tbMsgT=null;
+function tbStart(id){ primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; focusTick(); }
+function tbUpdate(rid){ const bar=$("tbar"); if(!bar) return;
+  if(tbMsgT) return;
+  if(!rid || !$("focus").hidden){ bar.hidden=true; document.body.classList.remove("tbon"); return; }
+  const it=ITEM.get(rid), g=goal(it), e=elapsed(rid), r=!!(tm[rid]&&tm[rid].run), ov=e>=g.n;
+  bar.hidden=false; document.body.classList.add("tbon"); bar.classList.toggle("up", !$("pbar").hidden); bar.dataset.id=rid;
+  $("tbDot").className="tdot"+(r?"":" off"); $("tbName").textContent=it.name+(ov? "　🔔 目標 "+dur(g.n)+" をこえました" : r? "" : "　⏸ 止めています");
+  const tt=$("tbTime"); tt.textContent= ov? "+"+fmtMS((e-g.n)*60) : fmtMS((g.n-e)*60); tt.classList.toggle("over",ov);
+  $("tbPlay").textContent= ov? "⏹" : r? "⏸" : "▶"; $("tbPlay").setAttribute("aria-label", ov? "止めて済にする" : r? "止める" : "再開"); }
+$("tbPlay").addEventListener("click",()=>{ const id=$("tbar").dataset.id; if(!id||done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); focusId=id;
+  if(elapsed(id)>=goal(ITEM.get(id)).n){ const o=overSec(id); setDone(id,true); save(); render(); focusDone(id,true);
+    $("tbName").textContent=ITEM.get(id).name; $("tbTime").textContent="おつかれさま 🙏"; $("tbTime").classList.remove("over"); $("tbPlay").textContent="✓"; $("tbar").hidden=false; tbMsgT=setTimeout(()=>{ tbMsgT=null; focusTick(); },3500); return; }
+  if(t.run){ t.acc=elapsed(id); t.run=null; } else { t.run=Date.now(); primeBell(); }
+  save(); render(); tauSync(); setTimeout(tauSync,50); focusTick(); });
+$("tbBig").addEventListener("click",()=>{ const id=$("tbar").dataset.id; if(id) focusOpen(id); });
+$("tbInfo").addEventListener("click",()=>{ const id=$("tbar").dataset.id; if(id) focusOpen(id); });
 function focusDone(id,quiet){
   if(tm[id]&&tm[id].rang) quiet=true;
   if(id==="gotai" && gplOn){ setTimeout(()=>{ if(gplOn){ AU.pause(); gplOn=false; } },4000); }
