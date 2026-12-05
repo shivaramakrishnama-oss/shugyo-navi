@@ -713,7 +713,9 @@ $("resetBtn").addEventListener("click",()=>{ done=new Set(); skipped=new Set(); 
 setInterval(()=>{
   let changed=false;
   Object.keys(tm).forEach(id=>{ const t=tm[id]; if(!t.run||done.has(id)) return; const g=goal(ITEM.get(id)), e=elapsed(id);
-    if(e>=g.n){ setDone(id,true); changed=true; focusDone(id); } else { const el=document.querySelector(`[data-t="${id}"]`); if(el) el.textContent=Math.floor(e); } });
+    // 2026-12-05 本人「鳴ってから止まるんじゃなくて、何秒過ぎたか見たい」：時間が来たら鈴だけ鳴らし、そのまま＋で数え続ける（止めた時に済）。60分過ぎたら自動で済
+    if(e>=g.n+60){ setDone(id,true); changed=true; focusDone(id,true); }
+    else if(e>=g.n){ if(!t.rang){ t.rang=1; save(); focusBell(id); } } else { const el=document.querySelector(`[data-t="${id}"]`); if(el) el.textContent=Math.floor(e); } });
   if(changed){ save(); render(); }
 },1000);
 // ===== アプリの中で曲を流す。曲ごとに止めた場所を覚えて、次は続きから（2026-11-27 本人の希望） =====
@@ -887,22 +889,32 @@ function silentUrl(){ if(SILENT) return SILENT; const n=800, b=new ArrayBuffer(4
   w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,16000,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
   SILENT=URL.createObjectURL(new Blob([b],{type:"audio/wav"})); return SILENT; }
 function primeBell(){ try{ if(PV._ok) return; PV.src=silentUrl(); PV.play().then(()=>{ PV._ok=true; }).catch(()=>{}); }catch(e){} }
-function focusOpen(id){ primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; const it=ITEM.get(id); $("fcName").textContent=it.name; $("fcMsg").hidden=true; const rk=readKey(it); $("fcRead").hidden=!rk; $("fcRead").dataset.id=rk||""; $("focus").hidden=false; document.body.classList.add("lock"); wakeOn(); focusTick(); }
+function focusOpen(id){ primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; const it=ITEM.get(id); $("fcName").textContent=it.name; $("fcMsg").hidden=true; $("fcMsg").textContent="おつかれさまでした 🙏"; const rk=readKey(it); $("fcRead").hidden=!rk; $("fcRead").dataset.id=rk||""; $("focus").hidden=false; document.body.classList.add("lock"); wakeOn(); focusTick(); }
 function focusClose(){ adjShow(false); $("focus").hidden=true; document.body.classList.remove("lock"); wakeOff(); focusTick(); }
 function focusTick(){
   const id=focusId && ITEM.get(focusId)? focusId : runningId(); const chip=$("fchip");
   if(!id){ chip.hidden=true; return; }
   const g=goal(ITEM.get(id)), e=done.has(id)? g.n : elapsed(id), left=(g.n-e)*60, run=!!(tm[id]&&tm[id].run)&&!done.has(id);
   if(!$("focus").hidden && id===focusId){
-    $("fcLeft").textContent=fmtMS(left); $("fcSub").textContent=(run?"":"⏸ 止めています ・ ")+"目標 "+dur(g.n);
-    $("fcArc").setAttribute("stroke-dasharray",Math.max(0,Math.min(100,e/g.n*100))+" 100"); $("fcPlay").textContent=run?"⏸":"▶"; $("fcPlay").disabled=done.has(id);
+    const ov=!done.has(id) && e>=g.n;
+    $("fcLeft").textContent=ov? "+"+fmtMS((e-g.n)*60) : fmtMS(left); $("fcSub").textContent=ov? (run?"🔔 目標 "+dur(g.n)+" をこえました ・ ⏹で済":"⏸ 止めています ・ 目標 "+dur(g.n)+" をこえました") : (run?"":"⏸ 止めています ・ ")+"目標 "+dur(g.n);
+    $("fcArc").setAttribute("stroke-dasharray",Math.max(0,Math.min(100,e/g.n*100))+" 100"); $("fcPlay").textContent=ov? "⏹" : run?"⏸":"▶"; $("fcPlay").disabled=done.has(id);
   }
   const rid=runningId() || (focusId&&tm[focusId]&&!done.has(focusId)&&elapsed(focusId)!==0? focusId : null);
-  if(rid && $("focus").hidden){ const it=ITEM.get(rid), gg=goal(it), r=!!tm[rid].run; chip.hidden=false; chip.dataset.id=rid; chip.innerHTML=`<i${r?"":' style="background:#aaa5c4;box-shadow:none"'}></i>${esc(it.name)}　${r?"あと ":"⏸ "}${fmtMS((gg.n-elapsed(rid))*60)}`; }
+  if(rid && $("focus").hidden){ const it=ITEM.get(rid), gg=goal(it), r=!!tm[rid].run; chip.hidden=false; chip.dataset.id=rid; chip.innerHTML=`<i${r?"":' style="background:#aaa5c4;box-shadow:none"'}></i>${esc(it.name)}　${elapsed(rid)>=gg.n? (r?"＋":"⏸ ＋")+fmtMS((elapsed(rid)-gg.n)*60) : (r?"あと ":"⏸ ")+fmtMS((gg.n-elapsed(rid))*60)}`; }
   else chip.hidden=true;
 }
-function focusDone(id){
+function focusBell(id){
+  let tauAt=0; try{ tauAt=TAU.currentTime; }catch(e){}
+  if(!TAU.paused && tauAt>=BELL_AT-1){ setTimeout(()=>{ try{ TAU.pause(); }catch(e){} },9000); }
+  else { try{ TAU.pause(); }catch(e){} bell(); }
+  focusTick();
+}
+function overSec(id){ const t=tm[id]; if(!t||!ITEM.get(id)) return 0; return Math.max(0,(elapsed(id)-goal(ITEM.get(id)).n)*60); }
+function focusDone(id,quiet){
+  if(tm[id]&&tm[id].rang) quiet=true;
   if(id==="gotai" && gplOn){ setTimeout(()=>{ if(gplOn){ AU.pause(); gplOn=false; } },4000); }
+  if(quiet){ try{ TAU.pause(); }catch(e){} if(focusId===id && !$("focus").hidden){ $("fcMsg").hidden=false; focusTick(); setTimeout(()=>{ if(focusId===id && !$("focus").hidden) focusClose(); },6000); } else focusTick(); return; }
   // 2026-12-05 馬歩で鳴らなかった：長い無音ファイルの読み込みが遅れ、鈴の位置まで届く前に止めていた。届いていなければ画面の鈴で鳴らす
   let tauAt=0; try{ tauAt=TAU.currentTime; }catch(e){}
   if(!TAU.paused && tauAt>=BELL_AT-1){ /* 音の鈴が鳴っている所。画面の鈴は重ねない */ setTimeout(()=>{ if(!runningId()) TAU.pause(); },9000); }
@@ -916,7 +928,8 @@ function bellSynth(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioCo
 $("fcMin").addEventListener("click",focusClose);
 $("fcBack").addEventListener("click",focusClose);
 $("fchip").addEventListener("click",e=>focusOpen(e.currentTarget.dataset.id));
-$("fcPlay").addEventListener("click",()=>{ const id=focusId; if(!id||done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(t.run){ t.acc=elapsed(id); t.run=null; } else t.run=Date.now(); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} save(); render(); focusTick(); });
+$("fcPlay").addEventListener("click",()=>{ const id=focusId; if(!id||done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null});
+  if(elapsed(id)>=goal(ITEM.get(id)).n){ const o=overSec(id); setDone(id,true); save(); render(); $("fcMsg").textContent="おつかれさまでした 🙏（目標より ＋"+fmtMS(o)+"）"; focusDone(id,true); return; } if(t.run){ t.acc=elapsed(id); t.run=null; } else t.run=Date.now(); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} save(); render(); focusTick(); });
 { let hT=null; const fd=$("fcDone");
   const stop=()=>{ clearTimeout(hT); hT=null; fd.classList.remove("hold"); };
   fd.addEventListener("pointerdown",e=>{ e.preventDefault(); stop(); void fd.offsetWidth; fd.classList.add("hold"); hT=setTimeout(()=>{ stop(); const id=focusId; if(!id) return; try{ navigator.vibrate&&navigator.vibrate(30); }catch(_){} setDone(id,true); save(); render(); focusDone(id); },800); });
@@ -933,7 +946,7 @@ const BELLS=["おりん","ティンシャ","やわらかい和音","低いおり
 const PV = new Audio(); PV.setAttribute("playsinline","");
 function soundUi(){ $("fcSound").textContent="🎵 鈴の音："+BELLS[bellK-1]+" ▸"; }
 const TAU = new Audio(); TAU.preload="auto"; TAU.setAttribute("playsinline",""); const BELL_AT=3600;
-function bellUi(){ $("fcBell").textContent = bellOn? "🔔 鈴あり" : "🔕 鈴なし"; $("fcNote").textContent = bellOn? "画面を消しても、時間が来たら鈴が鳴ります（ほかのアプリの音は止まります）" : "説法などを聞きながらの時はこちら。時間が来たら、開いた時に済になります"; }
+function bellUi(){ $("fcBell").textContent = bellOn? "🔔 鈴あり" : "🔕 鈴なし"; $("fcNote").textContent = bellOn? "時間が来たら鈴が鳴り、そのまま＋で数えます。⏹で済（画面を消しても鳴ります）" : "説法などを聞きながらの時はこちら。時間が来たら＋で数え続けます。⏹で済"; }
 function tauSync(){
   const id=runningId();
   if(!bellOn || !id){ if(!TAU.paused) TAU.pause(); return; }
@@ -951,7 +964,7 @@ function adjShow(on){ clearTimeout(adjT); $("fcAdj").hidden=!on; $("fcHint").hid
 $("fcNum").addEventListener("click",()=>adjShow($("fcAdj").hidden));
 $("fcAdj").addEventListener("click",()=>adjShow(true));
 $("fcAdj").addEventListener("click",e=>{ const b=e.target.closest("button[data-m]"); const id=focusId; if(!b||!id||done.has(id)) return; const g=goal(ITEM.get(id)), t=tm[id]||(tm[id]={acc:0,run:null});
-  const left=g.n-elapsed(id), nl=Math.max(0,left+(+b.dataset.m)); t.acc += left-nl; /* 2026-12-05 ＋5分で目標より長くできるように（前は0で止めていた） */
+  const left=g.n-elapsed(id), nl=Math.max(0,left+(+b.dataset.m)); t.acc += left-nl; if(nl>0) t.rang=0; /* 2026-12-05 ＋5分で目標より長くできるように（前は0で止めていた） */
   if(nl<=0.001){ setDone(id,true); save(); render(); focusDone(id); } else { save(); render(); focusTick(); tauSync(); } });
 $("fcBell").addEventListener("click",()=>{ bellOn=!bellOn; setJ("shugyo-bell",bellOn); bellUi(); tauSync(); });
 ["fcPlay","fcDone"].forEach(k=>$(k).addEventListener("click",()=>setTimeout(tauSync,50)));
