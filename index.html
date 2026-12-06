@@ -1138,7 +1138,7 @@ $("rdBody").addEventListener("click",e=>{ const t=e.target.closest&&e.target.clo
   const it=rdItem&&ITEM.get(rdItem), g=it&&goal(it).u==="回"? goal(it).n:0;
   $("rdCntN").textContent=n+(g?" / "+g:"")+"回"; t.classList.add("hit"); setTimeout(()=>t.classList.remove("hit"),500);
   setTimeout(up,350); });
-$("rdClose").addEventListener("click",()=>{ asStop(); $("reader").hidden=true; if($("focus").hidden) wakeOff(); rdTmUpd(); if($("focus").hidden && $("kara").hidden) document.body.classList.remove("lock"); });
+$("rdClose").addEventListener("click",()=>{ asStop(); openId=null; setTimeout(render,0); /* 2026-12-07 本人「とじるを押したら、一覧で開いているカードも閉じて」 */ $("reader").hidden=true; if($("focus").hidden) wakeOff(); rdTmUpd(); if($("focus").hidden && $("kara").hidden) document.body.classList.remove("lock"); });
 // ===== 下のタブで画面を切りかえる（2026-12-04 作り直し） =====
 let curView="vToday";
 function showView(v){ curView=v; ["vToday","vSong","vRead","vLog"].forEach(id=>{ $(id).hidden = id!==v; }); document.querySelectorAll("#tabbar button").forEach(b=>{ if(b.dataset.v===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); if(v==="vSong") renderSong(); if(v==="vRead") renderRead(); if(v==="vLog") renderRep(); try{ setJ("shugyo-view",v); }catch(e){} window.scrollTo(0,0); }
