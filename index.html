@@ -828,6 +828,7 @@ $("list").addEventListener("click",e=>{
   if(act==="pl"){ plStart(b.dataset.m); return; }
   if(act==="plr"){ plResume(); return; }
   if(act==="pls"){ plStart("seq", +b.dataset.k); return; }
+  const wasD=done.has(id); // 2026-12-06 本人「完了を押したら広がってるのを閉じて」
   if(act==="chk"){ setDone(id, !done.has(id)); }
   else if(act==="inc"){ const g=goal(ITEM.get(id)); if(done.has(id)||g.n>21){ openId=id; render(); return; } const c=(cnt[id]||0)+1; cnt[id]=c; if(c>=g.n) setDone(id,true); }
   else if(act==="setn"||act==="addn"){ const g=goal(ITEM.get(id)); const inp=document.querySelector('input[data-n="'+id+'"]'); let v= act==="setn"? parseInt(inp&&inp.value,10) : b.dataset.k==="all"? g.n : Math.round(progress(id))+(+b.dataset.k); if(!isFinite(v)||v<0) v=0; v=Math.min(v,g.n); if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); }
@@ -836,6 +837,7 @@ $("list").addEventListener("click",e=>{
   else if(act==="skip"){ skipped.add(id); openId=null; }
   else if(act==="later"){ const ids=laterIds().filter(x=>x!==id); ids.push(id); setJ("shugyo-later",{d:T,ids}); const pn=getJ("shugyo-pin",null); if(pn&&pn.d===T&&pn.id===id) setJ("shugyo-pin",null); openId=null; }
   else if(act==="undo"){ setDone(id,false); }
+  if(!wasD&&done.has(id)&&openId===id) openId=null;
   save(); render();
 });
 $("tabFixed").addEventListener("click",()=>{ tab="fixed"; setJ("shugyo-tab",tab); openId=null; render(); });
