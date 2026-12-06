@@ -1049,7 +1049,10 @@ $("tabbar").addEventListener("click",e=>{ const b=e.target.closest("button[data-
 const OFF_NAME="shugyo-audio-v1", blobs=new Map(); let offBusy=false, offHave=0, offOk=("caches" in window);
 const srcOf = p => blobs.get(p) || p;
 function offList(){ const a=new Set(); SONGS.forEach(x=>a.add(x.f)); GPL.forEach(x=>a.add(x.f)); [...FIXED,...FLEX,MABU].forEach(x=>{ if(x.au) a.add(x.au); }); a.add("bells-pv"+bellK+".mp4"); a.add("bells-timer"+bellK+".mp4"); return [...a]; }
-async function offLoad(){ if(!offOk) return offUi(); try{ const c=await caches.open(OFF_NAME); for(const p of offList()){ if(blobs.has(p)) continue; const r=await c.match(p); if(r){ blobs.set(p,URL.createObjectURL(await r.blob())); } } }catch(e){ offOk=false; } offHave=offList().filter(p=>blobs.has(p)).length; offUi(); }
+async function offLoad(){ if(!offOk) return offUi(); try{ const c=await caches.open(OFF_NAME);
+  // 2026-12-06 本人「瞑想の音、イントロを切って先生の声から」：新しいMP3は声から始まる。端末に古い音（イントロ入り）が残っていたら消す
+  for(const [p,sz] of [["medi/jihi.mp4",7331318],["medi/sange.mp4",8426955]]){ try{ const r=await c.match(p); if(r&&(await r.clone().blob()).size===sz){ await c.delete(p); const u=blobs.get(p); if(u){ URL.revokeObjectURL(u); blobs.delete(p); } } }catch(_){} }
+  for(const p of offList()){ if(blobs.has(p)) continue; const r=await c.match(p); if(r){ blobs.set(p,URL.createObjectURL(await r.blob())); } } }catch(e){ offOk=false; } offHave=offList().filter(p=>blobs.has(p)).length; offUi(); }
 async function offSave(){ if(offBusy||!offOk) return; offBusy=true; try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
   const L=offList(); let n=0, bad=0;
   try{ const c=await caches.open(OFF_NAME);
