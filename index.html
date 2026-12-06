@@ -57,6 +57,7 @@ h1{font-family:var(--f-round)!important}
 #kara .kl{color:#8d8fb5}
 #kara .kl.on{color:#fff4d6;background:transparent}
 #kara .kl.on:not(.sub){color:#f1bb3e;text-shadow:0 0 18px #f1bb3e55}
+#kara .kl.on:not(.sub) .kc{color:#fff4d6;text-shadow:none;transition:color .12s,text-shadow .12s}#kara .kl.on:not(.sub) .kc.sg{color:#f1bb3e;text-shadow:0 0 14px #f1bb3e77}#kara .kl.past .kc{color:inherit}
 #focus{background:radial-gradient(120% 70% at 50% 10%,#2a3470 0%,#141a3c 55%,#0b0f24 100%)!important;color:#f4eddc;--line:#2c3360;--card:#1b2147;--sub:#aaa5c4;--ink:#f4eddc}
 .fcbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .fcring{position:relative;width:min(70vw,300px,36vh);aspect-ratio:1;max-width:100%}
@@ -966,6 +967,12 @@ function plName(){ return SONGS[plQ[plI]].t+"（歌 "+Math.floor(plSec/60)+"/"+U
 let LYR=null, TIM={}, lyrCur=null, kHold=0, kIdx=-1;
 fetch("lyrics.json").then(r=>r.ok?r.json():null).then(j=>{ LYR=j||{}; if(!$("kara").hidden) karaBuild(); }).catch(()=>{ LYR={}; });
 fetch("timing.json").then(r=>r.ok?r.json():null).then(j=>{ TIM=j||{}; if(!$("kara").hidden) karaBuild(); }).catch(()=>{});
+// 2026-12-06 本人「一文字一文字歌詞を追えないかな」：chars.json＝行の中の1文字ずつの時刻（行の始まりからの0.1秒単位）。歌声の聞き取りから作った
+let CHR={}; fetch("chars.json").then(r=>r.ok?r.json():null).then(j=>{ CHR=j||{}; if(!$("kara").hidden) karaBuild(); }).catch(()=>{});
+let kRaf=0; function kCharLoop(){ cancelAnimationFrame(kRaf); const step=()=>{ if($("kara").hidden) return; const box=$("kLines"), d=box.querySelector(".kl.on[data-t]");
+    if(d&&d._c){ const ct=(AU.currentTime||0)-(+d.dataset.t)+0.08; d._c.forEach((sp,q)=>{ const on=d._ct[q]/10<=ct; if(on!==sp._on){ sp._on=on; sp.classList.toggle("sg",on); } }); }
+    box.querySelectorAll(".kl.past[data-t]").forEach(x=>{ if(x._c&&!x._done){ x._c.forEach(sp=>{ sp._on=true; sp.classList.add("sg"); }); x._done=1; } });
+    kRaf=requestAnimationFrame(step); }; kRaf=requestAnimationFrame(step); }
 const isSub = t => /^\s*[（(【※]/.test(t);
 function lyrShow(f){ lyrCur=f; $("pLyrBtn").hidden=!f; if(!$("kara").hidden) karaBuild(); }
 function karaBuild(){
@@ -980,14 +987,15 @@ function karaBuild(){
   const D=isFinite(AU.duration)&&AU.duration>0? AU.duration : 300;
   lines.forEach((l,i)=>{
     const d=document.createElement("div"); d.className="kl"+(l.trim()?"":" gap")+(isSub(l)?" sub":"");
-    d.textContent=l||" ";
+    const ch=tm&&CHR[lyrCur]&&CHR[lyrCur][i];
+    if(ch&&ch.length===l.length){ d._ct=ch; d._c=[...l].map(c=>{ const sp=document.createElement("span"); sp.className="kc"; sp.textContent=c; d.appendChild(sp); return sp; }); } else d.textContent=l||" ";
     let t = tm? tm[i][0] : null;
     if(t==null){ const k=sungIdx.indexOf(i); t = k>=0? D*0.04 + (D*0.92)*k/Math.max(1,sungIdx.length) : null; }
     if(t!=null && !isSub(l) && l.trim()){ d.dataset.t=t; d.addEventListener("click",()=>{ try{ AU.currentTime=+d.dataset.t; }catch(e){} if(AU.paused) AU.play().catch(()=>{}); kHold=0; karaTick(true); }); }
     box.appendChild(d);
   });
   $("kNote").textContent = tm? "行を押すと、そこから流れます" : "（時刻合わせ前の曲です）";
-  karaTick(true);
+  karaTick(true); kCharLoop();
 }
 function kUtaUpd(){ const el=$("kUta"); if(!el) return; el.textContent = plOn? "歌 "+Math.floor(plSec/60)+"/"+UTA_MIN+"分" : ""; $("kNext").textContent = plOn? "次の曲 ⏭" : "＋10秒"; }
 function karaTick(force){
@@ -1005,6 +1013,8 @@ function karaClose(){ $("kara").hidden=true; document.body.classList.remove("loc
 function kSync(){ $("kPlay").textContent=AU.paused?"▶":"⏸"; }
 $("pLyrBtn").addEventListener("click",karaOpen);
 $("kClose").addEventListener("click",karaClose);
+// 2026-12-06 本人「曲が終わったら歌詞の画面は自動で閉じて」：次の曲が続かない時だけ閉じる（歌20分の連続再生中は次の曲の歌詞に切りかわる）
+AU.addEventListener("ended",()=>setTimeout(()=>{ if(!$("kara").hidden && AU.paused) karaClose(); },900));
 $("kPlay").addEventListener("click",()=>{ if(AU.paused) AU.play().catch(()=>{}); else AU.pause(); });
 $("kBack").addEventListener("click",()=>{ AU.currentTime=Math.max(0,AU.currentTime-10); kHold=0; karaTick(true); });
 $("kNext").addEventListener("click",()=>{ if(plOn){ plI=(plI+1)%plQ.length; plPlay(); } else { AU.currentTime=Math.min(AU.duration||0,AU.currentTime+10); } kHold=0; });
