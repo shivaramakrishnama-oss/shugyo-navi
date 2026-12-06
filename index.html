@@ -122,6 +122,8 @@ body.lock .fchip{visibility:hidden}
 .kseek input{flex:1;accent-color:#f1bb3e}
 #kara .kctl #kPlay{border-radius:50%;width:64px;min-height:64px;justify-self:center;background:#f1bb3e;color:#1c1404}
 #kara .kctl{align-items:center}
+/* 2026-12-06 本人「下のボタンをスクロールしなくても見えるように」：画面の高さにぴったり収める */
+#kara{height:100dvh;overflow:hidden;padding-top:calc(env(safe-area-inset-top,0px) + 52px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#kara .kseek{padding-top:6px}#kara .kmiss{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#232a55;color:#f4eddc;font-size:.9rem;line-height:1.7}#kara .kmiss button{margin-top:8px;min-height:44px;border-radius:12px;border:0;background:#f1bb3e;color:#1c1404;font:inherit;font-weight:700;padding:0 14px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 header{display:flex;align-items:center;gap:12px}
@@ -221,7 +223,7 @@ body.lock .tabbar,body.lock .pbar{visibility:hidden}
 .rdtm{background:#f1bb3e;color:#1c1404;border:0;font-variant-numeric:tabular-nums}.rdtm.run{background:var(--card);color:var(--ink);border:1.5px solid #f1bb3e}
 .read details{border-top:1px solid var(--line);padding:6px 0}.read details>summary{cursor:pointer;list-style:none;padding:8px 0}.read details>summary h4{display:inline}.read details>summary::after{content:" ▾";color:var(--sub)}.read details[open]>summary::after{content:" ▴"}
 .fx{min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1rem;flex:none}
-.klines{flex:1;overflow:auto;padding:30vh 4px 40vh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.klines{flex:1;min-height:0;overflow:auto;padding:30vh 4px 40vh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .kl{font-size:1.25rem;line-height:1.7;padding:6px 8px;border-radius:10px;color:var(--sub);transition:color .25s,font-weight .25s,background .25s;cursor:pointer;letter-spacing:.03em}
 .kl.gap{min-height:18px;cursor:default}
 .kl.sub{font-size:.9rem;cursor:default}
@@ -921,7 +923,10 @@ function playTrack(id){
   $("pbar").hidden=false;
   AU.play().catch(()=>{ $("pMsg").textContent="流せませんでした。もう一度「▶」を押してください"; pbarUpd(); });
 }
-AU.addEventListener("error",()=>{ $("pMsg").textContent="この曲はまだナビに入っていません（クロが準備中）。今は YouTube で流してください"; });
+AU.addEventListener("error",()=>{ $("pMsg").textContent="この音はまだこの端末に入っていません。「歌」の画面のいちばん下で取りこめます";
+  // 2026-12-06 本人「MP3がないみたい」：歌詞画面にも、取りこみ方を出す
+  if(!$("kara").hidden){ $("kNote").innerHTML='<div class="kmiss">この音は、まだこのiPhoneに入っていません。<br>クロが送った音のファイルを「ファイル」に保存して、「歌」の画面のいちばん下「📂 iPhoneのファイルから音を取りこむ」で選んでください。<br><button type="button" id="kGoOff">取りこむ画面へ</button></div>'; } });
+document.addEventListener("click",e=>{ if(e.target&&e.target.id==="kGoOff"){ $("kClose").click(); showView("vSong"); setTimeout(()=>{ const o=$("offBox"); o&&o.scrollIntoView({behavior:"smooth",block:"start"}); },200); } });
 ["play","pause","timeupdate","ended"].forEach(ev=>AU.addEventListener(ev,()=>{ pbarUpd(); if(ev!=="timeupdate"||Math.floor(AU.currentTime)%3===0) auSave(); }));
 AU.addEventListener("ended",()=>{ const prev=auId; if(auId && !done.has(auId)){ setDone(auId,true); save(); render(); }
   // 朝いちばん(5時)と16時の懺悔・随喜・回向が終わったら、そのままトンレン（慈悲の瞑想）へ（2026-12-05 本人から）。済・飛ばしなら流さない
