@@ -125,6 +125,8 @@ body.lock .fchip{visibility:hidden}
 #kara .kctl{align-items:center}
 /* 2026-12-06 本人「下の位置になってる、上に詰めて」：ホーム画面のアプリ（電波なし版）では、全画面の上の余白を小さく */
 html.standalone .fs{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+/* 2026-12-06 本人「上が見れなくなっちゃってる」：ホーム画面のアプリでは外枠の安全域がないので、いちばん上が時計の下にもぐる → 上をあける */
+html.standalone body{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
 .rfb{flex-shrink:0}.fhead .fx{flex-shrink:0}
 /* 2026-12-06 本人「下のボタンをスクロールしなくても見えるように」：画面の高さにぴったり収める */
 #kara{height:100dvh;overflow:hidden;padding-top:calc(env(safe-area-inset-top,0px) + 52px);}html.standalone #kara{padding-top:calc(env(safe-area-inset-top,0px) + 10px);}#kara{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#kara .kseek{padding-top:6px}#kara .kmiss{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#232a55;color:#f4eddc;font-size:.9rem;line-height:1.7}#kara .kmiss button{margin-top:8px;min-height:44px;border-radius:12px;border:0;background:#f1bb3e;color:#1c1404;font:inherit;font-weight:700;padding:0 14px}
