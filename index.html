@@ -202,7 +202,7 @@ h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
 .pbar .pc #pPlay{background:var(--accent);color:var(--accent-ink);border:0;font-size:1.05rem}
 .lyb{min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;font-size:.85rem}
 .lyb[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-#webv{z-index:60;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#webv iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff;min-height:60vh}#wvText{flex:1;overflow-y:auto;background:var(--card,#fff);border-radius:14px;padding:18px 16px 40px;-webkit-overflow-scrolling:touch}#wvText .q{background:var(--soft);border-radius:12px;padding:12px 14px;line-height:1.9}#wvText .src{font-size:.8rem;color:var(--sub);word-break:break-all}/* 2026-12-06 本人「全文の文字の大きさと書体を読みやすく」：大きさ5段階・明朝/ゴシック。iPhoneに入っている字なので電波なしでもOK */
+#webv{z-index:60;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#webv iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff;min-height:60vh}#wvText{flex:1;overflow-y:auto;background:var(--card,#fff);border-radius:14px;padding:18px 16px 40px;-webkit-overflow-scrolling:touch;padding-bottom:110px}#wvText .q{background:var(--soft);border-radius:12px;padding:12px 14px;line-height:1.9}#wvText .src{font-size:.8rem;color:var(--sub);word-break:break-all}/* 2026-12-06 本人「全文の文字の大きさと書体を読みやすく」：大きさ5段階・明朝/ゴシック。iPhoneに入っている字なので電波なしでもOK */
 :root{--rfs:19px}
 #wvText p,#wvText h4,#rdBody p,#rdBody h4,#rdBody li{font-size:var(--rfs);letter-spacing:.04em;font-feature-settings:"palt" 0}
 #wvText p,#rdBody p{line-height:2.05;margin-bottom:1.3em}
@@ -235,7 +235,7 @@ body.lock .tabbar,body.lock .pbar{visibility:hidden}
 .kctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
 .kctl button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1.05rem}
 .kctl #kPlay{background:var(--accent);color:var(--accent-ink);border:0;font-size:1.4rem}
-.rdEnd{display:flex;gap:10px;margin:26px 0 10px}.rdEnd button{min-height:56px;border-radius:16px;font:inherit;font-weight:700;font-size:1.02rem;border:0;cursor:pointer}.rdCnt{flex:1;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;gap:10px}.rdCnt b{background:color-mix(in srgb,var(--accent-ink) 18%,transparent);border-radius:99px;padding:2px 10px;font-size:.95rem}.rdCnt.hit{transform:scale(.97);filter:brightness(1.15)}.rdTop{background:var(--soft);color:var(--ink,inherit);padding:0 16px}.rdbody{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:30px}
+#reader,#webv{position:fixed}.asc{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--card,#1b2147) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:99px;padding:5px;box-shadow:0 6px 20px #0004;z-index:5}.asc button{border:0;font:inherit;font-weight:700;cursor:pointer;border-radius:99px;min-height:44px}.ascGo{background:var(--accent);color:var(--accent-ink);padding:0 16px;font-size:.95rem}.asc.on .ascGo{background:var(--soft);color:var(--ink,inherit)}.ascS{width:40px;background:var(--soft);color:var(--ink,inherit);font-size:1.1rem}.ascV{min-width:2.6em;text-align:center;font-size:.8rem;color:var(--sub)}.asc:not(.on) .ascS,.asc:not(.on) .ascV{display:none}.rdEnd{display:flex;gap:10px;margin:26px 0 10px}.rdEnd button{min-height:56px;border-radius:16px;font:inherit;font-weight:700;font-size:1.02rem;border:0;cursor:pointer}.rdCnt{flex:1;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;gap:10px}.rdCnt b{background:color-mix(in srgb,var(--accent-ink) 18%,transparent);border-radius:99px;padding:2px 10px;font-size:.95rem}.rdCnt.hit{transform:scale(.97);filter:brightness(1.15)}.rdTop{background:var(--soft);color:var(--ink,inherit);padding:0 16px}.rdbody{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:110px}
 .rdbody .read{font-size:1.08rem}
 .lyr{max-height:42vh;overflow:auto;white-space:pre-wrap;font-size:1.05rem;line-height:2;background:var(--soft);border-radius:12px;padding:12px 14px;letter-spacing:.02em;overscroll-behavior:contain}
 .lyr .none{color:var(--sub);font-size:.85rem}
@@ -419,12 +419,14 @@ details.box[open]>summary::after{content:"－"}
     <div class="fhead"><span id="wvTitle"></span><span class="rfb"><button class="fx rfx" type="button" data-rf="-" aria-label="文字を小さく">A−</button><button class="fx rfx" type="button" data-rf="+" aria-label="文字を大きく">A＋</button><button class="fx rfx rff" type="button" data-rf="f" aria-label="書体を切りかえ">明朝</button></span><button class="fx" id="wvClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <iframe id="wvFrame" title="ブログの全文" referrerpolicy="no-referrer"></iframe>
     <div class="wvText read" id="wvText" hidden></div>
+    <div class="asc" id="wvAsc" hidden data-asc><button class="ascGo" type="button" data-as="go">▼ 自動で送る</button><button class="ascS" type="button" data-as="-" aria-label="ゆっくり">−</button><span class="ascV"></span><button class="ascS" type="button" data-as="+" aria-label="はやく">＋</button></div>
     <p class="wvNote" id="wvNote">電波がない所では開けません。</p>
   </section>
 
   <section class="fs" id="reader" hidden aria-label="読みもの（全画面）">
     <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><span class="rfb"><button class="fx rfx" type="button" data-rf="-" aria-label="文字を小さく">A−</button><button class="fx rfx" type="button" data-rf="+" aria-label="文字を大きく">A＋</button><button class="fx rfx rff" type="button" data-rf="f" aria-label="書体を切りかえ">明朝</button></span><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <div class="rdbody" id="rdBody"></div>
+    <div class="asc" data-asc><button class="ascGo" type="button" data-as="go">▼ 自動で送る</button><button class="ascS" type="button" data-as="-" aria-label="ゆっくり">−</button><span class="ascV"></span><button class="ascS" type="button" data-as="+" aria-label="はやく">＋</button></div>
   </section>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="画面の切りかえ">
@@ -707,12 +709,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-full]"); if(!b) return; e.preventDefault(); const u=b.dataset.full;
   const bt=blogGet(u); if(bt){ const tx=$("wvText");
     tx.innerHTML=`<h4>${esc(bt.t)}</h4>`+bt.p.map(q=>typeof q==="object"? `<h4>${esc(q.h)}</h4>` : `<p${/\n/.test(q)&&q.split("\n").every(l=>l.length<44)?' class="q"':""}>${esc(q).replace(/\n/g,"<br>")}</p>`).join("")+`<p class="src">出典：ヨーガ・スタジオ・カイラスのブログ</p>`;
-    $("wvTitle").textContent=b.dataset.ft||"全文"; $("wvFrame").hidden=true; $("wvNote").hidden=true; tx.hidden=false; tx.scrollTop=0; $("webv").hidden=false; return; }
-  $("wvText").hidden=true; $("wvFrame").hidden=false; $("wvNote").hidden=false;
+    $("wvTitle").textContent=b.dataset.ft||"全文"; $("wvFrame").hidden=true; $("wvNote").hidden=true; tx.hidden=false; tx.scrollTop=0; $("wvAsc").hidden=false; $("webv").hidden=false; return; }
+  $("wvText").hidden=true; $("wvAsc").hidden=true; $("wvFrame").hidden=false; $("wvNote").hidden=false;
   const inApp=/github\.io$|^localhost$|^127\./.test(location.hostname);
   if(!inApp){ const a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); return; }
   $("wvTitle").textContent=b.dataset.ft||"全文"; $("wvFrame").src=u; $("webv").hidden=false; });
-document.addEventListener("click",e=>{ if(e.target&&e.target.id==="wvClose"){ $("webv").hidden=true; $("wvFrame").src="about:blank"; } });
+document.addEventListener("click",e=>{ if(e.target&&e.target.id==="wvClose"){ asStop(); $("wvAsc").hidden=true; $("webv").hidden=true; $("wvFrame").src="about:blank"; } });
 function readHtml(id){
   const r=READ[id]; if(!r) return "";
   const ph = q => typeof q==="string"? `<p>${esc(q)}</p>` : q.m? `<p class="mantra">${esc(q.m).replace(/\n/g,"<br>")}</p>` : `<img class="rimg" src="${esc(q.img)}" alt="${esc(q.alt||"")}">`;
@@ -1010,6 +1012,20 @@ $("rdTm").addEventListener("click",()=>{ const id=rdItem; if(!id||done.has(id)) 
 setInterval(rdTmUpd,1000);
 function readOpen(id){ const r=READ[id]; if(!r) return; { const f=[...ITEM.values()].find(x=>readKey(x)===id); rdItem=f?f.id:null; } wakeOn(); if(runningId()){ primeBell(); tauSync(); } const it=ITEM.get(id); $("rdTitle").textContent=(it&&it.name)||r.t||""; $("rdBody").innerHTML=readHtml(id)+rdEndHtml(); $("reader").hidden=false; $("rdBody").scrollTop=0; document.body.classList.add("lock"); rdTmUpd(); }
 // 2026-12-06 本人「長い詞章は何回か読む。読み終わったらカウントと上に戻るボタンを並べて」
+// 2026-12-06 本人「ムドラで手がふさがってスクロールできない。全文を自動で少しずつ下へ」：下の丸ボタンで開始・止める、−＋で速さ（5段階・覚える）
+const ASP=[8,12,17,24,34]; let asI=2, asOn=false, asEl=null, asAcc=0, asLast=0, asEnd=0; try{ const v=+localStorage.getItem("navi-asp"); if(v>=0&&v<ASP.length) asI=v; }catch(e){}
+function asBox(){ return asEl&&asEl.parentElement&&asEl.parentElement.querySelector("[data-asc]"); }
+function asUi(){ document.querySelectorAll("[data-asc]").forEach(p=>{ const me=asOn&&asBox()===p; p.classList.toggle("on",me); p.querySelector(".ascGo").textContent=me?"⏸ 止める":"▼ 自動で送る"; p.querySelector(".ascV").textContent="速さ"+(asI+1); }); }
+function asStop(){ asOn=false; asEl=null; asUi(); }
+function asStep(t){ if(!asOn||!asEl) return; const dt=Math.min(.1,(t-(asLast||t))/1000); asLast=t;
+  if(asEl.offsetParent===null){ asStop(); return; }
+  const max=asEl.scrollHeight-asEl.clientHeight; asAcc+=ASP[asI]*dt; if(asAcc>=1){ const n=Math.floor(asAcc); asAcc-=n; asEl.scrollTop=Math.min(max,asEl.scrollTop+n); }
+  if(asEl.scrollTop>=max-1){ if(!asEnd) asEnd=t; else if(t-asEnd>2500){ asStop(); return; } } else asEnd=0;
+  requestAnimationFrame(asStep); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-as]"); if(!b) return; const p=b.closest("[data-asc]"), el=p.parentElement.querySelector("#rdBody,#wvText"); const k=b.dataset.as;
+  if(k==="go"){ if(asOn&&asEl===el){ asStop(); return; } asOn=true; asEl=el; asAcc=0; asLast=0; asEnd=0; try{ wakeOn(); }catch(_){} asUi(); requestAnimationFrame(asStep); return; }
+  asI=Math.max(0,Math.min(ASP.length-1,asI+(k==="+"?1:-1))); try{ localStorage.setItem("navi-asp",asI); }catch(_){} asUi(); });
+asUi();
 function rdCntKey(){ const it=rdItem&&ITEM.get(rdItem); if(!it) return null; return goal(it).u==="回"? rdItem : rdItem+":rd"; }
 function rdEndHtml(){ const k=rdCntKey(); const it=rdItem&&ITEM.get(rdItem); const n=k? (cnt[k]||0) : (window._rdN||0); const g=it&&goal(it).u==="回"? goal(it).n : 0;
   return `<div class="rdEnd"><button class="rdCnt" id="rdCnt" type="button">✓ 1回読んだ<b id="rdCntN">${n}${g?" / "+g:""}回</b></button><button class="rdTop" id="rdTop" type="button" aria-label="いちばん上へ">⬆ 上へ</button></div>`; }
@@ -1023,7 +1039,7 @@ $("rdBody").addEventListener("click",e=>{ const t=e.target.closest&&e.target.clo
   const it=rdItem&&ITEM.get(rdItem), g=it&&goal(it).u==="回"? goal(it).n:0;
   $("rdCntN").textContent=n+(g?" / "+g:"")+"回"; t.classList.add("hit"); setTimeout(()=>t.classList.remove("hit"),500);
   setTimeout(up,350); });
-$("rdClose").addEventListener("click",()=>{ $("reader").hidden=true; if($("focus").hidden) wakeOff(); rdTmUpd(); if($("focus").hidden && $("kara").hidden) document.body.classList.remove("lock"); });
+$("rdClose").addEventListener("click",()=>{ asStop(); $("reader").hidden=true; if($("focus").hidden) wakeOff(); rdTmUpd(); if($("focus").hidden && $("kara").hidden) document.body.classList.remove("lock"); });
 // ===== 下のタブで画面を切りかえる（2026-12-04 作り直し） =====
 let curView="vToday";
 function showView(v){ curView=v; ["vToday","vSong","vRead","vLog"].forEach(id=>{ $(id).hidden = id!==v; }); document.querySelectorAll("#tabbar button").forEach(b=>{ if(b.dataset.v===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); if(v==="vSong") renderSong(); if(v==="vRead") renderRead(); if(v==="vLog") renderRep(); try{ setJ("shugyo-view",v); }catch(e){} window.scrollTo(0,0); }
