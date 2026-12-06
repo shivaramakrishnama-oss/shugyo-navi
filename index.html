@@ -202,7 +202,7 @@ h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
 .pbar .pc #pPlay{background:var(--accent);color:var(--accent-ink);border:0;font-size:1.05rem}
 .lyb{min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;font-size:.85rem}
 .lyb[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-#webv{z-index:60;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#webv iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff;min-height:60vh}.wvNote{margin:6px 0 0;font-size:.8rem;color:var(--sub,#888);text-align:center}
+#webv{z-index:60;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#webv iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff;min-height:60vh}#wvText{flex:1;overflow-y:auto;background:var(--card,#fff);border-radius:14px;padding:18px 16px 40px;-webkit-overflow-scrolling:touch}#wvText .q{background:var(--soft);border-radius:12px;padding:12px 14px;line-height:1.9}#wvText .src{font-size:.8rem;color:var(--sub);word-break:break-all}.wvNote{margin:6px 0 0;font-size:.8rem;color:var(--sub,#888);text-align:center}
 .rfull{margin-top:10px;width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700}
 .fs{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 72px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(14px,env(safe-area-inset-left,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
 .fs[hidden]{display:none!important}
@@ -410,8 +410,10 @@ details.box[open]>summary::after{content:"－"}
   <section class="fs webv" id="webv" hidden aria-label="ブログの全文">
     <div class="fhead"><span id="wvTitle"></span><button class="fx" id="wvClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <iframe id="wvFrame" title="ブログの全文" referrerpolicy="no-referrer"></iframe>
-    <p class="wvNote">電波がない所では開けません。</p>
+    <div class="wvText read" id="wvText" hidden></div>
+    <p class="wvNote" id="wvNote">電波がない所では開けません。</p>
   </section>
+
   <section class="fs" id="reader" hidden aria-label="読みもの（全画面）">
     <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <div class="rdbody" id="rdBody"></div>
@@ -685,8 +687,16 @@ function numHtml(it){ const g=goal(it); if(g.n<=1) return ""; const p=progress(i
   <div class="nval"><b data-slv="${it.id}">${p}</b><span>${g.u} / ${g.n}${g.u}</span></div>
   <button class="nb" data-act="addn" data-k="${st}" data-id="${it.id}" type="button" aria-label="${st}${g.u}ふやす">＋${st}</button></div>
   <input class="nsl" type="range" min="0" max="${g.n}" step="1" value="${p}" data-sl="${it.id}" aria-label="${isMin?"やった分数":"回数"}"></div>`; }
+// 2026-12-06 本人「ウェブサイトに行かずアプリ内でオフラインでも見たい」：全文の文章をナビに持つ。claude.ai版はこのページの中、GitHub版は記録のシート（id "blog"）から取って端末に保存
+let BLOG=null; try{ const el=document.getElementById("blogData"); if(el) BLOG=JSON.parse(el.textContent); }catch(e){}
+if(!BLOG){ try{ BLOG=JSON.parse(localStorage.getItem("navi-blog")||"null"); }catch(e){} }
+const blogGet=u=>BLOG&&BLOG[u]||null;
 // 2026-12-06 本人「全文見たいな」：まとめの下から、カイラスのブログの全文をナビの中で開く（文章は写さず、ブログをそのまま表示）
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-full]"); if(!b) return; e.preventDefault(); const u=b.dataset.full;
+  const bt=blogGet(u); if(bt){ const tx=$("wvText");
+    tx.innerHTML=`<h4>${esc(bt.t)}</h4>`+bt.p.map(q=>typeof q==="object"? `<h4>${esc(q.h)}</h4>` : `<p${/\n/.test(q)&&q.split("\n").every(l=>l.length<44)?' class="q"':""}>${esc(q).replace(/\n/g,"<br>")}</p>`).join("")+`<p class="src">出典：ヨーガ・スタジオ・カイラスのブログ</p>`;
+    $("wvTitle").textContent=b.dataset.ft||"全文"; $("wvFrame").hidden=true; $("wvNote").hidden=true; tx.hidden=false; tx.scrollTop=0; $("webv").hidden=false; return; }
+  $("wvText").hidden=true; $("wvFrame").hidden=false; $("wvNote").hidden=false;
   const inApp=/github\.io$|^localhost$|^127\./.test(location.hostname);
   if(!inApp){ const a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); return; }
   $("wvTitle").textContent=b.dataset.ft||"全文"; $("wvFrame").src=u; $("webv").hidden=false; });
@@ -694,7 +704,7 @@ document.addEventListener("click",e=>{ if(e.target&&e.target.id==="wvClose"){ $(
 function readHtml(id){
   const r=READ[id]; if(!r) return "";
   const ph = q => typeof q==="string"? `<p>${esc(q)}</p>` : q.m? `<p class="mantra">${esc(q.m).replace(/\n/g,"<br>")}</p>` : `<img class="rimg" src="${esc(q.img)}" alt="${esc(q.alt||"")}">`;
-  return `<div class="read"><p class="rnote">${esc(r.note)}</p>`+r.parts.map(x=>x.u&&x.t? `<details><summary><h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4></summary>${x.p.map(ph).join("")}<button class="rfull" type="button" data-full="${esc(x.u)}" data-ft="${esc(x.t)}">📄 全文を読む（カイラスのブログ）</button></details>` : (x.t?`<h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4>`:"")+x.p.map(ph).join("")).join("")+`</div>`;
+  return `<div class="read"><p class="rnote">${esc(r.note)}</p>`+r.parts.map(x=>x.u&&x.t? `<details><summary><h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4></summary>${x.p.map(ph).join("")}<button class="rfull" type="button" data-full="${esc(x.u)}" data-ft="${esc(x.t)}">📄 全文を読む</button></details>` : (x.t?`<h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4>`:"")+x.p.map(ph).join("")).join("")+`</div>`;
 }
 // 曲名でさがす（ひらがな・カタカナ・英字どれでも。2026-12-04 本人の希望）。一覧の開き具合と検索語は30秒ごとの描き直しでも保つ
 let sOpen=false, sQ="";
@@ -1265,7 +1275,7 @@ async function syncInit(){ if(dbReady||syncBusy) return; syncBusy=true;
     const r=await fetch(SYNC_URL+"?k="+SYNC_KEY+"&op=all",{cache:"no-store"}); const j=await r.json(); if(!j||!j.ok) throw 0;
     const prev={d:new Set(done), s:new Set(skipped), at:clone(stamp), c:clone(cnt), t:clone(tm)};
     Object.keys(DOCS).forEach(k=>delete DOCS[k]);
-    Object.entries(j.docs||{}).forEach(([k,v])=>{ if(k==="yotei"||k==="test") return; DOCS[k]=clone(v); });
+    Object.entries(j.docs||{}).forEach(([k,v])=>{ if(k==="yotei"||k==="test") return; if(k==="blog"){ if(v&&typeof v==="object"){ BLOG=v; try{ localStorage.setItem("navi-blog",JSON.stringify(v)); }catch(e){} } return; } DOCS[k]=clone(v); });
     if(j.docs&&j.docs.yotei&&j.docs.yotei.html){ yoteiSet(j.docs.yotei.html); try{ localStorage.setItem("navi-yotei",j.docs.yotei.html); }catch(e){} }
     const moved=new Set();
     try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||!/^shugyo-/.test(k)) continue; const p=keyMap(k); if(p.f==="parts") continue; const d=DOCS[p.doc]||(DOCS[p.doc]={}); if(d[p.f]===undefined){ try{ d[p.f]=JSON.parse(localStorage.getItem(k)); moved.add(p.doc); }catch(e){} } } }catch(e){}
