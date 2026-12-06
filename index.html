@@ -455,7 +455,8 @@ const BLOCKS = [
   {id:"f23", time:"23:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ1 3回","ハリオーム・タット・サット 21回","主よ、あなただけが実在です 21回"]}
 ];
 // 【大事】気功も詞章も1つずつ別の行にする（2026-11-26 本人の希望）。まとめた形に戻さないこと
-const PMIN = {"気功":45,"グルヨーガのマントラ 3回":3,"四無量心の念正智の詞章 1回":2,"懺悔・随喜・回向 1回":3,"空性のマントラ2 3回":2,"空性のマントラ1 3回":2,"ハリオーム・タット・サット 21回":3,"主よ、あなただけが実在です 21回":3};
+// 気功は1時間（2026-12-06 本人から）
+const PMIN = {"気功":60,"グルヨーガのマントラ 3回":3,"四無量心の念正智の詞章 1回":2,"懺悔・随喜・回向 1回":3,"空性のマントラ2 3回":2,"空性のマントラ1 3回":2,"ハリオーム・タット・サット 21回":3,"主よ、あなただけが実在です 21回":3};
 const blkName = b => b.id==="f05"?"朝":b.id==="f23"?"寝る前":b.time.slice(0,2).replace(/^0/,"")+"時";
 const FIXED = BLOCKS.flatMap(b=>b.parts.map((p,j)=>({id:b.id+"_"+j, blk:b.id, time:b.time, open:b.open, raw:p, name:p.replace(/\s\d+回$/,""), amount:blkName(b)+"のまとまり", min:PMIN[p]||2, count:1, fixed:true})));
 // 馬歩（まほ）3分＝気功の中のポーズの1つ。気功のカードの中にタイマーだけ置く（項目として数えない）。＋−も使える（2026-12-05 本人から）
@@ -465,6 +466,8 @@ const MABU = {id:"mabu", name:"馬歩（気功）", amount:"3分", min:3, sub:tr
 // 雄一さんのいつもの順番。grp＝修行手帖の1項目を分けたもの、extra＝報告用（41項目には数えない）、am＝午前、notBefore＝この時刻まで出さない
 // yt＝YouTubeリンク（シバのアカウント＝YouTubeプレミアムで開く）
 const FLEX = [
+  // 太極拳・老六路（湯河原の信子先生に習った型）。気功のあとに（2026-12-06 本人から。宿題の41項目には入らない自分の修行）
+  {id:"taichi", name:"太極拳（老六路）", amount:"15分（気功のあとに）", min:15, am:true, extra:true},
   // 朝の瞑想はボタンにしない（四無量心・慈悲の瞑想のあとに延長でやる。2026-11-29 本人から）
   {id:"maitri", name:"Maitri", amount:"1回（7分6秒）", min:7, am:true, au:"songs/k32.mp4", yt:"https://www.youtube.com/watch?v=pLkjFdJBTwQ"},
   {id:"siddhartha", name:"シッダールタ", amount:"1回（5分51秒）", min:6, am:true, au:"songs/k23.mp4", yt:"https://www.youtube.com/watch?v=2c3IJaf6bhs"},
@@ -493,13 +496,13 @@ const FLEX = [
   // 歌20分（加行手帖の項目。抜けていたので戻した 2026-12-04 本人から）。カイラスソング全曲から順番かランダムで流し、20分で止まる
   {id:"uta", name:"歌", amount:"20分（カイラスソング）", min:20, pl:true},
   {id:"tonglen2", name:"トンレン②（夕方）", amount:"10分", min:10, notBefore:"16:00", au:"medi/jihi.mp4"},
-  {id:"medi2", name:"夕方の瞑想", amount:"20分", min:20, extra:true, notBefore:"16:00"},
+  // 朝夕の瞑想20分×2は消した（2026-12-06 本人「ただの瞑想40分は削除しちゃっていい」）
   {id:"sns", name:"SNS動画作成", amount:"1本", min:30, extra:true}
 ];
 // クンサン・ラマ→無常の瞑想は五体投地のすぐあと（2026-11-26 本人から）
 // 朝の順番（2026-11-26 本人から）：瞑想→気功→グルヨーガ→朝の詞章→ヴァーヤヴィーヤ→レーチャカ→五体投地→Maitri…
 // トンレン（朝）は朝の瞑想のすぐあと（2026-11-27 本人から）
-const MORNING=["guru","tonglen","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
+const MORNING=["taichi","guru","tonglen","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
 FLEX.forEach((f,i)=>{ const k=MORNING.indexOf(f.id); f._o = k>=0? k : 100+i; }); FLEX.sort((a,b)=>a._o-b._o);
 
 // 読みもの（オフラインで読める。ブログ本文そのままではなくクロのまとめ。全文は元の記事へ）
@@ -1303,7 +1306,7 @@ function repItems(day){
 function autoMark(k,d){
   if(!d) return "？"; const has=id=>d.has(id);
   if(k==="kagyo"){ migrate(d); let c=0; FIXED.forEach(f=>{ if(has(f.id)) c++; }); GROUPS.forEach((_,g)=>{ if(groupDone(d,g)) c++; }); return c>=TOTAL?"⭕️":c>0?"🔺":"❌"; }
-  if(k==="medi"){ return has("medi2")?"⭕️":"🔺"; }
+  if(k==="medi"){ return "？"; } // 瞑想のボタンは消したので、押して選ぶ（2026-12-06）
   if(k==="sns") return has("sns")?"⭕️":"❌";
   if(k==="gotai") return has("gotai")?"⭕️":"❌";
   if(k==="tong"){ const c=(has("tonglen")?1:0)+(has("tonglen2")?1:0); return c===2?"⭕️":c===1?"🔺":"❌"; }
