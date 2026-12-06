@@ -1080,10 +1080,10 @@ async function offSave(){ if(offBusy||!offOk) return; offBusy=true; try{ navigat
 function offUi(){ const box=$("offBox"); if(!box) return; if(!offOk){ box.innerHTML='<p class="offp">この機械では音の保存が使えません。ネットにつながっていれば流せます。</p>'; return; }
   const L=offList().length, all=offHave>=L;
   box.innerHTML=`<div class="offcard"><b>📥 音をこの機械に保存</b><p class="offp">歌・瞑想・鈴を全部（${L}個）保存すると、アプリを開いたあとは電波がなくても流れます。${all?"<br>✓ 全部保存ずみ":offHave? "<br>いま "+offHave+" / "+L+" 個保存ずみ":""}</p><p class="offp" id="offMsg"></p>${all?"":`<button class="go" id="offGo" type="button">${offHave?"のこりもしまう":"この端末にしまう（Wi‑Fiで）"}</button>`}</div>`;
-  box.insertAdjacentHTML("beforeend",`<div class="offcard"><b>📂 iPhoneのファイルから音を取りこむ</b><p class="offp">Macから送った「修行ナビの音」フォルダの中身を全部えらんでください（1回だけでOK）。</p><input type="file" id="offPick" multiple accept="audio/*,video/mp4,.mp4,.m4a"><p class="offp" id="offPickMsg"></p></div>`);
+  box.insertAdjacentHTML("beforeend",`<div class="offcard"><b>📂 iPhoneのファイルから音を取りこむ</b><p class="offp">Macから送った「修行ナビの音」フォルダの中身を全部えらんでください（1回だけでOK）。</p><input type="file" id="offPick" multiple accept="audio/*,video/mp4,.mp4,.m4a,.mp3"><p class="offp" id="offPickMsg"></p></div>`);
   const pk=$("offPick"); if(pk) pk.addEventListener("change",async()=>{ const fs=[...pk.files]; let n=0; const c=await caches.open(OFF_NAME);
-    for(const f of fs){ const m=f.name.match(/^(k\d\d|b\d\d|g\d|jihi|sange)\.mp4$/); if(!m) continue; const k=m[1], p=k[0]==="k"?"songs/"+k+".mp4":k[0]==="b"?"band/"+k+".mp4":k[0]==="g"?"gotai/"+k+".mp4":"medi/"+k+".mp4";
-      await c.put(p,new Response(f,{headers:{"Content-Type":"video/mp4"}})); n++; $("offPickMsg").textContent="取りこみ中… "+n+" / "+fs.length; }
+    for(const f of fs){ let m=f.name.match(/^(k\d\d|b\d\d|g\d|jihi|sange)\.mp4$/); if(!m){ const nm=f.name.normalize("NFC"); if(/慈悲|jihi|トンレン/i.test(nm)) m=[0,"jihi"]; else if(/懺悔|随喜|回向|sange/i.test(nm)) m=[0,"sange"]; } if(!m) continue; const k=m[1], p=k[0]==="k"?"songs/"+k+".mp4":k[0]==="b"?"band/"+k+".mp4":k[0]==="g"?"gotai/"+k+".mp4":"medi/"+k+".mp4";
+      await c.put(p,new Response(f,{headers:{"Content-Type":f.type||"video/mp4"}})); n++; $("offPickMsg").textContent="取りこみ中… "+n+" / "+fs.length; }
     $("offPickMsg").textContent=n+" 個取りこみました"; blobs.clear(); await offLoad(); });
   const g=$("offGo"); if(g) g.addEventListener("click",offSave);
 }
