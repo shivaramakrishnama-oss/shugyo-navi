@@ -58,7 +58,7 @@ h1{font-family:var(--f-round)!important}
 #kara .kl{color:#8d8fb5}
 #kara .kl.on{color:#fff4d6;background:transparent}
 #kara .kl.on:not(.sub){color:#f1bb3e;text-shadow:0 0 18px #f1bb3e55}
-#kara .kl.on:not(.sub) .kc{color:#fff4d6;text-shadow:none;transition:color .12s,text-shadow .12s}#kara .kl.on:not(.sub) .kc.sg{color:#f1bb3e;text-shadow:0 0 14px #f1bb3e77}#kara .kl.past .kc{color:inherit}
+#kara .kl{transition:color .25s,font-weight .25s,opacity .25s}#kara .kl.on:not(.sub){font-weight:700}#kara .kl.nx{color:#f4eddc;font-weight:700;opacity:1}#kara .kl.on:not(.sub) .kc{color:#fff4d6;text-shadow:none;transition:color .12s,text-shadow .12s}#kara .kl.on:not(.sub) .kc.sg{color:#f1bb3e;text-shadow:0 0 14px #f1bb3e77}#kara .kl.past .kc{color:inherit}
 #focus{background:radial-gradient(120% 70% at 50% 10%,#2a3470 0%,#141a3c 55%,#0b0f24 100%)!important;color:#f4eddc;--line:#2c3360;--card:#1b2147;--sub:#aaa5c4;--ink:#f4eddc}
 .fcbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .fcring{position:relative;width:min(70vw,300px,36vh);aspect-ratio:1;max-width:100%}
@@ -1061,6 +1061,9 @@ function karaTick(force){
   const ct=AU.currentTime||0, kids=[...box.children]; let cur=-1;
   kids.forEach((d,i)=>{ if(d.dataset.t!=null && +d.dataset.t<=ct+0.3) cur=i; });
   if(cur===kIdx && !force) return; kIdx=cur;
+  // 2026-12-07 本人「次の行は少し早めに白く太く光らせて、黄色で追う。最新のカラオケみたいに」：次に歌う行を白・太字に
+  let nx=-1; if(cur>=0){ for(let j=cur+1;j<kids.length;j++){ const d=kids[j]; if(d.dataset.t!=null && !d.classList.contains("sub")){ nx=j; break; } } } else { nx=kids.findIndex(d=>d.dataset.t!=null && !d.classList.contains("sub")); }
+  kids.forEach((d,i)=>d.classList.toggle("nx", i===nx));
   kids.forEach((d,i)=>{ d.classList.toggle("on", i===cur || (cur>=0 && i>cur && d.classList.contains("sub") && kids.slice(cur+1,i).every(x=>x.classList.contains("sub")))); d.classList.toggle("past", cur>=0 && i<cur); });
   if(cur>=0 && Date.now()>kHold){ // 2026-12-06 本人「上の余白が気になる」：光る行は上から4割の所へ（はじめの行は上に詰めたまま）
     const bx=$("kLines"), el=kids[cur], top=bx.scrollTop+el.getBoundingClientRect().top-bx.getBoundingClientRect().top-bx.clientHeight*0.38; bx.scrollTo({top:Math.max(0,top),behavior:force?"auto":"smooth"}); }
