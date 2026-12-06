@@ -174,6 +174,7 @@ h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
 .det{display:none;border-top:1px solid var(--line);padding:12px 14px 14px;flex-direction:column;gap:10px;background:var(--soft)}
 .open .det{display:flex}
 .det p{margin:0;font-size:.9rem;line-height:1.7}
+.kp{display:flex;flex-direction:column;gap:6px}.kp label{font-size:.9rem;font-weight:700}.kp textarea{font:inherit;font-size:1rem;line-height:1.6;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;resize:vertical}.kpOk{color:#2f9a62;min-height:1em}.kpPast summary{font-size:.88rem;cursor:pointer}.kpPast p{margin:6px 0 0}.kpPast b{display:inline-block;min-width:3.2em;margin-right:6px;color:var(--accent)}
 .dtop{display:flex;gap:8px}.dtop .go{min-width:0;font-size:1rem;padding:0 8px}.dtop .go.alt{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
 .det .acts{display:flex;gap:8px;flex-wrap:wrap}
 .det .lnk{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none}
@@ -630,6 +631,13 @@ function order(nowMin){
   if(lt.length){ const a=seq.filter(x=>!lt.includes(x.id)), b=seq.filter(x=>lt.includes(x.id)); if(b.length){ seq.length=0; seq.push(...a,...b); let tt=nowMin; seq.forEach(y=>{ y.at=Math.max(tt, y.time&&!y.flexTimed? toMin(y.time):tt); tt=y.at+y.min; }); t=tt; } }
   return {seq,end:t};
 }
+// 2026-12-06 本人「その日の教学でためになったポイントを1つ記録していくのどうかな」：教学のカードに1行メモ。これまでの分も見られる
+function kpAll(){ return getJ("shugyo-kpoints",{})||{}; }
+function kpHtml(){ const all=kpAll(), v=all[T]||"", past=Object.keys(all).filter(d=>d!==T&&all[d]).sort().reverse();
+  return `<div class="kp"><label for="kpIn">📝 今日の教学で、ためになったポイント（1つ）</label><textarea id="kpIn" data-kp rows="2" placeholder="例：最高の供養は、菩提心と空性を深めること">${esc(v)}</textarea><small class="kpOk" id="kpOk"></small>`+
+    (past.length? `<details class="kpPast"><summary>これまでのポイント（${past.length}）</summary>${past.map(d=>`<p><b>${d.slice(5).replace("-","/")}</b>${esc(all[d])}</p>`).join("")}</details>`:"")+`</div>`; }
+let kpT=null;
+document.addEventListener("input",e=>{ if(!e.target.matches||!e.target.matches("textarea[data-kp]")) return; const v=e.target.value; clearTimeout(kpT); kpT=setTimeout(()=>{ const all=kpAll(); if(v.trim()) all[T]=v.trim(); else delete all[T]; setJ("shugyo-kpoints",all); const o=$("kpOk"); if(o){ o.textContent="✓ 保存しました"; setTimeout(()=>{ if(o) o.textContent=""; },2000); } },1200); });
 function laterIds(){ const L=getJ("shugyo-later",null); return L&&L.d===T? L.ids||[] : []; }
 
 // ▶を押したら、iPhoneのショートカット「修行タイマー」に残りの分数を渡して、時計アプリのタイマーを始める（2026-11-27 本人の希望）
@@ -704,11 +712,12 @@ function cardHtml(it, curId){
       <button class="main" data-act="open" data-id="${it.id}" type="button" aria-expanded="${openId===it.id}"><span class="dot" style="background:${COLOR(it)}"></span><span class="nm">${esc(it.name)}${sub?`<small>${sub}</small>`:""}</span>${readKey(it)?'<span class="rbadge">読む</span>':""}${it.id==="f05_0"?'<span class="rbadge">馬歩</span>':""}</button>
       ${cntHtml(it)}
     </div>
-    <div class="det">${topBtns}<p>${info}</p>${numHtml(it)}<div class="acts">${acts}</div>${it.pl?songsHtml():""}</div>
+    <div class="det">${topBtns}<p>${info}</p>${numHtml(it)}${it.grp==="kyogaku"?kpHtml():""}<div class="acts">${acts}</div>${it.pl?songsHtml():""}</div>
   </div>`;
 }
 
 function render(){
+  { const ae=document.activeElement; if(ae&&ae.matches&&ae.matches("textarea[data-kp]")) return; } // 教学のポイントを書いている間は描き直さない
   if(document.body.classList.contains("dragging")) return;
   const d=new Date(), nowMin=d.getHours()*60+d.getMinutes();
   $("clock").textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+fmt(nowMin);
@@ -1155,7 +1164,7 @@ if("mediaSession" in navigator){ try{ navigator.mediaSession.setActionHandler("s
 
 document.addEventListener("change",e=>{ const id=e.target&&e.target.dataset&&e.target.dataset.stamp; if(!id) return; const v=e.target.value; if(!v) return; stamp[id]=toMin(v); save(); render(); });
 ["play","pause"].forEach(ev=>AU.addEventListener(ev,()=>setTimeout(()=>{ const x=document.activeElement; if(x&&x.tagName==="INPUT") return; render(); },60)));
-render(); setInterval(()=>{ const a=document.activeElement; if(a&&a.tagName==="INPUT"&&a.closest("#list")) return; render(); },30000);
+render(); setInterval(()=>{ const a=document.activeElement; if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&a.closest("#list")) return; render(); },30000);
 
 // ===== 朝の報告：昨日のチェックから○△×を作り、グループに送る文にする =====
 const NINNIKU_BASE = {date:"2026-11-20", n:29}; // 2026-12-02 本人から：休んだ1日を12/1に補填したので1つ足す
