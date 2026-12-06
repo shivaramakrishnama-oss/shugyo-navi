@@ -123,8 +123,11 @@ body.lock .fchip{visibility:hidden}
 .kseek input{flex:1;accent-color:#f1bb3e}
 #kara .kctl #kPlay{border-radius:50%;width:64px;min-height:64px;justify-self:center;background:#f1bb3e;color:#1c1404}
 #kara .kctl{align-items:center}
+/* 2026-12-06 本人「下の位置になってる、上に詰めて」：ホーム画面のアプリ（電波なし版）では、全画面の上の余白を小さく */
+html.standalone .fs{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+.rfb{flex-shrink:0}.fhead .fx{flex-shrink:0}
 /* 2026-12-06 本人「下のボタンをスクロールしなくても見えるように」：画面の高さにぴったり収める */
-#kara{height:100dvh;overflow:hidden;padding-top:calc(env(safe-area-inset-top,0px) + 52px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#kara .kseek{padding-top:6px}#kara .kmiss{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#232a55;color:#f4eddc;font-size:.9rem;line-height:1.7}#kara .kmiss button{margin-top:8px;min-height:44px;border-radius:12px;border:0;background:#f1bb3e;color:#1c1404;font:inherit;font-weight:700;padding:0 14px}
+#kara{height:100dvh;overflow:hidden;padding-top:calc(env(safe-area-inset-top,0px) + 52px);}html.standalone #kara{padding-top:calc(env(safe-area-inset-top,0px) + 10px);}#kara{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#kara .kseek{padding-top:6px}#kara .kmiss{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#232a55;color:#f4eddc;font-size:.9rem;line-height:1.7}#kara .kmiss button{margin-top:8px;min-height:44px;border-radius:12px;border:0;background:#f1bb3e;color:#1c1404;font:inherit;font-weight:700;padding:0 14px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 header{display:flex;align-items:center;gap:12px}
@@ -559,7 +562,10 @@ const READ = {
     {p:["この全世界は、生起することもなく、消滅することもない。","もろもろの輪廻世界は夢のようなもので、芭蕉のように核心がない。","ニルヴァーナに入った者と入っていない者も、真実においては相違はない。","かように諸法が空であれば、何が得られ、何が奪われることになろうか。","誰が誰に対して尊敬したり、あるいは軽蔑せられるであろうか。","楽や苦しみがどこにあろうか。","何が好きで、何が嫌いか。","何が渇愛であるか。","その本質を探求するとき、どこに渇愛があるか。","この生命世界を考察するなら、誰が実にそこで死ぬであろうか。","輪廻の中で、誰が敵になり、誰が親族であり、誰が友人であろうか。","一切を虚空に等しと理解せよ。"]}
   ]},
   vajra: {note:"ヴァジュラサットヴァのマントラ（目標10万回・今日は21回）。", parts:[
-    {p:[{m:"オーム　ヴァジュラサットヴァ　サマヤ　マヌパーラヤ\nヴァジュラサットヴァ　テーノーパ\nティシュタ　ドゥリドーメーバヴァ\nストーショーメーバヴァ\nスポーショーメーバヴァ\nアヌラクトーメーバヴァ\nサルヴァシッディム　メープラヤッチャ\nサルヴァカルマ　スチャメー\nチッタム　シュリェーヤム　クル　フーム　ハハハハ　ホー\nバガヴァーン　サルヴァ　タターガタ\nヴァジュラマーメームンチャ\nヴァジュリバヴァ　マハーサマヤ　サットヴァ　アー　フーム　パット"}]}
+    {p:[{m:"オーム　ヴァジュラサットヴァ　サマヤ　マヌパーラヤ\nヴァジュラサットヴァ　テーノーパ\nティシュタ　ドゥリドーメーバヴァ\nストーショーメーバヴァ\nスポーショーメーバヴァ\nアヌラクトーメーバヴァ\nサルヴァシッディム　メープラヤッチャ\nサルヴァカルマ　スチャメー\nチッタム　シュリェーヤム　クル　フーム　ハハハハ　ホー\nバガヴァーン　サルヴァ　タターガタ\nヴァジュラマーメームンチャ\nヴァジュリバヴァ　マハーサマヤ　サットヴァ　アー　フーム　パット"}]},
+    // 2026-12-06 本人「マントラの下に意味も」：カイラスのブログに1行ずつの訳はなし。書かれていること（目的・回数・祈り）をクロが要約
+    {t:"このマントラの意味（カイラスのブログより）", u:"https://blog.yoga-kailas.com/%ef%bc%91%ef%bc%92%e3%80%80%e3%83%b4%e3%82%a1%e3%82%b8%e3%83%a5%e3%83%a9%e3%82%b5%e3%83%83%e3%83%88%e3%83%b4%e3%82%a1%e3%81%ae%ef%bc%91%ef%bc%90%ef%bc%90%e9%9f%b3%e7%af%80%e3%81%ae%e3%83%9e%e3%83%b3/", p:["ヴァジュラサットヴァの100音節のマントラ。悪業（悪いカルマ）を浄める力のある、強いマントラです。","合計10万回以上を目指し、毎日少なくとも21回唱えるとよい、とされています。","経典や流派によって、言葉や長さが少しちがったり、「ヴァジュラサットヴァ」が「ヴァジュラヘールカ」になっているものもありますが、どれで唱えても大丈夫です。"]},
+    {t:"唱える時の心（ヴァジュラサットヴァの瞑想より）", u:"https://blog.yoga-kailas.com/%e3%80%8c%e3%83%b4%e3%82%a1%e3%82%b8%e3%83%a5%e3%83%a9%e3%82%b5%e3%83%83%e3%83%88%e3%83%b4%e3%82%a1%e3%81%ae%e7%9e%91%e6%83%b3%e3%80%8d/", p:["頭上のヴァジュラサットヴァに心から敬いをこめて、「自分とすべての人の罪・障害・誓いの乱れが浄まりますように」とお願いする気持ちで唱えます。","すると、ヴァジュラサットヴァの心臓の文字から光が放たれ、すべての生きものの罪が浄められていく、と観想します。","マントラの文字がフーム字のまわりを右回りに回っている様子を思い浮かべながら唱える、というやり方もあります。"]}
   ]}
 };
 // カイラスソング全49曲（2026-12-04 ダウンロードの「カイラスソング」から。f＝ファイル、t＝曲名、s＝秒）
@@ -703,6 +709,7 @@ function numHtml(it){ const g=goal(it); if(g.n<=1) return ""; const p=progress(i
 let BLOG=null; try{ const el=document.getElementById("blogData"); if(el) BLOG=JSON.parse(el.textContent); }catch(e){}
 if(!BLOG){ try{ BLOG=JSON.parse(localStorage.getItem("navi-blog")||"null"); }catch(e){} }
 const blogGet=u=>BLOG&&BLOG[u]||null;
+try{ if(navigator.standalone||matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("standalone"); }catch(e){}
 const RFS=[16,17.5,19,21,23.5]; let rf={i:2,f:"m"}; try{ rf=Object.assign(rf,JSON.parse(localStorage.getItem("navi-rf")||"{}")); }catch(e){}
 function rfApply(){ document.documentElement.style.setProperty("--rfs",RFS[rf.i]+"px"); document.documentElement.dataset.rff=rf.f; document.querySelectorAll(".rff").forEach(b=>b.textContent=rf.f==="m"?"明朝":"ゴシック"); try{ localStorage.setItem("navi-rf",JSON.stringify(rf)); }catch(e){} }
 rfApply();
