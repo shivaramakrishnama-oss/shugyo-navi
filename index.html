@@ -223,7 +223,7 @@ body.lock .tabbar,body.lock .pbar{visibility:hidden}
 .rdtm{background:#f1bb3e;color:#1c1404;border:0;font-variant-numeric:tabular-nums}.rdtm.run{background:var(--card);color:var(--ink);border:1.5px solid #f1bb3e}
 .read details{border-top:1px solid var(--line);padding:6px 0}.read details>summary{cursor:pointer;list-style:none;padding:8px 0}.read details>summary h4{display:inline}.read details>summary::after{content:" ▾";color:var(--sub)}.read details[open]>summary::after{content:" ▴"}
 .fx{min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1rem;flex:none}
-.klines{flex:1;min-height:0;overflow:auto;padding:30vh 4px 40vh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.klines{flex:1;min-height:0;overflow:auto;padding:4vh 4px 45vh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .kl{font-size:1.25rem;line-height:1.7;padding:6px 8px;border-radius:10px;color:var(--sub);transition:color .25s,font-weight .25s,background .25s;cursor:pointer;letter-spacing:.03em}
 .kl.gap{min-height:18px;cursor:default}
 .kl.sub{font-size:.9rem;cursor:default}
@@ -997,7 +997,8 @@ function karaTick(force){
   kids.forEach((d,i)=>{ if(d.dataset.t!=null && +d.dataset.t<=ct+0.3) cur=i; });
   if(cur===kIdx && !force) return; kIdx=cur;
   kids.forEach((d,i)=>{ d.classList.toggle("on", i===cur || (cur>=0 && i>cur && d.classList.contains("sub") && kids.slice(cur+1,i).every(x=>x.classList.contains("sub")))); d.classList.toggle("past", cur>=0 && i<cur); });
-  if(cur>=0 && Date.now()>kHold) kids[cur].scrollIntoView({block:"center",behavior:force?"auto":"smooth"});
+  if(cur>=0 && Date.now()>kHold){ // 2026-12-06 本人「上の余白が気になる」：光る行は上から4割の所へ（はじめの行は上に詰めたまま）
+    const bx=$("kLines"), el=kids[cur], top=bx.scrollTop+el.getBoundingClientRect().top-bx.getBoundingClientRect().top-bx.clientHeight*0.38; bx.scrollTo({top:Math.max(0,top),behavior:force?"auto":"smooth"}); }
 }
 function karaOpen(){ $("kara").hidden=false; document.body.classList.add("lock"); karaBuild(); kSync(); }
 function karaClose(){ $("kara").hidden=true; document.body.classList.remove("lock"); }
