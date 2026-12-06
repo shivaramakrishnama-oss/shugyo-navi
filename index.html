@@ -29,7 +29,7 @@ h1{font-family:var(--f-round)!important}
 .now .eb,.now .nowamt{color:var(--accent-ink)!important;opacity:.85}
 .now .go{background:var(--accent-ink)!important;color:var(--accent)!important}
 .now .ghost{border-color:color-mix(in oklab,var(--accent-ink) 45%,transparent)!important;color:var(--accent-ink)!important}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in oklab,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;transform:translateZ(0);-webkit-transform:translateZ(0);z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in oklab,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px))}
 .tabbar button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;color:var(--sub);font-size:.72rem;font-weight:500}
 .tabbar button i{font-style:normal;font-size:1.3rem;line-height:1.2;filter:grayscale(1);opacity:.75}
 .tabbar button[aria-current=page]{color:var(--accent);font-weight:700}
@@ -1032,6 +1032,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(k==="go"){ if(asOn&&asEl===el){ asStop(); return; } asOn=true; asEl=el; asAcc=0; asLast=0; asEnd=0; try{ wakeOn(); }catch(_){} asUi(); requestAnimationFrame(asStep); return; }
   asI=Math.max(0,Math.min(ASP.length-1,asI+(k==="+"?1:-1))); try{ localStorage.setItem("navi-asp",asI); }catch(_){} asUi(); });
 asUi();
+// 2026-12-06 本人「なんかバグった」：iPhoneで全画面を閉じた後などに、下のタブが画面のまん中に浮くことがある → 描き直させる
+function barFix(){ const t=document.getElementById("tabbar"); if(!t) return; t.style.display="none"; void t.offsetHeight; t.style.display=""; }
+new MutationObserver(()=>{ if(!document.body.classList.contains("lock")) setTimeout(barFix,60); }).observe(document.body,{attributes:true,attributeFilter:["class"]});
+if(window.visualViewport) visualViewport.addEventListener("resize",()=>setTimeout(barFix,120));
+document.addEventListener("focusout",()=>setTimeout(barFix,250));
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(barFix,100); });
 function rdCntKey(){ const it=rdItem&&ITEM.get(rdItem); if(!it) return null; return goal(it).u==="回"? rdItem : rdItem+":rd"; }
 function rdEndHtml(){ const k=rdCntKey(); const it=rdItem&&ITEM.get(rdItem); const n=k? (cnt[k]||0) : (window._rdN||0); const g=it&&goal(it).u==="回"? goal(it).n : 0;
   return `<div class="rdEnd"><button class="rdCnt" id="rdCnt" type="button">🙏 1回よめた<b id="rdCntN">${n}${g?" / "+g:""}回</b></button><button class="rdTop" id="rdTop" type="button" aria-label="いちばん上へ">⬆ はじめから</button></div>`; }
@@ -1352,5 +1358,5 @@ document.addEventListener("visibilitychange",async()=>{
 });
 }
 </script>
-<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); let navBack=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden) return; navBack=Date.now(); navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); }); navigator.serviceWorker.addEventListener("controllerchange",()=>{ const au=document.getElementById("au"); if(Date.now()-navBack<8000 && (!au||au.paused) && !document.body.classList.contains("lock")) location.reload(); }); }</script>
 </body></html>
