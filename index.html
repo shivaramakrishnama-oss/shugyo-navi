@@ -235,7 +235,7 @@ body.lock .tabbar,body.lock .pbar{visibility:hidden}
 .kctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
 .kctl button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1.05rem}
 .kctl #kPlay{background:var(--accent);color:var(--accent-ink);border:0;font-size:1.4rem}
-.rdbody{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:30px}
+.rdEnd{display:flex;gap:10px;margin:26px 0 10px}.rdEnd button{min-height:56px;border-radius:16px;font:inherit;font-weight:700;font-size:1.02rem;border:0;cursor:pointer}.rdCnt{flex:1;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;gap:10px}.rdCnt b{background:color-mix(in srgb,var(--accent-ink) 18%,transparent);border-radius:99px;padding:2px 10px;font-size:.95rem}.rdCnt.hit{transform:scale(.97);filter:brightness(1.15)}.rdTop{background:var(--soft);color:var(--ink,inherit);padding:0 16px}.rdbody{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:30px}
 .rdbody .read{font-size:1.08rem}
 .lyr{max-height:42vh;overflow:auto;white-space:pre-wrap;font-size:1.05rem;line-height:2;background:var(--soft);border-radius:12px;padding:12px 14px;letter-spacing:.02em;overscroll-behavior:contain}
 .lyr .none{color:var(--sub);font-size:.85rem}
@@ -1008,7 +1008,21 @@ $("rdTm").addEventListener("click",()=>{ const id=rdItem; if(!id||done.has(id)) 
   if(t.run){ t.acc=elapsed(id); t.run=null; } else { t.run=Date.now(); primeBell(); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} }
   save(); render(); tauSync(); setTimeout(tauSync,50); rdTmUpd(); });
 setInterval(rdTmUpd,1000);
-function readOpen(id){ const r=READ[id]; if(!r) return; { const f=[...ITEM.values()].find(x=>readKey(x)===id); rdItem=f?f.id:null; } wakeOn(); if(runningId()){ primeBell(); tauSync(); } const it=ITEM.get(id); $("rdTitle").textContent=(it&&it.name)||r.t||""; $("rdBody").innerHTML=readHtml(id); $("reader").hidden=false; $("rdBody").scrollTop=0; document.body.classList.add("lock"); rdTmUpd(); }
+function readOpen(id){ const r=READ[id]; if(!r) return; { const f=[...ITEM.values()].find(x=>readKey(x)===id); rdItem=f?f.id:null; } wakeOn(); if(runningId()){ primeBell(); tauSync(); } const it=ITEM.get(id); $("rdTitle").textContent=(it&&it.name)||r.t||""; $("rdBody").innerHTML=readHtml(id)+rdEndHtml(); $("reader").hidden=false; $("rdBody").scrollTop=0; document.body.classList.add("lock"); rdTmUpd(); }
+// 2026-12-06 本人「長い詞章は何回か読む。読み終わったらカウントと上に戻るボタンを並べて」
+function rdCntKey(){ const it=rdItem&&ITEM.get(rdItem); if(!it) return null; return goal(it).u==="回"? rdItem : rdItem+":rd"; }
+function rdEndHtml(){ const k=rdCntKey(); const it=rdItem&&ITEM.get(rdItem); const n=k? (cnt[k]||0) : (window._rdN||0); const g=it&&goal(it).u==="回"? goal(it).n : 0;
+  return `<div class="rdEnd"><button class="rdCnt" id="rdCnt" type="button">✓ 1回読んだ<b id="rdCntN">${n}${g?" / "+g:""}回</b></button><button class="rdTop" id="rdTop" type="button" aria-label="いちばん上へ">⬆ 上へ</button></div>`; }
+$("rdBody").addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("button"); if(!t) return;
+  const up=()=>{ try{ $("rdBody").scrollTo({top:0,behavior:"smooth"}); }catch(_){ $("rdBody").scrollTop=0; } };
+  if(t.id==="rdTop"){ up(); return; }
+  if(t.id!=="rdCnt") return;
+  const k=rdCntKey(); let n;
+  if(k){ n=(cnt[k]||0)+1; cnt[k]=n; const it=ITEM.get(rdItem), g=goal(it); if(g.u==="回"&&n>=g.n&&!done.has(rdItem)) setDone(rdItem,true); save(); render(); }
+  else { n=window._rdN=(window._rdN||0)+1; }
+  const it=rdItem&&ITEM.get(rdItem), g=it&&goal(it).u==="回"? goal(it).n:0;
+  $("rdCntN").textContent=n+(g?" / "+g:"")+"回"; t.classList.add("hit"); setTimeout(()=>t.classList.remove("hit"),500);
+  setTimeout(up,350); });
 $("rdClose").addEventListener("click",()=>{ $("reader").hidden=true; if($("focus").hidden) wakeOff(); rdTmUpd(); if($("focus").hidden && $("kara").hidden) document.body.classList.remove("lock"); });
 // ===== 下のタブで画面を切りかえる（2026-12-04 作り直し） =====
 let curView="vToday";
