@@ -509,6 +509,8 @@ const FLEX = [
   // 歌20分（加行手帖の項目。抜けていたので戻した 2026-12-04 本人から）。カイラスソング全曲から順番かランダムで流し、20分で止まる
   {id:"uta", name:"歌", amount:"20分（カイラスソング）", min:20, pl:true},
   {id:"tonglen2", name:"トンレン②（夕方）", amount:"10分", min:10, notBefore:"16:00", au:"medi/jihi.mp4"},
+  // 逆転のアーサナ5分＝いつも寝る前の最後。鈴が鳴った時刻を「寝た時刻」として記録（2026-12-06 本人から）
+  {id:"gyakuten", name:"逆転のアーサナ（寝る前）", amount:"5分・鈴が鳴ったら就寝", min:5, notBefore:"21:00", extra:true},
   // 朝夕の瞑想20分×2は消した（2026-12-06 本人「ただの瞑想40分は削除しちゃっていい」）
   {id:"sns", name:"カイラスの動画づくり（SNS）", amount:"1本・修行として", min:30, extra:true} // 2026-12-06 本人「カイラスの動画は修行の一環。まやちゃんと自分・債務整理の動画は仕事の時間に」
 ];
@@ -1197,7 +1199,14 @@ function silentUrl(){ if(SILENT) return SILENT; const n=800, b=new ArrayBuffer(4
 function primeBell(){ try{ if(PV._ok) return; PV.src=silentUrl(); PV.play().then(()=>{ PV._ok=true; }).catch(()=>{}); }catch(e){} }
 function focusOpen(id){ primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; const it=ITEM.get(id); $("fcName").textContent=it.name; $("fcMsg").hidden=true; $("fcMsg").textContent="おつかれさまでした 🙏"; const rk=readKey(it); $("fcRead").hidden=!rk; $("fcRead").dataset.id=rk||""; $("focus").hidden=false; document.body.classList.add("lock"); wakeOn(); focusTick(); }
 function focusClose(){ adjShow(false); $("focus").hidden=true; document.body.classList.remove("lock"); wakeOff(); focusTick(); }
+function gyakuFinish(){ const t=tm.gyakuten; if(!t||!t.run||done.has("gyakuten")) return; const g=goal(ITEM.get("gyakuten"));
+  const endMs=t.run+(g.n-t.acc)*60000; if(Date.now()<endMs) return; const d=new Date(endMs);
+  t.acc=g.n; t.run=null; setDone("gyakuten",true); stamp.gyakuten=d.getHours()*60+d.getMinutes();
+  // 寝た時刻は「次の日」の記録に入れる（報告文の「睡眠：寝た→起きた」）。0〜4時に終えた時はその日
+  const key=d.getHours()<4? T : addDay(T,1); const sl=getJ("shugyo-sleep-"+key,{})||{}; sl.bed=fmt(d.getHours()*60+d.getMinutes()); setJ("shugyo-sleep-"+key,sl);
+  save(); render(); }
 function focusTick(){
+  try{ gyakuFinish(); }catch(_){}
   const id=focusId && ITEM.get(focusId)? focusId : runningId(); const chip=$("fchip");
   if(!id){ chip.hidden=true; tbUpdate(null); return; }
   const g=goal(ITEM.get(id)), e=done.has(id)? g.n : elapsed(id), left=(g.n-e)*60, run=!!(tm[id]&&tm[id].run)&&!done.has(id);
