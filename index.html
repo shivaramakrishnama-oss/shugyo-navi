@@ -1356,7 +1356,7 @@ const daysBetween = (a,b) => { const [y1,m1,d1]=a.split("-").map(Number), [y2,m2
 const MARKS = ["⭕️","🔺","❌"];
 function repItems(day){
   const n = NINNIKU_BASE.n + daysBetween(NINNIKU_BASE.date, day);
-  return [{k:"kagyo",label:"加行完遂"},{k:"gotai",label:"五体投地108"},{k:"tong",label:"トンレン朝夕20"},{k:"nin",label:"忍辱（"+n+"/100）"},{k:"sns",label:"SNS動画作成"},{k:"medi",label:"瞑想朝夕40"}];
+  return [{k:"kagyo",label:"加行完遂"},{k:"gotai",label:"五体投地108"},{k:"tong",label:"トンレン朝夕20"},{k:"nin",label:"忍辱（"+n+"/100）"},{k:"sns",label:"SNS動画作成"}]; // 瞑想朝夕40は報告から外した（2026-12-07 本人）
 }
 function autoMark(k,d){
   if(!d) return "？"; const has=id=>d.has(id);
