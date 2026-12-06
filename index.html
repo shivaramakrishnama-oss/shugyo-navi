@@ -596,8 +596,8 @@ const buildHist = ()=>{ const h={}; const d0=new Date(); for(let k=1;k<=28;k++){
 let HIST = buildHist();
 function usual(id){ const a=HIST[id]; if(!a||a.length<3) return null; const s=[...a].sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; }
 // 2026-12-06 本人「長押しで上に下に移動。iPhoneのホーム画面みたいに」：自分で並べた順があれば、それを使う
-function learned(arr){ const my=getJ("shugyo-myorder",null); if(Array.isArray(my)&&my.length){ const ix=new Map(my.map((id,i)=>[id,i])); const base=new Map(FLEX.map((f,i)=>[f.id,i])); const k=id=> ix.has(id)? ix.get(id) : 1000+base.get(id); return [...arr].sort((a,b)=>k(a.id)-k(b.id)); }
-  let prev=-1; const key=new Map(); FLEX.forEach(f=>{ const u=usual(f.id); const k=(u==null)? prev+0.001 : u; key.set(f.id,k); prev=k; }); return [...arr].sort((a,b)=>key.get(a.id)-key.get(b.id)); }
+function learned(arr){ const my=getJ("shugyo-myorder",null); if(Array.isArray(my)&&my.length){ const ix=new Map(my.map((id,i)=>[id,i])); const base=new Map(FLEX.map((f,i)=>[f.id,i])); const lt=laterIds(); const k=id=> (ix.has(id)? ix.get(id) : 1000+base.get(id))+(lt.includes(id)?1e6:0); return [...arr].sort((a,b)=>k(a.id)-k(b.id)); }
+  let prev=-1; const key=new Map(); FLEX.forEach(f=>{ const u=usual(f.id); const k=(u==null)? prev+0.001 : u; key.set(f.id,k); prev=k; }); const lt=laterIds(); return [...arr].sort((a,b)=>(key.get(a.id)+(lt.includes(a.id)?1e6:0))-(key.get(b.id)+(lt.includes(b.id)?1e6:0))); }
 const gone = id => done.has(id) || skipped.has(id);
 
 function order(nowMin){
@@ -613,8 +613,12 @@ function order(nowMin){
   // 2026-12-06 本人「今これを変えたい時がある」：「これを今これに」で選んだ物を先頭へ（その日だけ）
   const pin=getJ("shugyo-pin",null);
   if(pin&&pin.d===T){ const k=seq.findIndex(x=>x.id===pin.id); if(k>0){ const [x]=seq.splice(k,1); seq.unshift(x); let tt=nowMin; seq.forEach(y=>{ y.at=tt; tt+=y.min; }); t=tt; } }
+  // 2026-12-06 本人「今日は飛ばすを後でに」：「後で」を押した物は、その日だけ後ろへ回す
+  const lt=laterIds();
+  if(lt.length){ const a=seq.filter(x=>!lt.includes(x.id)), b=seq.filter(x=>lt.includes(x.id)); if(b.length){ seq.length=0; seq.push(...a,...b); let tt=nowMin; seq.forEach(y=>{ y.at=Math.max(tt, y.time&&!y.flexTimed? toMin(y.time):tt); tt=y.at+y.min; }); t=tt; } }
   return {seq,end:t};
 }
+function laterIds(){ const L=getJ("shugyo-later",null); return L&&L.d===T? L.ids||[] : []; }
 
 // ▶を押したら、iPhoneのショートカット「修行タイマー」に残りの分数を渡して、時計アプリのタイマーを始める（2026-11-27 本人の希望）
 function iphoneTimer(min){
@@ -675,7 +679,7 @@ function cardHtml(it, curId){
     isD? `<label class="stampEd">🕒 済にした時刻<input type="time" data-stamp="${it.id}" value="${stamp[it.id]!=null?fmt(stamp[it.id]):""}"></label>`:"",
     isD && !getJ("shugyo-pre-"+T,[]).includes(it.id)? `<button class="full" data-act="bank" data-id="${it.id}" type="button">${bankHas(it.id)?"💰 明日の分も済（押すと取り消し）":"💰 明日の分も済にする（貯金）"}</button>`:"",
     (!isD&&!isS&&curId!==it.id)? `<button class="full" data-act="nowpin" data-id="${it.id}" type="button">⬆ これを「今これ」にする</button>`:"",
-    (isD||isS)? `<button class="ghost" data-act="undo" data-id="${it.id}" type="button">もどす</button>` : `<button class="ghost" data-act="skip" data-id="${it.id}" type="button">今日は飛ばす</button>`
+    (isD||isS)? `<button class="ghost" data-act="undo" data-id="${it.id}" type="button">もどす</button>` : `<button class="ghost" data-act="later" data-id="${it.id}" type="button">⏬ 後で</button>`
   ].join("");
   // 開いた中のいちばん上：左にタイマー、右に全画面で読む（2026-12-06 本人「この中で全部完結したい」）
   const tOn = tm[it.id]&&tm[it.id].run;
@@ -767,7 +771,7 @@ $("list").addEventListener("click",e=>{
   if(act==="gpl"||act==="gplr"){ if(gplOn && !AU.paused && (b.classList.contains("cnt")||act==="gpl")){ AU.pause(); setTimeout(render,100); return; } gplStart(act==="gplr"||(b.classList.contains("cnt")&&!!getJ("shugyo-gpl",null))); return; }
   if(act==="read"){ readOpen(id); return; }
   if(act==="bank"){ bankToggle(id); render(); return; }
-  if(act==="nowpin"){ setJ("shugyo-pin",{d:T,id}); openId=null; render(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(_){} return; }
+  if(act==="nowpin"){ setJ("shugyo-pin",{d:T,id}); if(laterIds().includes(id)) setJ("shugyo-later",{d:T,ids:laterIds().filter(x=>x!==id)}); openId=null; render(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(_){} return; }
   if(act==="pl"){ plStart(b.dataset.m); return; }
   if(act==="plr"){ plResume(); return; }
   if(act==="pls"){ plStart("seq", +b.dataset.k); return; }
@@ -777,6 +781,7 @@ $("list").addEventListener("click",e=>{
   else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if(id==="mabu"&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart(id); return; }
   else if(act==="all"){ (GROUPS.get(b.dataset.grp)||[]).forEach(x=>setDone(x,true)); }
   else if(act==="skip"){ skipped.add(id); openId=null; }
+  else if(act==="later"){ const ids=laterIds().filter(x=>x!==id); ids.push(id); setJ("shugyo-later",{d:T,ids}); const pn=getJ("shugyo-pin",null); if(pn&&pn.d===T&&pn.id===id) setJ("shugyo-pin",null); openId=null; }
   else if(act==="undo"){ setDone(id,false); }
   save(); render();
 });
