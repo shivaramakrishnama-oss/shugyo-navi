@@ -458,8 +458,8 @@ const BLOCKS = [
   {id:"f23", time:"23:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ1 3回","ハリオーム・タット・サット 21回","主よ、あなただけが実在です 21回"]}
 ];
 // 【大事】気功も詞章も1つずつ別の行にする（2026-11-26 本人の希望）。まとめた形に戻さないこと
-// 気功は1時間（2026-12-06 本人から）
-const PMIN = {"気功":60,"グルヨーガのマントラ 3回":3,"四無量心の念正智の詞章 1回":2,"懺悔・随喜・回向 1回":3,"空性のマントラ2 3回":2,"空性のマントラ1 3回":2,"ハリオーム・タット・サット 21回":3,"主よ、あなただけが実在です 21回":3};
+// 気功はいつもの45分。足す分は腎回し15分と太極拳15分にする（2026-12-06 本人から）
+const PMIN = {"気功":45,"グルヨーガのマントラ 3回":3,"四無量心の念正智の詞章 1回":2,"懺悔・随喜・回向 1回":3,"空性のマントラ2 3回":2,"空性のマントラ1 3回":2,"ハリオーム・タット・サット 21回":3,"主よ、あなただけが実在です 21回":3};
 const blkName = b => b.id==="f05"?"朝":b.id==="f23"?"寝る前":b.time.slice(0,2).replace(/^0/,"")+"時";
 const FIXED = BLOCKS.flatMap(b=>b.parts.map((p,j)=>({id:b.id+"_"+j, blk:b.id, time:b.time, open:b.open, raw:p, name:p.replace(/\s\d+回$/,""), amount:blkName(b)+"のまとまり", min:PMIN[p]||2, count:1, fixed:true})));
 // 馬歩（まほ）3分＝気功の中のポーズの1つ。気功のカードの中にタイマーだけ置く（項目として数えない）。＋−も使える（2026-12-05 本人から）
@@ -470,7 +470,9 @@ const MABU = {id:"mabu", name:"馬歩（気功）", amount:"3分", min:3, sub:tr
 // yt＝YouTubeリンク（シバのアカウント＝YouTubeプレミアムで開く）
 const FLEX = [
   // 太極拳・老六路（湯河原の信子先生に習った型）。気功のあとに（2026-12-06 本人から。宿題の41項目には入らない自分の修行）
-  {id:"taichi", name:"太極拳（老六路）", amount:"15分（気功のあとに）", min:15, am:true, extra:true},
+  {id:"taichi", name:"太極拳（老六路）", amount:"2回（7分の型×2・気功のあとに）", min:15, am:true, extra:true, goalId:"taichi"},
+  // 腎回し15分（腎臓の腎）。毎日（2026-12-06 本人から）
+  {id:"jin", name:"腎回し", amount:"15分（気功のあとに）", min:15, am:true, extra:true, goalId:"jin"},
   // 朝の瞑想はボタンにしない（四無量心・慈悲の瞑想のあとに延長でやる。2026-11-29 本人から）
   {id:"maitri", name:"Maitri", amount:"1回（7分6秒）", min:7, am:true, au:"songs/k32.mp4", yt:"https://www.youtube.com/watch?v=pLkjFdJBTwQ"},
   {id:"siddhartha", name:"シッダールタ", amount:"1回（5分51秒）", min:6, am:true, au:"songs/k23.mp4", yt:"https://www.youtube.com/watch?v=2c3IJaf6bhs"},
@@ -505,7 +507,7 @@ const FLEX = [
 // クンサン・ラマ→無常の瞑想は五体投地のすぐあと（2026-11-26 本人から）
 // 朝の順番（2026-11-26 本人から）：瞑想→気功→グルヨーガ→朝の詞章→ヴァーヤヴィーヤ→レーチャカ→五体投地→Maitri…
 // トンレン（朝）は朝の瞑想のすぐあと（2026-11-27 本人から）
-const MORNING=["taichi","guru","tonglen","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
+const MORNING=["jin","taichi","guru","tonglen","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
 FLEX.forEach((f,i)=>{ const k=MORNING.indexOf(f.id); f._o = k>=0? k : 100+i; }); FLEX.sort((a,b)=>a._o-b._o);
 
 // 読みもの（オフラインで読める。ブログ本文そのままではなくクロのまとめ。全文は元の記事へ）
@@ -639,7 +641,7 @@ let stamp = getJ("shugyo-at-"+T, {});
 let cnt = getJ("shugyo-cnt-"+T, {});
 let tm = getJ("shugyo-tm-"+T, {}); sandanMove(); let durM = getJ("shugyo-dur-"+T, {});
 let tab = getJ("shugyo-tab", "flex"), openId = null; let hideDone=false; try{ hideDone=localStorage.getItem("navi-hidedone")==="1"; }catch(e){}
-function save(){ setJ("shugyo-"+T,[...done]); setJ("shugyo-skip-"+T,[...skipped]); setJ("shugyo-at-"+T,stamp); setJ("shugyo-cnt-"+T,cnt); setJ("shugyo-tm-"+T,tm); setJ("shugyo-dur-"+T,durM); }
+function save(){ try{ goalSync(); }catch(_){} setJ("shugyo-"+T,[...done]); setJ("shugyo-skip-"+T,[...skipped]); setJ("shugyo-at-"+T,stamp); setJ("shugyo-cnt-"+T,cnt); setJ("shugyo-tm-"+T,tm); setJ("shugyo-dur-"+T,durM); }
 // 2026-12-06 本人「全部のメニューの時間を測って、1日どれくらいかかって、いつ終わってるかを把握したい」
 // かかった時間：タイマーで測った分があればそれ。なければ「ひとつ前に済にした時刻から今まで」（長すぎる時・まとめて済にした時は、めやすの時間で仮に入れる＝e:1）
 function durMeasure(id,d){ const it=ITEM.get(id); const nm=d.getHours()*60+d.getMinutes()+d.getSeconds()/60; const me=it&&it.min||0;
@@ -760,9 +762,18 @@ document.addEventListener("input",e=>{ if(!e.target.classList||!e.target.classLi
 document.addEventListener("toggle",e=>{ if(e.target.classList&&e.target.classList.contains("sbox")) sOpen=e.target.open; },true);
 const NAME2READ = {"グルヨーガのマントラ":"guruyoga","四無量心の念正智の詞章":"sanmu","空性のマントラ1":"ku1","空性のマントラ2":"ku2","空性のマントラ１":"ku1","空性のマントラ２":"ku2"};
 const readKey = it => READ[it.id]? it.id : (NAME2READ[it.name] || (it.id==="gotai"? "kie" : null));
+// 2026-12-06 本人「2月14日までに老六路100回以上。腎回しも15分を週7で休まず2月14日まで」
+const GOALS={taichi:{n:100,u:"回",from:"2026-12-07",until:"2027-02-14"}, jin:{u:"日",from:"2026-12-07",until:"2027-02-14"}};
+function goalLog(){ return getJ("shugyo-goalc",{})||{}; }
+function goalSync(){ const g=goalLog(); let ch=false; const put=(k,v)=>{ g[k]=g[k]||{}; if((g[k][T]||0)!==v){ if(v) g[k][T]=v; else delete g[k][T]; ch=true; } };
+  put("taichi", cnt.taichi||(done.has("taichi")?2:0)); put("jin", done.has("jin")?1:0); if(ch) setJ("shugyo-goalc",g); }
+function goalText(id){ const G=GOALS[id]; if(!G) return ""; const g=goalLog()[id]||{}; const tot=Object.entries(g).filter(([d])=>d>=G.from&&d<=G.until).reduce((a,[,v])=>a+v,0);
+  const left=Math.max(0,Math.round((new Date(G.until+"T00:00:00")-new Date(T+"T00:00:00"))/864e5)+1); const all=Math.round((new Date(G.until+"T00:00:00")-new Date(G.from+"T00:00:00"))/864e5)+1;
+  return G.n? `通算 ${tot}/${G.n}回・2/14まで あと${left}日` : `続けた日 ${tot}/${all}日・2/14まで あと${left}日`; }
 function cardHtml(it, curId){
   const isD=done.has(it.id), isS=skipped.has(it.id), u=usual(it.id);
-  let sub = isD? (getJ("shugyo-pre-"+T,[]).includes(it.id)? "前の日に済（貯金）" : stamp[it.id]!=null? fmt(stamp[it.id])+"に済" : "済") : isS? "今日は飛ばし" : (it.notBefore&&!it.fixed? it.notBefore+"〜" : "");
+  let sub = isD? (getJ("shugyo-pre-"+T,[]).includes(it.id)? "前の日に済（貯金）" : stamp[it.id]!=null? fmt(stamp[it.id])+"に済" : "済") : isS? "今日はお休み" : (it.notBefore&&!it.fixed? it.notBefore+"〜" : "");
+  if(it.goalId) sub=(sub? sub+"・" : "")+goalText(it.goalId);
   const info = [it.amount? esc(it.amount):"", "めやす "+dur(it.min), u!=null? "いつもは "+fmt(u)+" ごろ":"", it.why? "※"+esc(it.why):"", it.extra? "報告用（41項目には数えない）":""].filter(Boolean).join("<br>");
   const acts = [
     it.pl && !plOn && !done.has("uta") && plSaved()? `<button class="go" data-act="plr" type="button">⏯ 続きから（${esc(SONGS[plSaved().q[plSaved().i]].t)}）</button>`:"",
