@@ -164,6 +164,7 @@ h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
 .det{display:none;border-top:1px solid var(--line);padding:12px 14px 14px;flex-direction:column;gap:10px;background:var(--soft)}
 .open .det{display:flex}
 .det p{margin:0;font-size:.9rem;line-height:1.7}
+.dtop{display:flex;gap:8px}.dtop .go{min-width:0;font-size:1rem;padding:0 8px}.dtop .go.alt{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
 .det .acts{display:flex;gap:8px;flex-wrap:wrap}
 .det .lnk{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none}
 .det .full{min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700}
@@ -676,13 +677,18 @@ function cardHtml(it, curId){
     (!isD&&!isS&&curId!==it.id)? `<button class="full" data-act="nowpin" data-id="${it.id}" type="button">⬆ これを「今これ」にする</button>`:"",
     (isD||isS)? `<button class="ghost" data-act="undo" data-id="${it.id}" type="button">もどす</button>` : `<button class="ghost" data-act="skip" data-id="${it.id}" type="button">今日は飛ばす</button>`
   ].join("");
+  // 開いた中のいちばん上：左にタイマー、右に全画面で読む（2026-12-06 本人「この中で全部完結したい」）
+  const tOn = tm[it.id]&&tm[it.id].run;
+  const tBtn = (!isD&&!isS&&it.min&&!it.gpl&&!it.pl&&it.id!=="uta")? `<button class="go" data-act="timer" data-id="${it.id}" type="button">${tOn?"⏱ 計測中（下のバー）":"⏱ "+dur(goal(it).u==="分"?goal(it).n:it.min)+"タイマー"}</button>`:"";
+  const rBtn = readKey(it)? `<button class="go${tBtn?" alt":""}" data-act="read" data-id="${readKey(it)}" type="button">📖 全画面で読む</button>`:"";
+  const topBtns = (tBtn||rBtn)? `<div class="dtop">${tBtn}${rBtn}</div>`:"";
   return `<div class="card${isD?" done":""}${isS?" skip":""}${openId===it.id?" open":""}${curId===it.id?" cur":""}" data-card="${it.id}" data-sec="${it.fixed?"x":it.am?"am":"pm"}">
     <div class="row">
       <button class="chk" data-act="chk" data-id="${it.id}" type="button" aria-label="${isD?"済をはずす":"済にする"}"><i>${IC_CHK}</i></button>
       <button class="main" data-act="open" data-id="${it.id}" type="button" aria-expanded="${openId===it.id}"><span class="dot" style="background:${COLOR(it)}"></span><span class="nm">${esc(it.name)}${sub?`<small>${sub}</small>`:""}</span>${readKey(it)?'<span class="rbadge">読む</span>':""}${it.id==="f05_0"?'<span class="rbadge">馬歩</span>':""}</button>
       ${cntHtml(it)}
     </div>
-    <div class="det"><p>${info}</p>${numHtml(it)}<div class="acts">${acts}</div>${it.pl?songsHtml():""}${readKey(it)?`<button class="go" data-act="read" data-id="${readKey(it)}" type="button">📖 全画面で読む</button>`:""}</div>
+    <div class="det">${topBtns}<p>${info}</p>${numHtml(it)}<div class="acts">${acts}</div>${it.pl?songsHtml():""}</div>
   </div>`;
 }
 
