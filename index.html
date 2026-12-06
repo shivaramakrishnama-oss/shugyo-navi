@@ -308,18 +308,18 @@ details.box[open]>summary::after{content:"－"}
     <button class="nowread" id="nowRead" type="button" hidden>📖 文章を読む</button>
     <div class="nowbtn">
       <a class="ytb" id="nowYt" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>YouTube</a>
-      <button class="go" id="goBtn" type="button">済 → 次へ</button>
-      <button class="ghost" id="skipBtn" type="button">飛ばす</button>
+      <button class="go" id="goBtn" type="button">できた → つぎへ</button>
+      <button class="ghost" id="skipBtn" type="button">今日はお休み</button>
     </div>
   </section>
 
   <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tabFixed" aria-selected="false">時間指定あり (<span id="cFixed">23</span>)</button>
-    <button type="button" role="tab" id="tabFlex" aria-selected="true">時間指定なし (<span id="cFlex">18</span>)</button>
+    <button type="button" role="tab" id="tabFixed" aria-selected="false">決まった時間 (<span id="cFixed">23</span>)</button>
+    <button type="button" role="tab" id="tabFlex" aria-selected="true">好きな時間に (<span id="cFlex">18</span>)</button>
   </div>
   <div class="list" id="list"></div>
-  <button class="ghost" id="allDayBtn" type="button">寝る前の詞章（23時）以外をぜんぶ済にする</button>
-  <button class="ghost" id="allUndoBtn" type="button" hidden style="border-color:#e8bf5a;color:#e8bf5a">↩ さっきの「ぜんぶ済」を取り消す</button>
+  <button class="ghost" id="allDayBtn" type="button">寝る前の詞章のほかは、ぜんぶできたにする</button>
+  <button class="ghost" id="allUndoBtn" type="button" hidden style="border-color:#e8bf5a;color:#e8bf5a">↩ さっきの「ぜんぶできた」をもどす</button>
 
 </div>
 <div class="view" id="vLog" hidden>
@@ -369,7 +369,7 @@ details.box[open]>summary::after{content:"－"}
   <p class="note">
     ○を押すと「済」。右の数字を押すと1回ずつ増えます。108回など多いものは、数字を押すと入力欄が開きます（▶を押すと、iPhoneのタイマーもその分数でスタートします。ショートカット「修行タイマー」が必要）。行をタップすると YouTube・めやす・読みもの（「読む」の印）が開きます。<br>
     記録はクラウドに保存します（閉じても、別の画面で開いても消えません）。「済」を押した時刻が3日分たまると「いつも◯時ごろ」が出て、時間指定なしはその順に並びます。記録はいつもどおり修行手帖へ。<br>
-    <button class="reset" id="resetBtn" type="button">今日のチェックを全部はずす</button>
+    <button class="reset" id="resetBtn" type="button">今日のチェックをまっさらにする</button>
   </p>
 
 </div>
@@ -383,14 +383,14 @@ details.box[open]>summary::after{content:"－"}
     <audio id="au" preload="metadata" playsinline></audio>
   </section>
   <section class="fs" id="kara" hidden aria-label="歌詞（全画面）">
-    <div class="fhead"><span id="kTitle"></span><small id="kUta" class="kuta"></small><button class="fx" id="kClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="fhead"><span id="kTitle"></span><small id="kUta" class="kuta"></small><button class="fx" id="kClose" type="button" aria-label="閉じる">✕ とじる</button></div>
     <div class="klines" id="kLines"></div>
     <div class="fnote" id="kNote"></div>
     <div class="kseek"><span id="kNow">0:00</span><input id="kSeek" type="range" min="0" max="1" value="0" aria-label="曲の位置"><span id="kAll">0:00</span></div>
     <div class="kctl"><button id="kBack" type="button">−10秒</button><button id="kPlay" type="button">▶</button><button id="kNext" type="button">次の曲 ⏭</button></div>
   </section>
   <section class="fs" id="focus" hidden aria-label="集中タイマー">
-    <div class="fhead"><span id="fcName"></span><button class="fx" id="fcBell" type="button">🔔 鈴あり</button><button class="fx" id="fcMin" type="button">⌄ 小さく</button></div>
+    <div class="fhead"><span id="fcName"></span><button class="fx" id="fcBell" type="button">🔔 鈴を鳴らす</button><button class="fx" id="fcMin" type="button">⌄ ちいさく</button></div>
     <div class="fcbody">
       <div class="fcring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tr"/><circle cx="60" cy="60" r="52" class="pg" id="fcArc" pathLength="100" stroke-dasharray="0 100"/></svg>
         <button class="fcnum" id="fcNum" type="button" aria-label="時間を変える"><b id="fcLeft">00:00</b><small id="fcSub"></small><small class="fchint" id="fcHint">数字を押すと時間を変えられます</small></button></div>
@@ -399,7 +399,7 @@ details.box[open]>summary::after{content:"－"}
       <p class="fcnote" id="fcNote"></p>
       <button class="fcsound" id="fcSound" type="button" hidden>🎵 鈴の音：おりん ▸</button>
     </div>
-    <div class="fcctl"><button id="fcPlay" type="button" aria-label="止める／続ける">⏸</button><div class="fcsub2"><button id="fcDone" type="button"><i id="fcDoneBar"></i><span>長押しで 済 ✓</span></button><button id="fcRead" type="button" hidden>📖 読む</button></div><button class="fcback" id="fcBack" type="button">← 一覧に戻る（タイマーは続きます）</button></div>
+    <div class="fcctl"><button id="fcPlay" type="button" aria-label="止める／続ける">⏸</button><div class="fcsub2"><button id="fcDone" type="button"><i id="fcDoneBar"></i><span>長押しで できた ✓</span></button><button id="fcRead" type="button" hidden>📖 読む</button></div><button class="fcback" id="fcBack" type="button">← 一覧へ（タイマーはそのまま）</button></div>
   </section>
   <section class="fs" id="bellPick" hidden aria-label="鈴の音をえらぶ">
     <div class="fhead"><span>鈴の音をえらぶ</span><button class="fx" id="bpClose" type="button">✓ これにする</button></div>
@@ -416,17 +416,17 @@ details.box[open]>summary::after{content:"－"}
     <div class="tpop" id="tbPop" hidden></div>
   </section>
   <section class="fs webv" id="webv" hidden aria-label="ブログの全文">
-    <div class="fhead"><span id="wvTitle"></span><span class="rfb"><button class="fx rfx" type="button" data-rf="-" aria-label="文字を小さく">A−</button><button class="fx rfx" type="button" data-rf="+" aria-label="文字を大きく">A＋</button><button class="fx rfx rff" type="button" data-rf="f" aria-label="書体を切りかえ">明朝</button></span><button class="fx" id="wvClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="fhead"><span id="wvTitle"></span><span class="rfb"><button class="fx rfx" type="button" data-rf="-" aria-label="文字を小さく">A−</button><button class="fx rfx" type="button" data-rf="+" aria-label="文字を大きく">A＋</button><button class="fx rfx rff" type="button" data-rf="f" aria-label="書体を切りかえ">明朝</button></span><button class="fx" id="wvClose" type="button" aria-label="閉じる">✕ とじる</button></div>
     <iframe id="wvFrame" title="ブログの全文" referrerpolicy="no-referrer"></iframe>
     <div class="wvText read" id="wvText" hidden></div>
-    <div class="asc" id="wvAsc" hidden data-asc><button class="ascGo" type="button" data-as="go">▼ 自動で送る</button><button class="ascS" type="button" data-as="-" aria-label="ゆっくり">−</button><span class="ascV"></span><button class="ascS" type="button" data-as="+" aria-label="はやく">＋</button></div>
+    <div class="asc" id="wvAsc" hidden data-asc><button class="ascGo" type="button" data-as="go">▼ ゆっくり送る</button><button class="ascS" type="button" data-as="-" aria-label="ゆっくり">−</button><span class="ascV"></span><button class="ascS" type="button" data-as="+" aria-label="はやく">＋</button></div>
     <p class="wvNote" id="wvNote">電波がない所では開けません。</p>
   </section>
 
   <section class="fs" id="reader" hidden aria-label="読みもの（全画面）">
-    <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><span class="rfb"><button class="fx rfx" type="button" data-rf="-" aria-label="文字を小さく">A−</button><button class="fx rfx" type="button" data-rf="+" aria-label="文字を大きく">A＋</button><button class="fx rfx rff" type="button" data-rf="f" aria-label="書体を切りかえ">明朝</button></span><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><span class="rfb"><button class="fx rfx" type="button" data-rf="-" aria-label="文字を小さく">A−</button><button class="fx rfx" type="button" data-rf="+" aria-label="文字を大きく">A＋</button><button class="fx rfx rff" type="button" data-rf="f" aria-label="書体を切りかえ">明朝</button></span><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ とじる</button></div>
     <div class="rdbody" id="rdBody"></div>
-    <div class="asc" data-asc><button class="ascGo" type="button" data-as="go">▼ 自動で送る</button><button class="ascS" type="button" data-as="-" aria-label="ゆっくり">−</button><span class="ascV"></span><button class="ascS" type="button" data-as="+" aria-label="はやく">＋</button></div>
+    <div class="asc" data-asc><button class="ascGo" type="button" data-as="go">▼ ゆっくり送る</button><button class="ascS" type="button" data-as="-" aria-label="ゆっくり">−</button><span class="ascV"></span><button class="ascS" type="button" data-as="+" aria-label="はやく">＋</button></div>
   </section>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="画面の切りかえ">
@@ -717,7 +717,7 @@ document.addEventListener("click",e=>{ if(e.target&&e.target.id==="wvClose"){ as
 function readHtml(id){
   const r=READ[id]; if(!r) return "";
   const ph = q => typeof q==="string"? `<p>${esc(q)}</p>` : q.m? `<p class="mantra">${esc(q.m).replace(/\n/g,"<br>")}</p>` : `<img class="rimg" src="${esc(q.img)}" alt="${esc(q.alt||"")}">`;
-  return `<div class="read"><p class="rnote">${esc(r.note)}</p>`+r.parts.map(x=>x.u&&x.t? `<details><summary><h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4></summary>${x.p.map(ph).join("")}<button class="rfull" type="button" data-full="${esc(x.u)}" data-ft="${esc(x.t)}">📄 全文を読む</button></details>` : (x.t?`<h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4>`:"")+x.p.map(ph).join("")).join("")+`</div>`;
+  return `<div class="read"><p class="rnote">${esc(r.note)}</p>`+r.parts.map(x=>x.u&&x.t? `<details><summary><h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4></summary>${x.p.map(ph).join("")}<button class="rfull" type="button" data-full="${esc(x.u)}" data-ft="${esc(x.t)}">📄 ぜんぶ読む</button></details>` : (x.t?`<h4>${esc(x.t)}${x.d?`<small>${x.d}</small>`:""}</h4>`:"")+x.p.map(ph).join("")).join("")+`</div>`;
 }
 // 曲名でさがす（ひらがな・カタカナ・英字どれでも。2026-12-04 本人の希望）。一覧の開き具合と検索語は30秒ごとの描き直しでも保つ
 let sOpen=false, sQ="";
@@ -742,14 +742,14 @@ function cardHtml(it, curId){
     it.allBtn && !isD? `<button class="full" data-act="all" data-grp="${it.grp}" type="button">${esc(it.allBtn)}</button>`:"",
     // 押し忘れた時のため、済にした時刻を直せる（2026-12-05 本人から）。寝る前のまとまりは「寝た時刻」の自動入力にも使われる
     isD? `<label class="stampEd">🕒 済にした時刻<input type="time" data-stamp="${it.id}" value="${stamp[it.id]!=null?fmt(stamp[it.id]):""}"></label>`:"",
-    isD && !getJ("shugyo-pre-"+T,[]).includes(it.id)? `<button class="full" data-act="bank" data-id="${it.id}" type="button">${bankHas(it.id)?"💰 明日の分も済（押すと取り消し）":"💰 明日の分も済にする（貯金）"}</button>`:"",
-    (!isD&&!isS&&curId!==it.id)? `<button class="full" data-act="nowpin" data-id="${it.id}" type="button">⬆ これを「今これ」にする</button>`:"",
-    (isD||isS)? `<button class="ghost" data-act="undo" data-id="${it.id}" type="button">もどす</button>` : `<button class="ghost" data-act="later" data-id="${it.id}" type="button">⏬ 後で</button>`
+    isD && !getJ("shugyo-pre-"+T,[]).includes(it.id)? `<button class="full" data-act="bank" data-id="${it.id}" type="button">${bankHas(it.id)?"💰 明日の分もできてる（押すともどす）":"💰 明日の分も先にやった（貯金）"}</button>`:"",
+    (!isD&&!isS&&curId!==it.id)? `<button class="full" data-act="nowpin" data-id="${it.id}" type="button">⬆ いまからこれをやる</button>`:"",
+    (isD||isS)? `<button class="ghost" data-act="undo" data-id="${it.id}" type="button">もどす</button>` : `<button class="ghost" data-act="later" data-id="${it.id}" type="button">⏬ あとでやる</button>`
   ].join("");
   // 開いた中のいちばん上：左にタイマー、右に全画面で読む（2026-12-06 本人「この中で全部完結したい」）
   const tOn = tm[it.id]&&tm[it.id].run;
   const tBtn = (!isD&&!isS&&it.min&&!it.gpl&&!it.pl&&it.id!=="uta")? `<button class="go" data-act="timer" data-id="${it.id}" type="button">${tOn?"⏱ 計測中（下のバー）":"⏱ "+dur(goal(it).u==="分"?goal(it).n:it.min)+"タイマー"}</button>`:"";
-  const rBtn = readKey(it)? `<button class="go${tBtn?" alt":""}" data-act="read" data-id="${readKey(it)}" type="button">📖 全画面で読む</button>`:"";
+  const rBtn = readKey(it)? `<button class="go${tBtn?" alt":""}" data-act="read" data-id="${readKey(it)}" type="button">📖 大きく読む</button>`:"";
   const topBtns = (tBtn||rBtn)? `<div class="dtop">${tBtn}${rBtn}</div>`:"";
   return `<div class="card${isD?" done":""}${isS?" skip":""}${openId===it.id?" open":""}${curId===it.id?" cur":""}" data-card="${it.id}" data-sec="${it.fixed?"x":it.am?"am":"pm"}">
     <div class="row">
@@ -883,12 +883,12 @@ $("skipBtn").addEventListener("click",e=>{ skipped.add(e.currentTarget.dataset.i
 const UNDO_K=()=>"navi-undo-"+T;
 function undoGet(){ try{ return JSON.parse(localStorage.getItem(UNDO_K())||"null"); }catch(e){ return null; } }
 function bulkGuess(){ const c={}; done.forEach(id=>{ const m=stamp[id]; if(m!=null) c[m]=(c[m]||0)+1; }); let best=null,n=0; Object.entries(c).forEach(([m,k])=>{ if(k>n){ n=k; best=+m; } }); return n>=5? best : null; }
-function undoUi(){ const b=$("allUndoBtn"); if(!b) return; const u=undoGet(); if(u && Date.now()-(u.w||0)<3*3600*1000){ b.hidden=false; b.textContent="↩ さっきの「ぜんぶ済」を取り消す"; return; }
-  const m=bulkGuess(); if(m!=null && T==="2026-12-06"){ b.hidden=false; b.textContent="↩ "+pad(Math.floor(m/60))+":"+pad(m%60)+"に一度に済にした物を戻す"; } else b.hidden=true; }
+function undoUi(){ const b=$("allUndoBtn"); if(!b) return; const u=undoGet(); if(u && Date.now()-(u.w||0)<3*3600*1000){ b.hidden=false; b.textContent="↩ さっきの「ぜんぶできた」をもどす"; return; }
+  const m=bulkGuess(); if(m!=null && T==="2026-12-06"){ b.hidden=false; b.textContent="↩ "+pad(Math.floor(m/60))+":"+pad(m%60)+"にまとめて「できた」にしたものをもどす"; } else b.hidden=true; }
 let allArm=null;
 $("allDayBtn").addEventListener("click",e=>{ const b=e.currentTarget;
-  if(!allArm){ b.textContent="もう一度押すと、ぜんぶ済にします"; allArm=setTimeout(()=>{ allArm=null; b.textContent="寝る前の詞章（23時）以外をぜんぶ済にする"; },4000); return; }
-  clearTimeout(allArm); allArm=null; b.textContent="寝る前の詞章（23時）以外をぜんぶ済にする";
+  if(!allArm){ b.textContent="もう一度押すと、ぜんぶできたにします"; allArm=setTimeout(()=>{ allArm=null; b.textContent="寝る前の詞章のほかは、ぜんぶできたにする"; },4000); return; }
+  clearTimeout(allArm); allArm=null; b.textContent="寝る前の詞章のほかは、ぜんぶできたにする";
   try{ localStorage.setItem(UNDO_K(),JSON.stringify({d:[...done],s:[...skipped],at:stamp,c:cnt,t:tm,w:Date.now()})); }catch(_){}
   [...FIXED,...FLEX].forEach(it=>{ if(it.blk!=="f23" && !done.has(it.id)) setDone(it.id,true); }); save(); render(); undoUi(); });
 $("allUndoBtn").addEventListener("click",()=>{ const u=undoGet();
@@ -1011,7 +1011,7 @@ AU.addEventListener("loadedmetadata",()=>{ if(!$("kara").hidden) karaBuild(); })
 let rdItem=null;
 function rdTmUpd(){ const b=$("rdTm"); if(!b) return; const it=rdItem&&ITEM.get(rdItem); if(!it||$("reader").hidden){ b.hidden=true; return; } const g=goal(it); if(g.u!=="分"){ b.hidden=true; return; }
   const run=!!(tm[rdItem]&&tm[rdItem].run)&&!done.has(rdItem); b.hidden=false; b.classList.toggle("run",run);
-  b.textContent = done.has(rdItem)? "✓ 済" : run? "⏱ あと "+fmtMS((g.n-elapsed(rdItem))*60) : (elapsed(rdItem)>0? "▶ 続き（あと "+fmtMS((g.n-elapsed(rdItem))*60)+"）" : "▶ "+g.n+"分タイマー"); }
+  b.textContent = done.has(rdItem)? "✓ できた" : run? "⏱ あと "+fmtMS((g.n-elapsed(rdItem))*60) : (elapsed(rdItem)>0? "▶ 続き（あと "+fmtMS((g.n-elapsed(rdItem))*60)+"）" : "▶ "+g.n+"分タイマー"); }
 $("rdTm").addEventListener("click",()=>{ const id=rdItem; if(!id||done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null});
   if(t.run){ t.acc=elapsed(id); t.run=null; } else { t.run=Date.now(); primeBell(); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} }
   save(); render(); tauSync(); setTimeout(tauSync,50); rdTmUpd(); });
@@ -1021,7 +1021,7 @@ function readOpen(id){ const r=READ[id]; if(!r) return; { const f=[...ITEM.value
 // 2026-12-06 本人「ムドラで手がふさがってスクロールできない。全文を自動で少しずつ下へ」：下の丸ボタンで開始・止める、−＋で速さ（5段階・覚える）
 const ASP=[8,12,17,24,34]; let asI=2, asOn=false, asEl=null, asAcc=0, asLast=0, asEnd=0; try{ const v=+localStorage.getItem("navi-asp"); if(v>=0&&v<ASP.length) asI=v; }catch(e){}
 function asBox(){ return asEl&&asEl.parentElement&&asEl.parentElement.querySelector("[data-asc]"); }
-function asUi(){ document.querySelectorAll("[data-asc]").forEach(p=>{ const me=asOn&&asBox()===p; p.classList.toggle("on",me); p.querySelector(".ascGo").textContent=me?"⏸ 止める":"▼ 自動で送る"; p.querySelector(".ascV").textContent="速さ"+(asI+1); }); }
+function asUi(){ document.querySelectorAll("[data-asc]").forEach(p=>{ const me=asOn&&asBox()===p; p.classList.toggle("on",me); p.querySelector(".ascGo").textContent=me?"⏸ ひと休み":"▼ ゆっくり送る"; p.querySelector(".ascV").textContent="速さ"+(asI+1); }); }
 function asStop(){ asOn=false; asEl=null; asUi(); }
 function asStep(t){ if(!asOn||!asEl) return; const dt=Math.min(.1,(t-(asLast||t))/1000); asLast=t;
   if(asEl.offsetParent===null){ asStop(); return; }
@@ -1034,7 +1034,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 asUi();
 function rdCntKey(){ const it=rdItem&&ITEM.get(rdItem); if(!it) return null; return goal(it).u==="回"? rdItem : rdItem+":rd"; }
 function rdEndHtml(){ const k=rdCntKey(); const it=rdItem&&ITEM.get(rdItem); const n=k? (cnt[k]||0) : (window._rdN||0); const g=it&&goal(it).u==="回"? goal(it).n : 0;
-  return `<div class="rdEnd"><button class="rdCnt" id="rdCnt" type="button">✓ 1回読んだ<b id="rdCntN">${n}${g?" / "+g:""}回</b></button><button class="rdTop" id="rdTop" type="button" aria-label="いちばん上へ">⬆ 上へ</button></div>`; }
+  return `<div class="rdEnd"><button class="rdCnt" id="rdCnt" type="button">🙏 1回よめた<b id="rdCntN">${n}${g?" / "+g:""}回</b></button><button class="rdTop" id="rdTop" type="button" aria-label="いちばん上へ">⬆ はじめから</button></div>`; }
 $("rdBody").addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("button"); if(!t) return;
   const up=()=>{ try{ $("rdBody").scrollTo({top:0,behavior:"smooth"}); }catch(_){ $("rdBody").scrollTop=0; } };
   if(t.id==="rdTop"){ up(); return; }
@@ -1068,7 +1068,7 @@ async function offSave(){ if(offBusy||!offOk) return; offBusy=true; try{ navigat
 }
 function offUi(){ const box=$("offBox"); if(!box) return; if(!offOk){ box.innerHTML='<p class="offp">この機械では音の保存が使えません。ネットにつながっていれば流せます。</p>'; return; }
   const L=offList().length, all=offHave>=L;
-  box.innerHTML=`<div class="offcard"><b>📥 音をこの機械に保存</b><p class="offp">歌・瞑想・鈴を全部（${L}個）保存すると、アプリを開いたあとは電波がなくても流れます。${all?"<br>✓ 全部保存ずみ":offHave? "<br>いま "+offHave+" / "+L+" 個保存ずみ":""}</p><p class="offp" id="offMsg"></p>${all?"":`<button class="go" id="offGo" type="button">${offHave?"のこりを保存する":"保存する（Wi‑Fiで）"}</button>`}</div>`;
+  box.innerHTML=`<div class="offcard"><b>📥 音をこの機械に保存</b><p class="offp">歌・瞑想・鈴を全部（${L}個）保存すると、アプリを開いたあとは電波がなくても流れます。${all?"<br>✓ 全部保存ずみ":offHave? "<br>いま "+offHave+" / "+L+" 個保存ずみ":""}</p><p class="offp" id="offMsg"></p>${all?"":`<button class="go" id="offGo" type="button">${offHave?"のこりもしまう":"この端末にしまう（Wi‑Fiで）"}</button>`}</div>`;
   box.insertAdjacentHTML("beforeend",`<div class="offcard"><b>📂 iPhoneのファイルから音を取りこむ</b><p class="offp">Macから送った「修行ナビの音」フォルダの中身を全部えらんでください（1回だけでOK）。</p><input type="file" id="offPick" multiple accept="audio/*,video/mp4,.mp4,.m4a"><p class="offp" id="offPickMsg"></p></div>`);
   const pk=$("offPick"); if(pk) pk.addEventListener("change",async()=>{ const fs=[...pk.files]; let n=0; const c=await caches.open(OFF_NAME);
     for(const f of fs){ const m=f.name.match(/^(k\d\d|b\d\d|g\d|jihi|sange)\.mp4$/); if(!m) continue; const k=m[1], p=k[0]==="k"?"songs/"+k+".mp4":k[0]==="b"?"band/"+k+".mp4":k[0]==="g"?"gotai/"+k+".mp4":"medi/"+k+".mp4";
@@ -1192,7 +1192,7 @@ const BELLS=["おりん","ティンシャ","やわらかい和音","低いおり
 const PV = new Audio(); PV.setAttribute("playsinline","");
 function soundUi(){ $("fcSound").textContent="🎵 鈴の音："+BELLS[bellK-1]+" ▸"; }
 const TAU = new Audio(); TAU.preload="auto"; TAU.setAttribute("playsinline",""); const BELL_AT=3600;
-function bellUi(){ $("fcBell").textContent = bellOn? "🔔 鈴あり" : "🔕 鈴なし"; $("fcNote").textContent = bellOn? "時間が来たら鈴が鳴り、そのまま＋で数えます。⏹で済（画面を消しても鳴ります）" : "説法などを聞きながらの時はこちら。時間が来たら＋で数え続けます。⏹で済"; }
+function bellUi(){ $("fcBell").textContent = bellOn? "🔔 鈴を鳴らす" : "🔕 鈴なし（静かに）"; $("fcNote").textContent = bellOn? "時間が来たら鈴が鳴り、そのまま＋で数えます。⏹で済（画面を消しても鳴ります）" : "説法などを聞きながらの時はこちら。時間が来たら＋で数え続けます。⏹で済"; }
 function tauSync(){
   const id=runningId();
   if(!bellOn || !id){ if(!TAU.paused) TAU.pause(); return; }
