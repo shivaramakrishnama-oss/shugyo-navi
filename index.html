@@ -202,7 +202,15 @@ h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
 .pbar .pc #pPlay{background:var(--accent);color:var(--accent-ink);border:0;font-size:1.05rem}
 .lyb{min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;font-size:.85rem}
 .lyb[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-#webv{z-index:60;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#webv iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff;min-height:60vh}#wvText{flex:1;overflow-y:auto;background:var(--card,#fff);border-radius:14px;padding:18px 16px 40px;-webkit-overflow-scrolling:touch}#wvText .q{background:var(--soft);border-radius:12px;padding:12px 14px;line-height:1.9}#wvText .src{font-size:.8rem;color:var(--sub);word-break:break-all}.wvNote{margin:6px 0 0;font-size:.8rem;color:var(--sub,#888);text-align:center}
+#webv{z-index:60;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#webv iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff;min-height:60vh}#wvText{flex:1;overflow-y:auto;background:var(--card,#fff);border-radius:14px;padding:18px 16px 40px;-webkit-overflow-scrolling:touch}#wvText .q{background:var(--soft);border-radius:12px;padding:12px 14px;line-height:1.9}#wvText .src{font-size:.8rem;color:var(--sub);word-break:break-all}/* 2026-12-06 本人「全文の文字の大きさと書体を読みやすく」：大きさ5段階・明朝/ゴシック。iPhoneに入っている字なので電波なしでもOK */
+:root{--rfs:19px}
+#wvText p,#wvText h4,#rdBody p,#rdBody h4,#rdBody li{font-size:var(--rfs);letter-spacing:.04em;font-feature-settings:"palt" 0}
+#wvText p,#rdBody p{line-height:2.05;margin-bottom:1.3em}
+#wvText h4,#rdBody h4{font-size:calc(var(--rfs)*1.08)}
+html[data-rff="m"] #wvText,html[data-rff="m"] #rdBody{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}
+html[data-rff="g"] #wvText,html[data-rff="g"] #rdBody{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Zen Kaku Gothic New",system-ui,sans-serif}
+#wvTitle,#rdTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rfb{display:inline-flex;gap:4px;margin-left:auto;margin-right:6px}.rfx{padding:6px 9px!important;min-width:0!important;font-size:.85rem!important}
+.wvNote{margin:6px 0 0;font-size:.8rem;color:var(--sub,#888);text-align:center}
 .rfull{margin-top:10px;width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700}
 .fs{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 72px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(14px,env(safe-area-inset-left,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
 .fs[hidden]{display:none!important}
@@ -408,14 +416,14 @@ details.box[open]>summary::after{content:"－"}
     <div class="tpop" id="tbPop" hidden></div>
   </section>
   <section class="fs webv" id="webv" hidden aria-label="ブログの全文">
-    <div class="fhead"><span id="wvTitle"></span><button class="fx" id="wvClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="fhead"><span id="wvTitle"></span><span class="rfb"><button class="fx rfx" type="button" data-rf="-" aria-label="文字を小さく">A−</button><button class="fx rfx" type="button" data-rf="+" aria-label="文字を大きく">A＋</button><button class="fx rfx rff" type="button" data-rf="f" aria-label="書体を切りかえ">明朝</button></span><button class="fx" id="wvClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <iframe id="wvFrame" title="ブログの全文" referrerpolicy="no-referrer"></iframe>
     <div class="wvText read" id="wvText" hidden></div>
     <p class="wvNote" id="wvNote">電波がない所では開けません。</p>
   </section>
 
   <section class="fs" id="reader" hidden aria-label="読みもの（全画面）">
-    <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
+    <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><span class="rfb"><button class="fx rfx" type="button" data-rf="-" aria-label="文字を小さく">A−</button><button class="fx rfx" type="button" data-rf="+" aria-label="文字を大きく">A＋</button><button class="fx rfx rff" type="button" data-rf="f" aria-label="書体を切りかえ">明朝</button></span><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
     <div class="rdbody" id="rdBody"></div>
   </section>
 </main>
@@ -691,6 +699,10 @@ function numHtml(it){ const g=goal(it); if(g.n<=1) return ""; const p=progress(i
 let BLOG=null; try{ const el=document.getElementById("blogData"); if(el) BLOG=JSON.parse(el.textContent); }catch(e){}
 if(!BLOG){ try{ BLOG=JSON.parse(localStorage.getItem("navi-blog")||"null"); }catch(e){} }
 const blogGet=u=>BLOG&&BLOG[u]||null;
+const RFS=[16,17.5,19,21,23.5]; let rf={i:2,f:"m"}; try{ rf=Object.assign(rf,JSON.parse(localStorage.getItem("navi-rf")||"{}")); }catch(e){}
+function rfApply(){ document.documentElement.style.setProperty("--rfs",RFS[rf.i]+"px"); document.documentElement.dataset.rff=rf.f; document.querySelectorAll(".rff").forEach(b=>b.textContent=rf.f==="m"?"明朝":"ゴシック"); try{ localStorage.setItem("navi-rf",JSON.stringify(rf)); }catch(e){} }
+rfApply();
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-rf]"); if(!b) return; const k=b.dataset.rf; if(k==="+") rf.i=Math.min(RFS.length-1,rf.i+1); else if(k==="-") rf.i=Math.max(0,rf.i-1); else rf.f=rf.f==="m"?"g":"m"; rfApply(); });
 // 2026-12-06 本人「全文見たいな」：まとめの下から、カイラスのブログの全文をナビの中で開く（文章は写さず、ブログをそのまま表示）
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-full]"); if(!b) return; e.preventDefault(); const u=b.dataset.full;
   const bt=blogGet(u); if(bt){ const tx=$("wvText");
