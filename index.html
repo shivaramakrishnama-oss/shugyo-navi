@@ -463,8 +463,6 @@ const FLEX = [
   {id:"maitri", name:"Maitri", amount:"1回（7分6秒）", min:7, am:true, au:"songs/k32.mp4", yt:"https://www.youtube.com/watch?v=pLkjFdJBTwQ"},
   {id:"siddhartha", name:"シッダールタ", amount:"1回（5分51秒）", min:6, am:true, au:"songs/k23.mp4", yt:"https://www.youtube.com/watch?v=2c3IJaf6bhs"},
   // トンレン＝慈悲の瞑想（本人の呼び方 2026-12-05）。慈悲の瞑想の音声（2026-12-06 八木さんからのアプリ用MP3・9分44秒に差し替え。懺悔・随喜・回向も同じく11分16秒に）
-  // 賛嘆の詞章 1時間。朝一のお散歩で唱える（2026-12-05 本人から。修行手帖「賛嘆の詞章（目標1000回）1時間」）
-  {id:"sandan", name:"賛嘆の詞章", amount:"60分（朝のお散歩で）", min:60, am:true},
   {id:"tonglen", name:"トンレン（朝）", amount:"5分", min:5, am:true, au:"medi/jihi.mp4"},
   // 五体投地：いつものプレイリスト4本を流しながら45分タイマー（2026-12-05 本人から）
   {id:"gotai", name:"五体投地", amount:"45分（108回・7時に道場で）", min:45, am:true, gpl:true},
@@ -483,7 +481,8 @@ const FLEX = [
   {id:"chu", name:"チューの瞑想（安らぎ版）", amount:"1回", min:15, am:true},
   {id:"kusho", name:"入菩提行論の空性の詞章", amount:"7回", min:10, am:true},
   {id:"yattsu", name:"心を訓練するための八つの詩", amount:"2回", min:8, am:true},
-  {id:"guru", name:"グルへの祈りの詞章", amount:"60分", min:60, why:"先週より60分少ない"},
+  // グルへの祈りの詞章 1時間＝朝一のお散歩で唱える（2026-12-06 本人と確認。今回の宿題（第六段）にあるのはこちら。賛嘆の詞章はまちがいだったので消した）
+  {id:"guru", name:"グルへの祈りの詞章", amount:"60分（朝のお散歩で）", min:60, am:true},
   {id:"vajra", name:"ヴァジュラサットヴァのマントラ", amount:"21回唱える", min:5},
   // 歌20分（加行手帖の項目。抜けていたので戻した 2026-12-04 本人から）。カイラスソング全曲から順番かランダムで流し、20分で止まる
   {id:"uta", name:"歌", amount:"20分（カイラスソング）", min:20, pl:true},
@@ -494,7 +493,7 @@ const FLEX = [
 // クンサン・ラマ→無常の瞑想は五体投地のすぐあと（2026-11-26 本人から）
 // 朝の順番（2026-11-26 本人から）：瞑想→気功→グルヨーガ→朝の詞章→ヴァーヤヴィーヤ→レーチャカ→五体投地→Maitri…
 // トンレン（朝）は朝の瞑想のすぐあと（2026-11-27 本人から）
-const MORNING=["sandan","tonglen","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
+const MORNING=["guru","tonglen","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
 FLEX.forEach((f,i)=>{ const k=MORNING.indexOf(f.id); f._o = k>=0? k : 100+i; }); FLEX.sort((a,b)=>a._o-b._o);
 
 // 読みもの（オフラインで読める。ブログ本文そのままではなくクロのまとめ。全文は元の記事へ）
@@ -615,7 +614,7 @@ function goal(it){
 }
 const COLOR = it => /マントラ/.test(it.name)?"#8b3fe0" : /気功|ヴァーヤ|レーチャカ|五体/.test(it.name)?"#e8590c" : /瞑想|チュー|トンレン/.test(it.name)?"#0b87c9" : /詞章|教学|読む|八つの詩/.test(it.name)?"#2f5bea" : it.extra?"#2f9a62" : "#6b7189";
 
-const MIGRATE = {vayu:["vayu1"], recaka:["recaka1"], kyogaku:["kyogaku1"]};
+const MIGRATE = {sandan:["guru"], vayu:["vayu1"], recaka:["recaka1"], kyogaku:["kyogaku1"]};
 function migrate(set){ Object.entries(MIGRATE).forEach(([o,n])=>{ if(set.has(o)){ set.delete(o); n.forEach(x=>set.add(x)); } }); BLOCKS.forEach(b=>{ if(set.has(b.id)){ set.delete(b.id); b.parts.forEach((_,j)=>set.add(b.id+"_"+j)); } }); return set; }
 let T = today();
 let done = migrate(new Set(getJ("shugyo-"+T, [])));
@@ -623,7 +622,7 @@ let skipped = migrate(new Set(getJ("shugyo-skip-"+T, [])));
 getJ("shugyo-parts-"+T, []).forEach(k=>{ const m=String(k).split(":"); if(m.length===2) done.add(m[0]+"_"+m[1]); });
 let stamp = getJ("shugyo-at-"+T, {});
 let cnt = getJ("shugyo-cnt-"+T, {});
-let tm = getJ("shugyo-tm-"+T, {});
+let tm = getJ("shugyo-tm-"+T, {}); sandanMove();
 let tab = getJ("shugyo-tab", "flex"), openId = null;
 function save(){ setJ("shugyo-"+T,[...done]); setJ("shugyo-skip-"+T,[...skipped]); setJ("shugyo-at-"+T,stamp); setJ("shugyo-cnt-"+T,cnt); setJ("shugyo-tm-"+T,tm); }
 function setDone(id,on){
@@ -1304,9 +1303,10 @@ renderRep();
 
 // ===== クラウドから読みこむ・引っ越し・画面に戻ったら最新に =====
 const clone = o => JSON.parse(JSON.stringify(o||{}));
+function sandanMove(){ if(tm.sandan){ if(!tm.guru) tm.guru=tm.sandan; delete tm.sandan; } if(stamp.sandan!=null){ if(stamp.guru==null) stamp.guru=stamp.sandan; delete stamp.sandan; } }
 function loadState(){
   done = migrate(new Set(getJ("shugyo-"+T, []))); skipped = migrate(new Set(getJ("shugyo-skip-"+T, [])));
-  stamp = clone(getJ("shugyo-at-"+T, {})); cnt = clone(getJ("shugyo-cnt-"+T, {})); tm = clone(getJ("shugyo-tm-"+T, {}));
+  stamp = clone(getJ("shugyo-at-"+T, {})); cnt = clone(getJ("shugyo-cnt-"+T, {})); tm = clone(getJ("shugyo-tm-"+T, {})); sandanMove();
   tab = getJ("shugyo-tab", tab); HIST = buildHist();
 }
 const syncTimer = setTimeout(()=>{ if(!dbReady) setSync("⚠ この端末だけに保存中"); },10000);
