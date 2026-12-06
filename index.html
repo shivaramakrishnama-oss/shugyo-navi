@@ -95,6 +95,16 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .fcctl button{min-height:56px;border-radius:16px;border:1.5px solid #2c3360;background:#1b2147;color:#f4eddc;font-weight:700;font-size:1rem}
 .fcctl #fcPlay{width:84px;height:84px;border-radius:50%;border:0;background:#f1bb3e;color:#1c1404;font-size:1.8rem}
 .tbar{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:32;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:18px;background:#141a3c;color:#f4eddc;border:1px solid #2c3360;box-shadow:0 10px 28px #0006;max-width:540px;margin:0 auto;transition:bottom .25s ease}
+.tbl{width:auto;min-width:44px;white-space:nowrap;padding:0 8px;font-size:1rem;font-weight:700}
+.tpop{position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:#141a3c;border:1px solid #2c3360;border-radius:16px;box-shadow:0 10px 28px #0006;padding:8px;max-height:50vh;overflow:auto}
+.tpop h5{margin:2px 6px 6px;font-size:.8rem;color:#b9b3a4;font-weight:600}
+.trow{display:flex;align-items:center;gap:8px;padding:4px}
+.trow.cur{background:#1f2654;border-radius:12px}
+.tln{flex:1;min-width:0;text-align:left;background:none;border:0;color:#f4eddc;font-size:.95rem;padding:6px}
+.tln small{display:block;font-size:.85rem;color:#f1bb3e;font-variant-numeric:tabular-nums}
+.tln small.over{color:#ff8a6a}
+.tpp{width:44px;height:44px;border-radius:50%;border:0;background:#f1bb3e;color:#1c1404;font-size:1.05rem;flex:none}
+.tpp.off{background:#2c3360;color:#f4eddc}
 .tbar.up{bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
 .tdot{width:10px;height:10px;border-radius:50%;background:#f1bb3e;box-shadow:0 0 0 4px #f1bb3e33;flex:none}
 .tdot.off{background:#aaa5c4;box-shadow:none}
@@ -381,7 +391,9 @@ details.box[open]>summary::after{content:"－"}
     <i class="tdot" id="tbDot"></i>
     <div class="tinfo" id="tbInfo" role="button" tabindex="0" title="大きく開く"><small id="tbName"></small><b id="tbTime">0:00</b></div>
     <button class="tbtn" id="tbPlay" type="button" aria-label="止める／再開">⏸</button>
+    <button class="tbx tbl" id="tbList" type="button" aria-label="タイマーの一覧">≡</button>
     <button class="tbx" id="tbBig" type="button" aria-label="全画面で開く">⤢</button>
+    <div class="tpop" id="tbPop" hidden></div>
   </section>
   <section class="fs" id="reader" hidden aria-label="読みもの（全画面）">
     <div class="fhead"><span id="rdTitle"></span><button class="fx rdtm" id="rdTm" type="button" hidden></button><button class="fx" id="rdClose" type="button" aria-label="閉じる">✕ 閉じる</button></div>
@@ -1012,7 +1024,8 @@ function focusTick(){
     $("fcLeft").textContent=ov? "+"+fmtMS((e-g.n)*60) : fmtMS(left); $("fcSub").textContent=ov? (run?"🔔 目標 "+dur(g.n)+" をこえました ・ ⏹で済":"⏸ 止めています ・ 目標 "+dur(g.n)+" をこえました") : (run?"":"⏸ 止めています ・ ")+"目標 "+dur(g.n);
     $("fcArc").setAttribute("stroke-dasharray",Math.max(0,Math.min(100,e/g.n*100))+" 100"); $("fcPlay").textContent=ov? "⏹" : run?"⏸":"▶"; $("fcPlay").disabled=done.has(id);
   }
-  const rid=runningId() || (focusId&&tm[focusId]&&!done.has(focusId)&&elapsed(focusId)!==0? focusId : null);
+  const act=id2=> id2&&tm[id2]&&!done.has(id2)&&ITEM.get(id2)&&(tm[id2].run||elapsed(id2)!==0);
+  const rid=(act(tbPick)? tbPick : null) || runningId() || (act(focusId)? focusId : null);
   chip.hidden=true; tbUpdate(rid);
 }
 function focusBell(id){
@@ -1024,7 +1037,7 @@ function focusBell(id){
 function overSec(id){ const t=tm[id]; if(!t||!ITEM.get(id)) return 0; return Math.max(0,(elapsed(id)-goal(ITEM.get(id)).n)*60); }
 // 2026-12-06 本人「時間のアラーム、下のところにポンって出るように。全画面で開くこともできる」：▶を押すと下に小さなタイマー。⤢で全画面
 let tbMsgT=null;
-function tbStart(id){ primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; focusTick(); }
+function tbStart(id){ primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; tbPick=id; focusTick(); }
 function tbUpdate(rid){ const bar=$("tbar"); if(!bar) return;
   if(tbMsgT) return;
   if(!rid || !$("focus").hidden){ bar.hidden=true; document.body.classList.remove("tbon"); return; }
@@ -1032,12 +1045,23 @@ function tbUpdate(rid){ const bar=$("tbar"); if(!bar) return;
   bar.hidden=false; document.body.classList.add("tbon"); bar.classList.toggle("up", !$("pbar").hidden); bar.dataset.id=rid;
   $("tbDot").className="tdot"+(r?"":" off"); $("tbName").textContent=it.name+(ov? "　🔔 目標 "+dur(g.n)+" をこえました" : r? "" : "　⏸ 止めています");
   const tt=$("tbTime"); tt.textContent= ov? "+"+fmtMS((e-g.n)*60) : fmtMS((g.n-e)*60); tt.classList.toggle("over",ov);
-  $("tbPlay").textContent= ov? "⏹" : r? "⏸" : "▶"; $("tbPlay").setAttribute("aria-label", ov? "止めて済にする" : r? "止める" : "再開"); }
+  $("tbPlay").textContent= ov? "⏹" : r? "⏸" : "▶"; $("tbPlay").setAttribute("aria-label", ov? "止めて済にする" : r? "止める" : "再開");
+  const n=tActive().length; $("tbList").textContent= n>1? "≡ "+n : "≡"; tbPopRender(); }
 $("tbPlay").addEventListener("click",()=>{ const id=$("tbar").dataset.id; if(!id||done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); focusId=id;
   if(elapsed(id)>=goal(ITEM.get(id)).n){ const o=overSec(id); setDone(id,true); save(); render(); focusDone(id,true);
     $("tbName").textContent=ITEM.get(id).name; $("tbTime").textContent="おつかれさま 🙏"; $("tbTime").classList.remove("over"); $("tbPlay").textContent="✓"; $("tbar").hidden=false; tbMsgT=setTimeout(()=>{ tbMsgT=null; focusTick(); },3500); return; }
   if(t.run){ t.acc=elapsed(id); t.run=null; } else { t.run=Date.now(); primeBell(); }
   save(); render(); tauSync(); setTimeout(tauSync,50); focusTick(); });
+// 2026-12-06 本人「タイマーかけてる一覧、どこかでボタン作れる？」：≡で、動いている・途中のタイマーを全部出す。押すと下のバーをそれに切りかえ
+var tbPick=null;
+function tActive(){ return [...ITEM.keys()].filter(id=>!done.has(id)&&tm[id]&&(tm[id].run||elapsed(id)>0)); }
+function tbPopRender(){ const pop=$("tbPop"); if(pop.hidden) return; const ids=tActive(), cur=$("tbar").dataset.id;
+  pop.innerHTML=`<h5>タイマーの一覧（${ids.length}）・名前を押すと下のバーに出ます</h5>`+ids.map(id=>{ const it=ITEM.get(id), g=goal(it), e=elapsed(id), r=!!tm[id].run, ov=e>=g.n;
+    return `<div class="trow${id===cur?" cur":""}"><button class="tln" data-tl="${id}" type="button">${esc(it.name)}<small class="${ov?"over":""}">${ov?"+"+fmtMS((e-g.n)*60):"のこり "+fmtMS((g.n-e)*60)}${r?"":"　⏸ 止めています"}</small></button><button class="tpp${r?"":" off"}" data-tp="${id}" type="button" aria-label="${r?"止める":"再開"}">${r?"⏸":"▶"}</button></div>`; }).join("")||'<h5>動いているタイマーはありません</h5>'; }
+$("tbList").addEventListener("click",()=>{ const pop=$("tbPop"); pop.hidden=!pop.hidden; tbPopRender(); });
+$("tbPop").addEventListener("click",e=>{ const a=e.target.closest("[data-tl]"), b=e.target.closest("[data-tp]");
+  if(a){ tbPick=a.dataset.tl; focusId=tbPick; $("tbPop").hidden=true; focusTick(); return; }
+  if(b){ const id=b.dataset.tp, t=tm[id]; if(!t) return; if(t.run){ t.acc=elapsed(id); t.run=null; } else { t.run=Date.now(); primeBell(); } save(); render(); tauSync(); focusTick(); tbPopRender(); } });
 $("tbBig").addEventListener("click",()=>{ const id=$("tbar").dataset.id; if(id) focusOpen(id); });
 $("tbInfo").addEventListener("click",()=>{ const id=$("tbar").dataset.id; if(id) focusOpen(id); });
 function focusDone(id,quiet){
