@@ -140,7 +140,7 @@ h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
 .clock{color:var(--sub);font-size:.85rem;font-variant-numeric:tabular-nums}
 .now{background:var(--card);border:2px solid var(--accent);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .eb{font-size:.78rem;font-weight:700;color:var(--accent)}
-.nowname{font-size:1.2rem;font-weight:700;line-height:1.4}
+.nowname{font-size:1.2rem;font-weight:700;line-height:1.4}.nowname,#nowLabel{cursor:pointer}.nowname::after{content:" ›";opacity:.55;font-weight:400}
 .nowamt{font-size:.85rem;color:var(--sub)}
 .now{position:relative}.nowread{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:10px 0 2px;border-radius:14px;border:1.5px solid color-mix(in oklab,var(--accent-ink) 55%,transparent);background:color-mix(in oklab,var(--accent-ink) 12%,transparent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:1rem}.nowread[hidden]{display:none!important}.nowplay{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid color-mix(in oklab,var(--accent-ink) 55%,transparent);background:color-mix(in oklab,var(--accent-ink) 18%,transparent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:.9rem}.nowplay i{display:grid;place-items:center;font-style:normal;width:20px;height:20px}.nowplay svg{width:18px;height:18px}
 #nowLabel,#nowName{padding-right:120px}
@@ -337,9 +337,9 @@ details.box[open]>summary::after{content:"－"}
   <h2 class="vh">記録と予定</h2>
   <div id="yoteiBox"><!--YOTEI-START-->
   <section class="yotei" aria-label="今日と今週の予定">
-    <div class="eyebrow">今日の予定 ・ 12/7（月）</div>
-    <p class="ytoday"><em>9:00 コパールーフを出る → 10:00ごろシナテック</em>（早めに出社。関さんに何時から空いているか確認中）→ 13:30 シナテックアローズ定例 → <em>15:00 林さん定例。移動の予定があるなら今のうちに時間変更を</em> → 15:30 マヤさん定例 → 19:00 高さんちひろくんヨガ</p>
-    <p class="ytoday">🛕 自由修行：7:00〜11:30／15:30〜17:00／20:30〜24:00</p>
+    <div class="eyebrow">今日の予定 ・ 12/8（火）</div>
+    <p class="ytoday">カレンダーの予定はありません。<em>関さんと撮影日（18日以降）を確認</em>（ワイブロさんから候補日待ち）</p>
+    <p class="ytoday">🛕 自由修行：<em>7:00〜10:30</em>／21:00〜24:00</p>
     <div class="eyebrow">これから</div>
     <ul class="yweek">
       <li><b>水 12/9</b>15:00 マヤさん定例（第2水曜＝成瀬ヨーガのクンダリーニの日）</li>
@@ -476,6 +476,8 @@ const FIXED = BLOCKS.flatMap(b=>b.parts.map((p,j)=>({id:b.id+"_"+j, blk:b.id, ti
 // 懺悔・随喜・回向の行に、カイラスの誘導音声（YouTube F61gi8QNYmo・11分33秒）。流し終わったら自動で済（2026-12-05 本人から）
 FIXED.forEach(f=>{ if(f.name==="懺悔・随喜・回向") f.au="medi/sange.mp4"; });
 const MABU = {id:"mabu", name:"馬歩（気功）", amount:"3分", min:3, sub:true};
+// 站樁功（たんとうこう）5分。気功の中の立禅。馬歩と同じく気功のカードの中のタイマー（2026-12-08 本人から）
+const TANTO = {id:"tanto", name:"站樁功（気功）", amount:"5分", min:5, sub:true};
 // 雄一さんのいつもの順番。grp＝修行手帖の1項目を分けたもの、extra＝報告用（41項目には数えない）、am＝午前、notBefore＝この時刻まで出さない
 // yt＝YouTubeリンク（シバのアカウント＝YouTubeプレミアムで開く）
 const FLEX = [
@@ -594,7 +596,7 @@ const fmtS = n => Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 const GROUPS = (()=>{ const m=new Map(); FLEX.filter(f=>!f.extra).forEach(f=>{ const g=f.grp||f.id; if(!m.has(g)) m.set(g,[]); m.get(g).push(f.id); }); return m; })();
 const TOTAL = FIXED.length + GROUPS.size; // 41
 const groupDone = (set,g) => GROUPS.get(g).every(id=>set.has(id));
-const ITEM = new Map([...FIXED,...FLEX,MABU].map(i=>[i.id,i]));
+const ITEM = new Map([...FIXED,...FLEX,MABU,TANTO].map(i=>[i.id,i]));
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,"0");
@@ -798,7 +800,7 @@ function cardHtml(it, curId){
     it.au? `<button class="full" data-act="au" data-id="${it.id}" type="button">♪ アプリで流す${auPos(it.id)>5?"（続きから）":""}</button>`:"",
     false&&it.yt? `<a class="ytb" href="${esc(it.yt)}" target="_blank" rel="noopener">${IC_PLAY.replace("<svg","<svg width=18 height=18")}YouTubeで流す</a>`:"",
     false&&it.lyr? `<a class="lnk" href="${esc(it.lyr)}" target="_blank" rel="noopener">歌詞ナビ</a>`:"",
-    it.id==="f05_0"? `<button class="go" data-act="timer" data-id="mabu" type="button">🐎 馬歩 3分タイマー${done.has("mabu")?"（済・もう一度）":tm.mabu&&tm.mabu.run?"（計測中）":""}</button>`:"",
+    it.id==="f05_0"? `<button class="go" data-act="timer" data-id="mabu" type="button">🐎 馬歩 3分タイマー${done.has("mabu")?"（できた・もう一度）":tm.mabu&&tm.mabu.run?"（計測中）":""}</button><button class="go" data-act="timer" data-id="tanto" type="button">🌳 站樁功（たんとうこう） 5分タイマー${done.has("tanto")?"（できた・もう一度）":tm.tanto&&tm.tanto.run?"（計測中）":""}</button>`:"",
     it.allBtn && !isD? `<button class="full" data-act="all" data-grp="${it.grp}" type="button">${esc(it.allBtn)}</button>`:"",
     // 押し忘れた時のため、済にした時刻を直せる（2026-12-05 本人から）。寝る前のまとまりは「寝た時刻」の自動入力にも使われる
     isD? `<label class="stampEd">🕒 済にした時刻<input type="time" data-stamp="${it.id}" value="${stamp[it.id]!=null?fmt(stamp[it.id]):""}"></label>`:"",
@@ -829,7 +831,7 @@ function render(){
   const {seq,end}=order(nowMin), first=seq[0];
   if(first){
     $("nowLabel").textContent = first.fixed? "今これ（"+first.amount+"）" : "今これ";
-    $("nowName").textContent = first.name + (first.fixed&&goal(first).n>1? " "+goal(first).n+"回":"");
+    $("nowName").textContent = first.name + (first.fixed&&goal(first).u==="回"&&goal(first).n>1? " "+goal(first).n+"回":""); NOW_ID=first.id;
     const amNote=(first.am && nowMin>=660 && nowMin<960)? "　11時を過ぎたので夕方に回してもOK":"";
     $("nowAmount").textContent = (!first.fixed&&first.amount? first.amount+"・":"")+"めやす "+dur(first.min)+(usual(first.id)!=null? "・いつもは"+fmt(usual(first.id))+"ごろ":"")+amNote;
     $("goBtn").hidden=false; $("skipBtn").hidden=false; $("goBtn").dataset.id=first.id; $("skipBtn").dataset.id=first.id;
@@ -919,7 +921,7 @@ $("list").addEventListener("click",e=>{
   if(act==="chk"){ setDone(id, !done.has(id)); }
   else if(act==="inc"){ const g=goal(ITEM.get(id)); if(done.has(id)||g.n>21){ openId=id; render(); return; } const c=(cnt[id]||0)+1; cnt[id]=c; if(c>=g.n) setDone(id,true); }
   else if(act==="setn"||act==="addn"){ const g=goal(ITEM.get(id)); const inp=document.querySelector('input[data-n="'+id+'"]'); let v= act==="setn"? parseInt(inp&&inp.value,10) : b.dataset.k==="all"? g.n : Math.round(progress(id))+(+b.dataset.k); if(!isFinite(v)||v<0) v=0; v=Math.min(v,g.n); if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); }
-  else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if(id==="mabu"&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart(id); return; }
+  else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if((id==="mabu"||id==="tanto")&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart(id); return; }
   else if(act==="all"){ (GROUPS.get(b.dataset.grp)||[]).forEach(x=>setDone(x,true)); }
   else if(act==="skip"){ skipped.add(id); openId=null; }
   else if(act==="later"){ const ids=laterIds().filter(x=>x!==id); ids.push(id); setJ("shugyo-later",{d:T,ids}); const pn=getJ("shugyo-pin",null); if(pn&&pn.d===T&&pn.id===id) setJ("shugyo-pin",null); openId=null; }
@@ -1137,6 +1139,11 @@ $("rvV").addEventListener("ended",()=>{ rvPlays++; cnt.taichi=(cnt.taichi||0)+1;
 $("rvV").addEventListener("error",()=>{ if(!$("rvid").hidden && $("rvV").getAttribute("src")) $("rvMsg").textContent="この動画は、まだこの端末に入っていません。「歌」の画面のいちばん下「📂 iPhoneのファイルから音を取りこむ」で rouroku_f / rouroku_b を選んでください"; });
 document.addEventListener("click",e=>{ if(e.target&&e.target.id==="fcIos"){ const on=!iosOn(); try{ localStorage.setItem("navi-iostimer",on?"1":"0"); }catch(_){} iosUi(); if(on){ const a=document.createElement("a"); a.href="https://claude.ai/artifact/7cZbwfYLnA1ayALoRxMqmB"; a.target="_blank"; a.rel="noopener"; if(!localStorage.getItem("navi-ioshelp")){ try{ localStorage.setItem("navi-ioshelp","1"); }catch(_){} document.body.appendChild(a); a.click(); a.remove(); } } } });
 setTimeout(iosUi,500);
+// 2026-12-08 本人「今これを押したら、その修行のカードへ」：今これの名前の所を押すと、一覧のそのカードを開いてそこへ移る
+let NOW_ID=null;
+document.addEventListener("click",e=>{ const n=e.target.closest&&e.target.closest("#nowName,#nowLabel,#nowAmount"); if(!n||!NOW_ID) return; const it=ITEM.get(NOW_ID); if(!it) return;
+  const want=it.fixed?"fixed":"flex"; if(tab!==want){ tab=want; setJ("shugyo-tab",tab); } midOnly=false; openId=NOW_ID; render();
+  setTimeout(()=>{ const c=document.querySelector('[data-card="'+NOW_ID+'"]'); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },60); });
 function rdCntKey(){ const it=rdItem&&ITEM.get(rdItem); if(!it) return null; return goal(it).u==="回"? rdItem : rdItem+":rd"; }
 function rdEndHtml(){ const k=rdCntKey(); const it=rdItem&&ITEM.get(rdItem); const n=k? (cnt[k]||0) : (window._rdN||0); const g=it&&goal(it).u==="回"? goal(it).n : 0;
   return `<div class="rdEnd"><button class="rdCnt" id="rdCnt" type="button">🙏 1回よめた<b id="rdCntN">${n}${g?" / "+g:""}回</b></button><button class="rdTop" id="rdTop" type="button" aria-label="いちばん上へ">⬆ はじめから</button></div>`; }
