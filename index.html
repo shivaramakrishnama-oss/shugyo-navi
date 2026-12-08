@@ -340,12 +340,11 @@ details.box[open]>summary::after{content:"－"}
   <h2 class="vh">記録と予定</h2>
   <div id="yoteiBox"><!--YOTEI-START-->
   <section class="yotei" aria-label="今日と今週の予定">
-    <div class="eyebrow">今日の予定 ・ 12/8（火）</div>
-    <p class="ytoday">カレンダーの予定はありません。<em>関さんと撮影日（18日以降）を確認</em>（ワイブロさんから候補日待ち）</p>
-    <p class="ytoday">🛕 自由修行：<em>7:00〜10:30</em>／21:00〜24:00</p>
+    <div class="eyebrow">今日の予定 ・ 12/9（水）</div>
+    <p class="ytoday">15:00 マヤさん定例 → 夜 <em>カイラスの勉強会（抽選）の日。第2水曜で成瀬ヨーガ（クンダリーニ）とも重なるので、行く方を決めてね</em></p>
+    <p class="ytoday">🛕 自由修行：<em>7:00〜9:30</em>／11:30〜12:30／17:00〜（17:30のクラスに出る人）／勉強会のあと〜24:00</p>
     <div class="eyebrow">これから</div>
     <ul class="yweek">
-      <li><b>水 12/9</b>15:00 マヤさん定例（第2水曜＝成瀬ヨーガのクンダリーニの日）</li>
       <li><b>木 12/10</b>14:00 シナテックアローズ定例 → <em>15:00 林さん定例。移動の予定があるなら今のうちに時間変更を</em> → 16:00 FKJ</li>
       <li><b>金 12/11</b>9:00 三浦先生クラス → 15:00 マヤさん定例</li>
       <li><b>土 12/12</b>12:00 オンラインカイラス勉強会</li>
@@ -607,8 +606,11 @@ const ITEM = new Map([...FIXED,...FLEX,MABU,TANTO].map(i=>[i.id,i]));
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,"0");
-const today = () => { const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
-const tomorrow = () => { const d=new Date(); d.setDate(d.getDate()+1); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+// 2026-12-09 本人「2時ぐらいに次の日に更新」：1日の区切りは夜中の2時（0〜2時はまだ前の日）
+const DAY_SHIFT_H = 2;
+const shiftedNow = () => new Date(Date.now()-DAY_SHIFT_H*3600e3);
+const today = () => { const d=shiftedNow(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+const tomorrow = () => { const d=shiftedNow(); d.setDate(d.getDate()+1); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
 // 明日の分を先にやった時（貯金）。2026-12-05 本人から
 const bankHas = id => getJ("shugyo-"+tomorrow(),[]).includes(id);
 function bankToggle(id){ const N=tomorrow(), dn=new Set(getJ("shugyo-"+N,[])), at=clone(getJ("shugyo-at-"+N,{})), pre=new Set(getJ("shugyo-pre-"+N,[]));
@@ -1274,7 +1276,7 @@ function gyakuFinish(){ const t=tm.gyakuten; if(!t||!t.run||done.has("gyakuten")
   const endMs=t.run+(g.n-t.acc)*60000; if(Date.now()<endMs) return; const d=new Date(endMs);
   t.acc=g.n; t.run=null; setDone("gyakuten",true); stamp.gyakuten=d.getHours()*60+d.getMinutes();
   // 寝た時刻は「次の日」の記録に入れる（報告文の「睡眠：寝た→起きた」）。0〜4時に終えた時はその日
-  const key=d.getHours()<4? T : addDay(T,1); const sl=getJ("shugyo-sleep-"+key,{})||{}; sl.bed=fmt(d.getHours()*60+d.getMinutes()); setJ("shugyo-sleep-"+key,sl);
+  const key=(d.getHours()>=DAY_SHIFT_H&&d.getHours()<4)? T : addDay(T,1); const sl=getJ("shugyo-sleep-"+key,{})||{}; sl.bed=fmt(d.getHours()*60+d.getMinutes()); setJ("shugyo-sleep-"+key,sl);
   save(); render(); }
 function focusTick(){
   try{ gyakuFinish(); }catch(_){} try{ itmTick(); }catch(_){}
@@ -1530,6 +1532,10 @@ async function syncInit(){ if(dbReady||syncBusy) return; syncBusy=true;
 syncInit();
 window.addEventListener("online",()=>syncInit());
 setInterval(()=>{ if(!dbReady) syncInit(); },45000);
+// 開きっぱなしでも2時を過ぎたら新しい日に切りかえる（クラウドがなくても）
+function dayRoll(){ try{ const nt=today(); if(nt===T) return; T=nt; loadState(); render(); renderRep(); }catch(_){} }
+setInterval(dayRoll,60000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") dayRoll(); });
 document.addEventListener("visibilitychange",async()=>{
   if(document.visibilityState!=="visible"||!DBC) return;
   const nt=today(), rolled=nt!==T; T=nt; const td="d"+T;
