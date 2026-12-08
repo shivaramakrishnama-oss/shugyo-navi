@@ -462,22 +462,26 @@ details.box[open]>summary::after{content:"－"}
 {
 // 修行手帖（2026/9/19開始の加行、41項目）をもとにした1日の型
 const BLOCKS = [
-  {id:"f05", time:"05:00", open:"03:00", parts:["気功","グルヨーガのマントラ 3回","四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回"]},
+  {id:"f05", time:"05:00", open:"03:00", parts:["気功","グルヨーガのマントラ 3回","四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回","慈悲の瞑想（トンレン）"]},
   {id:"f08", time:"08:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回"]},
   {id:"f10", time:"10:00", parts:["四無量心の念正智の詞章 1回"]},
   {id:"f12", time:"12:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回"]},
-  {id:"f16", time:"16:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回"]},
+  {id:"f16", time:"16:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ2 3回","慈悲の瞑想（トンレン）"]},
   {id:"f19", time:"19:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ1 3回"]},
   {id:"f23", time:"23:00", parts:["四無量心の念正智の詞章 1回","懺悔・随喜・回向 1回","空性のマントラ1 3回","ハリオーム・タット・サット 21回","主よ、あなただけが実在です 21回"]}
 ];
 // 【大事】気功も詞章も1つずつ別の行にする（2026-11-26 本人の希望）。まとめた形に戻さないこと
 // 気功はいつもの45分。足す分は腎回し15分と太極拳15分にする（2026-12-06 本人から）
-const PMIN = {"気功":45,"グルヨーガのマントラ 3回":3,"四無量心の念正智の詞章 1回":2,"懺悔・随喜・回向 1回":3,"空性のマントラ2 3回":2,"空性のマントラ1 3回":2,"ハリオーム・タット・サット 21回":3,"主よ、あなただけが実在です 21回":3};
+const PMIN = {"慈悲の瞑想（トンレン）":10,"気功":45,"グルヨーガのマントラ 3回":3,"四無量心の念正智の詞章 1回":2,"懺悔・随喜・回向 1回":3,"空性のマントラ2 3回":2,"空性のマントラ1 3回":2,"ハリオーム・タット・サット 21回":3,"主よ、あなただけが実在です 21回":3};
 const blkName = b => b.id==="f05"?"朝":b.id==="f23"?"寝る前":b.time.slice(0,2).replace(/^0/,"")+"時";
 const FIXED = BLOCKS.flatMap(b=>b.parts.map((p,j)=>({id:b.id+"_"+j, blk:b.id, time:b.time, open:b.open, raw:p, name:p.replace(/\s\d+回$/,""), amount:blkName(b)+"のまとまり", min:PMIN[p]||2, count:1, fixed:true})));
 // 馬歩（まほ）3分＝気功の中のポーズの1つ。気功のカードの中にタイマーだけ置く（項目として数えない）。＋−も使える（2026-12-05 本人から）
 // 懺悔・随喜・回向の行に、カイラスの誘導音声（YouTube F61gi8QNYmo・11分33秒）。流し終わったら自動で済（2026-12-05 本人から）
 FIXED.forEach(f=>{ if(f.name==="懺悔・随喜・回向") f.au="medi/sange.mp4"; });
+// 2026-12-08 本人「朝と16時の懺悔・随喜・回向のあとに、慈悲の瞑想（トンレン）を入れたい。時間が決まっているので朝夕ここで」
+// 記録の番号（f05_5・f16_3）は変えずに、表示だけ懺悔のすぐ下へ並べかえる
+FIXED.forEach(f=>{ if(f.name==="慈悲の瞑想（トンレン）"){ f.au="medi/jihi.mp4"; f.min=10; } });
+["f05","f16"].forEach(b=>{ const j=FIXED.findIndex(f=>f.blk===b&&f.name==="慈悲の瞑想（トンレン）"), k=FIXED.findIndex(f=>f.blk===b&&f.name==="懺悔・随喜・回向"); if(j>k&&k>=0){ const [x]=FIXED.splice(j,1); FIXED.splice(k+1,0,x); } });
 const MABU = {id:"mabu", name:"馬歩（気功）", amount:"3分", min:3, sub:true};
 // 站樁功（たんとうこう）5分。気功の中の立禅。馬歩と同じく気功のカードの中のタイマー（2026-12-08 本人から）
 const TANTO = {id:"tanto", name:"站樁功（気功）", amount:"5分", min:5, sub:true};
@@ -492,7 +496,7 @@ const FLEX = [
   {id:"maitri", name:"Maitri", amount:"1回（7分6秒）", min:7, am:true, au:"songs/k32.mp4", yt:"https://www.youtube.com/watch?v=pLkjFdJBTwQ"},
   {id:"siddhartha", name:"シッダールタ", amount:"1回（5分51秒）", min:6, am:true, au:"songs/k23.mp4", yt:"https://www.youtube.com/watch?v=2c3IJaf6bhs"},
   // トンレン＝慈悲の瞑想（本人の呼び方 2026-12-05）。慈悲の瞑想の音声（2026-12-06 八木さんからのアプリ用MP3・9分44秒に差し替え。懺悔・随喜・回向も同じく11分16秒に）
-  {id:"tonglen", name:"トンレン（朝）", amount:"5分", min:5, am:true, au:"medi/jihi.mp4"},
+  // トンレン（朝）は「決まった時間」の朝のまとまりへ移した（2026-12-08）
   // 五体投地：いつものプレイリスト4本を流しながら45分タイマー（2026-12-05 本人から）
   {id:"gotai", name:"五体投地", amount:"45分（108回・7時に道場で）", min:45, am:true, gpl:true},
   // 教学・ヴァーヤヴィーヤ・レーチャカは「のこり」と分けず1つにまとめる（2026-11-27 本人から）
@@ -515,7 +519,7 @@ const FLEX = [
   {id:"vajra", name:"ヴァジュラサットヴァのマントラ", amount:"21回唱える", min:5},
   // 歌20分（加行手帖の項目。抜けていたので戻した 2026-12-04 本人から）。カイラスソング全曲から順番かランダムで流し、20分で止まる
   {id:"uta", name:"歌", amount:"20分（カイラスソング）", min:20, pl:true},
-  {id:"tonglen2", name:"トンレン②（夕方）", amount:"10分", min:10, notBefore:"16:00", au:"medi/jihi.mp4"},
+  // トンレン②（夕方）は「決まった時間」の16時のまとまりへ移した（2026-12-08）
   // 逆転のアーサナ10分（12/6夜に5分→10分）＝いつも寝る前の最後。鈴が鳴った時刻を「寝た時刻」として記録（2026-12-06 本人から）
   {id:"gyakuten", name:"逆転のアーサナ（寝る前）", amount:"10分・鈴が鳴ったら就寝", min:10, notBefore:"21:00", extra:true},
   // 朝夕の瞑想20分×2は消した（2026-12-06 本人「ただの瞑想40分は削除しちゃっていい」）
@@ -524,7 +528,7 @@ const FLEX = [
 // クンサン・ラマ→無常の瞑想は五体投地のすぐあと（2026-11-26 本人から）
 // 朝の順番（2026-11-26 本人から）：瞑想→気功→グルヨーガ→朝の詞章→ヴァーヤヴィーヤ→レーチャカ→五体投地→Maitri…
 // トンレン（朝）は朝の瞑想のすぐあと（2026-11-27 本人から）
-const MORNING=["jin","taichi","guru","tonglen","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
+const MORNING=["jin","taichi","guru","vayu1","recaka1","prana1","gotai","kunsan","mujo","maitri","siddhartha","kyogaku1"];
 FLEX.forEach((f,i)=>{ const k=MORNING.indexOf(f.id); f._o = k>=0? k : 100+i; }); FLEX.sort((a,b)=>a._o-b._o);
 
 // 読みもの（オフラインで読める。ブログ本文そのままではなくクロのまとめ。全文は元の記事へ）
@@ -650,7 +654,7 @@ function goal(it){
 }
 const COLOR = it => /マントラ/.test(it.name)?"#8b3fe0" : /気功|ヴァーヤ|レーチャカ|五体/.test(it.name)?"#e8590c" : /瞑想|チュー|トンレン/.test(it.name)?"#0b87c9" : /詞章|教学|読む|八つの詩/.test(it.name)?"#2f5bea" : it.extra?"#2f9a62" : "#6b7189";
 
-const MIGRATE = {sandan:["guru"], vayu:["vayu1"], recaka:["recaka1"], kyogaku:["kyogaku1"]};
+const MIGRATE = {sandan:["guru"], tonglen:["f05_5"], tonglen2:["f16_3"], vayu:["vayu1"], recaka:["recaka1"], kyogaku:["kyogaku1"]};
 function migrate(set){ Object.entries(MIGRATE).forEach(([o,n])=>{ if(set.has(o)){ set.delete(o); n.forEach(x=>set.add(x)); } }); BLOCKS.forEach(b=>{ if(set.has(b.id)){ set.delete(b.id); b.parts.forEach((_,j)=>set.add(b.id+"_"+j)); } }); return set; }
 let T = today();
 let done = migrate(new Set(getJ("shugyo-"+T, [])));
@@ -1038,7 +1042,7 @@ document.addEventListener("click",e=>{ if(e.target&&e.target.id==="kGoOff"){ $("
 ["play","pause","timeupdate","ended"].forEach(ev=>AU.addEventListener(ev,()=>{ pbarUpd(); if(ev!=="timeupdate"||Math.floor(AU.currentTime)%3===0) auSave(); }));
 AU.addEventListener("ended",()=>{ const prev=auId; if(auId && !done.has(auId)){ setDone(auId,true); save(); render(); }
   // 朝いちばん(5時)と16時の懺悔・随喜・回向が終わったら、そのままトンレン（慈悲の瞑想）へ（2026-12-05 本人から）。済・飛ばしなら流さない
-  const nx = {"f05":"tonglen","f16":"tonglen2"}[String(prev||"").split("_")[0]];
+  const nx = {"f05":"f05_5","f16":"f16_3"}[String(prev||"").split("_")[0]];
   const it = prev && ITEM.get(prev);
   if(nx && it && it.name==="懺悔・随喜・回向" && !done.has(nx) && !skipped.has(nx)){ setTimeout(()=>{ playTrack(nx); setTimeout(render,100); },2500); } });
 $("pPlay").addEventListener("click",()=>{ if(AU.paused) AU.play().catch(()=>{}); else AU.pause(); });
@@ -1449,7 +1453,7 @@ function autoMark(k,d){
   if(k==="medi"){ return "？"; } // 瞑想のボタンは消したので、押して選ぶ（2026-12-06）
   if(k==="sns") return has("sns")?"⭕️":"❌";
   if(k==="gotai") return has("gotai")?"⭕️":"❌";
-  if(k==="tong"){ const c=(has("tonglen")?1:0)+(has("tonglen2")?1:0); return c===2?"⭕️":c===1?"🔺":"❌"; }
+  if(k==="tong"){ const c=((has("f05_5")||has("tonglen"))?1:0)+((has("f16_3")||has("tonglen2"))?1:0); return c===2?"⭕️":c===1?"🔺":"❌"; }
   if(k==="nin") return has("nyubodai")?"⭕️":"❌";
   return "？";
 }
