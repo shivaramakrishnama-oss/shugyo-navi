@@ -751,7 +751,7 @@ function cntHtml(it){
 function itmHtml(it,u){ const g=goal(it), id=it.id, rk=readKey(it);
   return `<div class="itm" data-itm="${id}"><div class="itmRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tr"/><circle cx="60" cy="60" r="52" class="pg" data-itarc pathLength="100" stroke-dasharray="0 100"/></svg><div class="itmNum"><b data-itleft>--:--</b><small data-itsub>目標 ${dur(g.n)}</small></div></div><p class="itmHint">円を指でなぞると、時間を合わせられます（0まで戻すと最初から）</p>
   <div class="itmBtns"><button type="button" class="itGo" data-act="itgo" data-id="${id}">▶ はじめる</button><button type="button" class="itDone" data-act="chk" data-id="${id}">✓ できた</button></div>
-  <div class="itmOpts"><button type="button" data-act="itadj" data-k="-5" data-id="${id}">−5分</button><button type="button" data-act="itbell" data-id="${id}">${bellOn?"🔔 鈴あり":"🔕 鈴なし"}</button><button type="button" data-act="itios" data-id="${id}">📱 iPhoneでも：${iosOn()?"オン":"オフ"}</button><button type="button" data-act="itadj" data-k="5" data-id="${id}">＋5分</button></div>
+  <div class="itmOpts"><button type="button" data-act="itadj" data-k="-5" data-id="${id}">−5分</button><button type="button" data-act="itbell" data-id="${id}">${bellOn?"🔔 鈴あり":"🔕 鈴なし"}</button><button type="button" data-act="itios" data-id="${id}">📱 iPhoneでも：${iosOn(id)?"オン":"オフ"}</button><button type="button" data-act="itadj" data-k="5" data-id="${id}">＋5分</button></div>
   ${rk?`<button class="itRead" data-act="read" data-id="${rk}" type="button">📖 大きく読む</button>`:""}${u!=null?`<p class="itmUsual">いつもは ${fmt(u)} ごろ</p>`:""}</div>`; }
 // 2026-12-08 本人「円をぐるっと回して時間を戻したり調整したい。リセットは押し間違えない所に」：丸い時計を指でなぞると、その位置の分数に合わせる（1分きざみ）。0まで戻せば最初から
 (function(){ let drag=null;
@@ -966,7 +966,7 @@ $("list").addEventListener("click",e=>{
   else if(act==="itgo"){ if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(t.run){ t.acc=elapsed(id); t.run=null; save(); render(); try{ tauSync(); }catch(_){} } else { t.run=Date.now(); save(); render(); tbStart(id); } setTimeout(itmTick,0); return; }
   else if(act==="itadj"){ const t=tm[id]||(tm[id]={acc:0,run:null}); const e=elapsed(id); const nv=Math.max(0,e+(+b.dataset.k)); if(t.run){ t.run=Date.now(); } t.acc=nv; save(); render(); try{ tauSync(); }catch(_){} setTimeout(itmTick,0); return; }
   else if(act==="itbell"){ $("fcBell").click(); render(); return; }
-  else if(act==="itios"){ $("fcIos").click(); render(); return; }
+  else if(act==="itios"){ iosToggle(id); iosUi(); render(); return; }
   else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if((id==="mabu"||id==="tanto")&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart(id); return; }
   else if(act==="all"){ (GROUPS.get(b.dataset.grp)||[]).forEach(x=>setDone(x,true)); }
   else if(act==="skip"){ skipped.add(id); openId=null; }
@@ -1184,7 +1184,7 @@ $("rvF").addEventListener("click",()=>rvLoad("f")); $("rvB").addEventListener("c
 $("rvV").addEventListener("ended",()=>{ rvPlays++; cnt.taichi=(cnt.taichi||0)+1; if(cnt.taichi>=2&&!done.has("taichi")) setDone("taichi",true); save(); render(); rvUpd();
   if(rvPlays<2){ const V=$("rvV"); V.currentTime=0; V.play().catch(()=>{}); $("rvMsg").textContent="2回目です"; } else $("rvMsg").textContent="🙏 2回できました（通算は老六路のカードに出ます）"; });
 $("rvV").addEventListener("error",()=>{ if(!$("rvid").hidden && $("rvV").getAttribute("src")) $("rvMsg").textContent="この動画は、まだこの端末に入っていません。「歌」の画面のいちばん下「📂 iPhoneのファイルから音を取りこむ」で rouroku_f / rouroku_b を選んでください"; });
-document.addEventListener("click",e=>{ if(e.target&&e.target.id==="fcIos"){ const on=!iosOn(); try{ localStorage.setItem("navi-iostimer",on?"1":"0"); }catch(_){} iosUi(); if(on){ const a=document.createElement("a"); a.href="https://claude.ai/artifact/7cZbwfYLnA1ayALoRxMqmB"; a.target="_blank"; a.rel="noopener"; if(!localStorage.getItem("navi-ioshelp")){ try{ localStorage.setItem("navi-ioshelp","1"); }catch(_){} document.body.appendChild(a); a.click(); a.remove(); } } } });
+document.addEventListener("click",e=>{ if(e.target&&e.target.id==="fcIos"){ const on=iosToggle(focusId); iosUi(); try{ render(); }catch(_){} if(on){ const a=document.createElement("a"); a.href="https://claude.ai/artifact/7cZbwfYLnA1ayALoRxMqmB"; a.target="_blank"; a.rel="noopener"; if(!localStorage.getItem("navi-ioshelp")){ try{ localStorage.setItem("navi-ioshelp","1"); }catch(_){} document.body.appendChild(a); a.click(); a.remove(); } } } });
 setTimeout(iosUi,500);
 // 2026-12-08 本人「今これを押したら、その修行のカードへ」：今これの名前の所を押すと、一覧のそのカードを開いてそこへ移る
 let NOW_ID=null;
@@ -1302,9 +1302,12 @@ function overSec(id){ const t=tm[id]; if(!t||!ITEM.get(id)) return 0; return Mat
 // 2026-12-06 本人「時間のアラーム、下のところにポンって出るように。全画面で開くこともできる」：▶を押すと下に小さなタイマー。⤢で全画面
 let tbMsgT=null;
 // 2026-12-07 本人「YouTubeやアーカイブを見ている時に鈴が鳴らない」：iPhoneのショートカット「修行タイマー」で、時計アプリのタイマーも同じ分数でかける（YouTubeの上でも必ず鳴る）
-function iosOn(){ try{ return localStorage.getItem("navi-iostimer")==="1"; }catch(e){ return false; } }
-function iosUi(){ const b=$("fcIos"); if(b) b.textContent="📱 iPhone："+(iosOn()?"オン":"オフ"); }
-function iosTimer(id){ if(!iosOn()) return; const it=ITEM.get(id); if(!it) return; const g=goal(it); if(g.u!=="分") return; const m=Math.max(1,Math.round(g.n-elapsed(id))); try{ location.href="shortcuts://run-shortcut?name="+encodeURIComponent("修行タイマー")+"&input=text&text="+m; }catch(e){} }
+// 2026-12-09 本人「全部じゃなくて、いくつかにしたい」：iPhoneのタイマーは項目ごとにオン・オフ（最初は全部オフ）
+function iosIds(){ try{ return new Set(JSON.parse(localStorage.getItem("navi-ios-ids")||"[]")); }catch(e){ return new Set(); } }
+function iosOn(id){ return !!id && iosIds().has(id); }
+function iosToggle(id){ if(!id) return false; const s=iosIds(), on=!s.has(id); if(on) s.add(id); else s.delete(id); try{ localStorage.setItem("navi-ios-ids",JSON.stringify([...s])); }catch(_){} return on; }
+function iosUi(){ const b=$("fcIos"); if(b) b.textContent="📱 iPhone："+(iosOn(focusId)?"オン":"オフ"); }
+function iosTimer(id){ if(!iosOn(id)) return; const it=ITEM.get(id); if(!it) return; const g=goal(it); if(g.u!=="分") return; const m=Math.max(1,Math.round(g.n-elapsed(id))); try{ location.href="shortcuts://run-shortcut?name="+encodeURIComponent("修行タイマー")+"&input=text&text="+m; }catch(e){} }
 function tbStart(id){ setTimeout(()=>iosTimer(id),300);
   // タイマーを始めたら、一覧のそのカードを開いて時計を見せる
   if(ITEM.get(id) && !ITEM.get(id).sub && openId!==id){ const it=ITEM.get(id), want=it.fixed?"fixed":it.body?"body":"flex"; if(tab!==want){ tab=want; setJ("shugyo-tab",tab); } openId=id; setTimeout(()=>{ render(); const c=document.querySelector('[data-card="'+id+'"]'); if(c&&curView==="vToday") c.scrollIntoView({behavior:"smooth",block:"start"}); },30); } primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; tbPick=id; focusTick(); }
