@@ -151,7 +151,7 @@ h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
 .ytb svg{width:18px;height:18px}
 .sumline{font-size:.82rem;color:var(--sub);display:flex;gap:6px 14px;flex-wrap:wrap}
 .sumline b{color:var(--ink);font-variant-numeric:tabular-nums}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.tabs{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
 .tabs button{border:0;background:transparent;border-radius:10px;min-height:46px;color:var(--sub);font-weight:500}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--accent);font-weight:700;box-shadow:0 1px 3px #0001}
 .sec{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;margin:10px 2px 2px}
@@ -244,7 +244,9 @@ body.lock .tabbar,body.lock .pbar{visibility:hidden}
 .kctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
 .kctl button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:1.05rem}
 .kctl #kPlay{background:var(--accent);color:var(--accent-ink);border:0;font-size:1.4rem}
-#reader,#webv{position:fixed}.asc{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--card,#1b2147) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:99px;padding:5px;box-shadow:0 6px 20px #0004;z-index:5}.asc button{border:0;font:inherit;font-weight:700;cursor:pointer;border-radius:99px;min-height:44px}.ascGo{background:var(--accent);color:var(--accent-ink);padding:0 16px;font-size:.95rem}.asc.on .ascGo{background:var(--soft);color:var(--ink,inherit)}.ascS{width:40px;background:var(--soft);color:var(--ink,inherit);font-size:1.1rem}.ascV{min-width:2.6em;text-align:center;font-size:.8rem;color:var(--sub)}.asc:not(.on) .ascS,.asc:not(.on) .ascV{display:none}.vf{display:flex;gap:4px;background:var(--soft);border-radius:99px;padding:4px;margin:4px auto 10px;width:max-content;max-width:100%}.vf button{border:0;background:transparent;color:var(--sub);font:inherit;font-weight:700;font-size:.9rem;min-height:40px;padding:0 12px;border-radius:99px;display:flex;align-items:center;gap:6px;cursor:pointer}.vf button b{font-size:.8rem;font-weight:700;opacity:.8}.vf button[aria-pressed="true"]{background:var(--card);color:var(--ink,inherit);box-shadow:0 1px 4px #0003}.vfDone{text-align:center;color:var(--sub);margin:18px 0}.wk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px;margin:10px 0}.wk summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;font-weight:700}.wk summary::-webkit-details-marker{display:none}.wkNow{flex:1;min-width:0;font-weight:500;font-size:.85rem;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkSw{flex-shrink:0;border:1px solid var(--line);background:var(--soft);color:var(--ink,inherit);border-radius:99px;font:inherit;font-size:.8rem;font-weight:700;padding:6px 12px;min-height:36px}.wkSw.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}.wkList{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:2px}.wkList li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:6px 8px;border-radius:10px;font-size:.9rem}.wkList li b{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:700}.wkList li.now{background:var(--soft)}.wkList li.now b{color:var(--accent)}.wkList li.away span{color:var(--sub)}.wkNote{font-size:.78rem;color:var(--sub);margin:0 0 10px}#rvid video{width:100%;flex:1;min-height:0;background:#000;border-radius:14px;object-fit:contain}.rvMsg{margin:8px 0 0;font-size:.85rem;color:var(--sub);text-align:center;min-height:1.2em}.rvctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rvctl button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink,inherit);font:inherit;font-weight:700;font-size:.92rem}.rvctl button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}.plog{margin-top:4px;border-top:1px solid var(--line);padding-top:6px}.plog summary{cursor:pointer;list-style:none;font-size:.9rem;color:var(--sub);padding:6px 0}.plog summary::-webkit-details-marker{display:none}.plog summary b{color:var(--ink,inherit)}.plog ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.plog li{display:grid;grid-template-columns:46px 1fr auto;gap:8px;font-size:.85rem;padding:4px 2px}.plog li span:first-child,.plog li span:last-child{color:var(--sub);font-variant-numeric:tabular-nums}.plogNone{font-size:.8rem;color:var(--sub);margin:6px 0 0}a.ytlist{display:flex;align-items:center;justify-content:center;text-decoration:none}.utat{width:100%;min-height:48px;margin-top:8px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink,inherit);font:inherit;font-weight:700}.rdEnd{display:flex;gap:10px;margin:26px 0 10px}.rdEnd button{min-height:56px;border-radius:16px;font:inherit;font-weight:700;font-size:1.02rem;border:0;cursor:pointer}.rdCnt{flex:1;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;gap:10px}.rdCnt b{background:color-mix(in srgb,var(--accent-ink) 18%,transparent);border-radius:99px;padding:2px 10px;font-size:.95rem}.rdCnt.hit{transform:scale(.97);filter:brightness(1.15)}.rdTop{background:var(--soft);color:var(--ink,inherit);padding:0 16px}/* 2026-12-07 本人「閉じるボタンがなくなった」：読む画面の中だけが流れるようにして、上のボタンはいつも見える */
+#reader,#webv{position:fixed}.asc{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--card,#1b2147) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:99px;padding:5px;box-shadow:0 6px 20px #0004;z-index:5}.asc button{border:0;font:inherit;font-weight:700;cursor:pointer;border-radius:99px;min-height:44px}.ascGo{background:var(--accent);color:var(--accent-ink);padding:0 16px;font-size:.95rem}.asc.on .ascGo{background:var(--soft);color:var(--ink,inherit)}.ascS{width:40px;background:var(--soft);color:var(--ink,inherit);font-size:1.1rem}.ascV{min-width:2.6em;text-align:center;font-size:.8rem;color:var(--sub)}.asc:not(.on) .ascS,.asc:not(.on) .ascV{display:none}.vf{display:flex;gap:4px;background:var(--soft);border-radius:99px;padding:4px;margin:4px auto 10px;width:max-content;max-width:100%}.vf button{border:0;background:transparent;color:var(--sub);font:inherit;font-weight:700;font-size:.9rem;min-height:40px;padding:0 12px;border-radius:99px;display:flex;align-items:center;gap:6px;cursor:pointer}.vf button b{font-size:.8rem;font-weight:700;opacity:.8}.vf button[aria-pressed="true"]{background:var(--card);color:var(--ink,inherit);box-shadow:0 1px 4px #0003}.vfDone{text-align:center;color:var(--sub);margin:18px 0}.wk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px;margin:10px 0}.wk summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;font-weight:700}.wk summary::-webkit-details-marker{display:none}.wkNow{flex:1;min-width:0;font-weight:500;font-size:.85rem;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkSw{flex-shrink:0;border:1px solid var(--line);background:var(--soft);color:var(--ink,inherit);border-radius:99px;font:inherit;font-size:.8rem;font-weight:700;padding:6px 12px;min-height:36px}.wkSw.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}.wkList{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:2px}.wkList li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:6px 8px;border-radius:10px;font-size:.9rem}.wkList li b{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:700}.wkList li.now{background:var(--soft)}.wkList li.now b{color:var(--accent)}.wkList li.away span{color:var(--sub)}.wkNote{font-size:.78rem;color:var(--sub);margin:0 0 10px}#rvid video{width:100%;flex:1;min-height:0;background:#000;border-radius:14px;object-fit:contain}.rvMsg{margin:8px 0 0;font-size:.85rem;color:var(--sub);text-align:center;min-height:1.2em}.rvctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rvctl button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink,inherit);font:inherit;font-weight:700;font-size:.92rem}.rvctl button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}.plog{margin-top:4px;border-top:1px solid var(--line);padding-top:6px}.plog summary{cursor:pointer;list-style:none;font-size:.9rem;color:var(--sub);padding:6px 0}.plog summary::-webkit-details-marker{display:none}.plog summary b{color:var(--ink,inherit)}.plog ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.plog li{display:grid;grid-template-columns:46px 1fr auto;gap:8px;font-size:.85rem;padding:4px 2px}.plog li span:first-child,.plog li span:last-child{color:var(--sub);font-variant-numeric:tabular-nums}.plogNone{font-size:.8rem;color:var(--sub);margin:6px 0 0}.acts a.ytlist{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:52px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem;padding:0 12px;text-align:center;line-height:1.3;box-sizing:border-box}.utat{width:100%;min-height:48px;margin-top:8px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink,inherit);font:inherit;font-weight:700}.itm{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 4px}.itmRing{position:relative;width:min(64vw,240px);aspect-ratio:1;touch-action:none;cursor:grab}.itm.dial .itmRing .pg{stroke-width:10;transition:none}.itmHint{margin:-4px 0 0;font-size:.75rem;color:var(--sub)}.itmRing svg{width:100%;height:100%;transform:rotate(-90deg)}.itmRing .tr{fill:none;stroke:var(--soft);stroke-width:7}.itmRing .pg{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .6s}.itmNum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.itmNum b{font-size:clamp(2.4rem,12vw,3.4rem);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em}.itmNum small{font-size:.82rem;color:var(--sub)}.itm.run .itmNum b{color:var(--accent)}.itmBtns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;width:100%}.itmBtns button{min-height:56px;border-radius:16px;border:0;font:inherit;font-weight:700;font-size:1.05rem}.itGo{background:var(--accent);color:var(--accent-ink)}.itDone{background:var(--soft);color:var(--ink,inherit)}.itmOpts{display:grid;grid-template-columns:.8fr 1.2fr 1.4fr .8fr;gap:6px;width:100%}.itmOpts button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink,inherit);font:inherit;font-size:.8rem;font-weight:700;padding:0 4px}.itRead{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700}.itmUsual{margin:0;font-size:.8rem;color:var(--sub)}.fcring{touch-action:none}
+/* 2026-12-08 本人「全画面のタイマーが横にずれる」：横には動かないようにし、上のボタンは画面の幅に収める */
+.fs{overflow-x:hidden;overscroll-behavior:contain}#focus{touch-action:pan-y}#focus .fhead{flex-wrap:wrap;justify-content:flex-end;gap:6px}#focus .fhead #fcName{flex:1 1 100%;min-width:0}#focus .fhead .fx{font-size:.82rem;padding:6px 10px;min-height:40px;white-space:nowrap}.rdEnd{display:flex;gap:10px;margin:26px 0 10px}.rdEnd button{min-height:56px;border-radius:16px;font:inherit;font-weight:700;font-size:1.02rem;border:0;cursor:pointer}.rdCnt{flex:1;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;gap:10px}.rdCnt b{background:color-mix(in srgb,var(--accent-ink) 18%,transparent);border-radius:99px;padding:2px 10px;font-size:.95rem}.rdCnt.hit{transform:scale(.97);filter:brightness(1.15)}.rdTop{background:var(--soft);color:var(--ink,inherit);padding:0 16px}/* 2026-12-07 本人「閉じるボタンがなくなった」：読む画面の中だけが流れるようにして、上のボタンはいつも見える */
 .fs > .fhead{position:sticky;top:0;z-index:4;background:var(--bg);flex-shrink:0}#reader{overflow:hidden}
 .rdbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:110px}
 .rdbody .read{font-size:1.08rem}
@@ -327,6 +329,7 @@ details.box[open]>summary::after{content:"－"}
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabFixed" aria-selected="false">決まった時間 (<span id="cFixed">23</span>)</button>
     <button type="button" role="tab" id="tabFlex" aria-selected="true">好きな時間に (<span id="cFlex">18</span>)</button>
+    <button type="button" role="tab" id="tabBody" aria-selected="false">体 (<span id="cBody">2</span>)</button>
   </div>
   <div class="list" id="list"></div>
   <button class="ghost" id="allDayBtn" type="button">寝る前の詞章のほかは、ぜんぶできたにする</button>
@@ -406,7 +409,7 @@ details.box[open]>summary::after{content:"－"}
     <div class="fhead"><span id="fcName"></span><button class="fx" id="fcBell" type="button">🔔 鈴を鳴らす</button><button class="fx" id="fcIos" type="button">📱 iPhoneでも：オフ</button><button class="fx" id="fcMin" type="button">⌄ ちいさく</button></div>
     <div class="fcbody">
       <div class="fcring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tr"/><circle cx="60" cy="60" r="52" class="pg" id="fcArc" pathLength="100" stroke-dasharray="0 100"/></svg>
-        <button class="fcnum" id="fcNum" type="button" aria-label="時間を変える"><b id="fcLeft">00:00</b><small id="fcSub"></small><small class="fchint" id="fcHint">数字を押すと時間を変えられます</small></button></div>
+        <button class="fcnum" id="fcNum" type="button" aria-label="時間を変える"><b id="fcLeft">00:00</b><small id="fcSub"></small><small class="fchint" id="fcHint">円をなぞると時間を合わせられます</small></button></div>
       <div class="fcadj" id="fcAdj" aria-label="残り時間を変える" hidden><button type="button" data-m="-5">−5分</button><button type="button" data-m="-1">−1分</button><button type="button" data-m="1">＋1分</button><button type="button" data-m="5">＋5分</button></div>
       <p class="fcmsg" id="fcMsg" hidden>おつかれさまでした 🙏</p>
       <p class="fcnote" id="fcNote"></p>
@@ -482,9 +485,9 @@ const TANTO = {id:"tanto", name:"站樁功（気功）", amount:"5分", min:5, s
 // yt＝YouTubeリンク（シバのアカウント＝YouTubeプレミアムで開く）
 const FLEX = [
   // 太極拳・老六路（湯河原の信子先生に習った型）。気功のあとに（2026-12-06 本人から。宿題の41項目には入らない自分の修行）
-  {id:"taichi", name:"太極拳（老六路）", amount:"2回（7分の型×2・気功のあとに）", min:15, am:true, extra:true, goalId:"taichi"},
+  {id:"taichi", name:"太極拳（老六路）", amount:"2回（7分の型×2・気功のあとに）", min:15, am:true, extra:true, goalId:"taichi", body:true},
   // 腎回し15分（腎臓の腎）。毎日（2026-12-06 本人から）
-  {id:"jin", name:"腎回し", amount:"15分（気功のあとに）", min:15, am:true, extra:true, goalId:"jin"},
+  {id:"jin", name:"腎回し", amount:"15分（気功のあとに）", min:15, am:true, extra:true, goalId:"jin", body:true},
   // 朝の瞑想はボタンにしない（四無量心・慈悲の瞑想のあとに延長でやる。2026-11-29 本人から）
   {id:"maitri", name:"Maitri", amount:"1回（7分6秒）", min:7, am:true, au:"songs/k32.mp4", yt:"https://www.youtube.com/watch?v=pLkjFdJBTwQ"},
   {id:"siddhartha", name:"シッダールタ", amount:"1回（5分51秒）", min:6, am:true, au:"songs/k23.mp4", yt:"https://www.youtube.com/watch?v=2c3IJaf6bhs"},
@@ -739,6 +742,35 @@ function cntHtml(it){
 // 回数を数字で入れる（108回など。2026-11-30 本人の希望）
 // 分の項目も数字で入れられるように。よく使う量は1回押すだけ（2026-12-04 本人「時間の入力をやりやすく」）
 // 2026-12-06 本人「途中の時間を入れる所、もっと直感的に」：大きな数字を −／＋ で変えるか、つまみを横に動かす。入れるボタンは無し（動かすとすぐ保存）
+function itmHtml(it,u){ const g=goal(it), id=it.id, rk=readKey(it);
+  return `<div class="itm" data-itm="${id}"><div class="itmRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tr"/><circle cx="60" cy="60" r="52" class="pg" data-itarc pathLength="100" stroke-dasharray="0 100"/></svg><div class="itmNum"><b data-itleft>--:--</b><small data-itsub>目標 ${dur(g.n)}</small></div></div><p class="itmHint">円を指でなぞると、時間を合わせられます（0まで戻すと最初から）</p>
+  <div class="itmBtns"><button type="button" class="itGo" data-act="itgo" data-id="${id}">▶ はじめる</button><button type="button" class="itDone" data-act="chk" data-id="${id}">✓ できた</button></div>
+  <div class="itmOpts"><button type="button" data-act="itadj" data-k="-5" data-id="${id}">−5分</button><button type="button" data-act="itbell" data-id="${id}">${bellOn?"🔔 鈴あり":"🔕 鈴なし"}</button><button type="button" data-act="itios" data-id="${id}">📱 iPhoneでも：${iosOn()?"オン":"オフ"}</button><button type="button" data-act="itadj" data-k="5" data-id="${id}">＋5分</button></div>
+  ${rk?`<button class="itRead" data-act="read" data-id="${rk}" type="button">📖 大きく読む</button>`:""}${u!=null?`<p class="itmUsual">いつもは ${fmt(u)} ごろ</p>`:""}</div>`; }
+// 2026-12-08 本人「円をぐるっと回して時間を戻したり調整したい。リセットは押し間違えない所に」：丸い時計を指でなぞると、その位置の分数に合わせる（1分きざみ）。0まで戻せば最初から
+(function(){ let drag=null;
+  const ang=(ring,x,y)=>{ const r=ring.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let a=Math.atan2(x-cx, -(y-cy)); if(a<0) a+=Math.PI*2; return a/(Math.PI*2); };
+  const apply=(el,f)=>{ const id=el.dataset.itm, it=ITEM.get(id); if(!it) return; const g=goal(it); let v=Math.round(f*g.n); if(drag&&drag.last!=null){ if(drag.last>g.n*0.8 && v<g.n*0.2) v=g.n; if(drag.last<g.n*0.2 && v>g.n*0.8) v=0; } drag.last=v;
+    const t=tm[id]||(tm[id]={acc:0,run:null}); t.acc=v; if(t.run) t.run=Date.now(); el.querySelector("[data-itleft]").textContent=fmtMS((g.n-v)*60); el.querySelector("[data-itsub]").textContent="やった時間 "+v+"分 / "+g.n+"分"; el.querySelector("[data-itarc]").setAttribute("stroke-dasharray",(v/g.n*100)+" 100"); };
+  document.addEventListener("pointerdown",e=>{ const ring=e.target.closest&&e.target.closest(".itmRing"); if(!ring) return; const el=ring.closest("[data-itm]"); drag={ring,el,last:null,moved:false,sx:e.clientX,sy:e.clientY}; try{ ring.setPointerCapture(e.pointerId); }catch(_){} });
+  document.addEventListener("pointermove",e=>{ if(!drag) return; if(!drag.moved && Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6) return; drag.moved=true; drag.el.classList.add("dial"); apply(drag.el, ang(drag.ring,e.clientX,e.clientY)); e.preventDefault(); },{passive:false});
+  const end=()=>{ if(!drag) return; const d=drag; drag=null; d.el.classList.remove("dial"); if(d.moved){ const id=d.el.dataset.itm; const g=goal(ITEM.get(id)); if(done.has(id) && (tm[id]?.acc||0)<g.n){ done.delete(id); delete stamp[id]; } save(); render(); try{ tauSync(); }catch(_){} setTimeout(itmTick,0); } };
+  document.addEventListener("pointerup",end); document.addEventListener("pointercancel",end); })();
+// 全画面のタイマーの円も、指でなぞって時間を合わせられる（2026-12-08 本人：全画面の円にも）
+(function(){ let d=null, block=false;
+  const ang=(ring,x,y)=>{ const r=ring.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let a=Math.atan2(x-cx, -(y-cy)); if(a<0) a+=Math.PI*2; return a/(Math.PI*2); };
+  document.addEventListener("pointerdown",e=>{ const ring=e.target.closest&&e.target.closest(".fcring"); if(!ring||!focusId) return; d={ring,sx:e.clientX,sy:e.clientY,moved:false,last:null}; });
+  document.addEventListener("pointermove",e=>{ if(!d) return; if(!d.moved && Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8) return; d.moved=true; e.preventDefault();
+    const id=focusId, it=ITEM.get(id); if(!it) return; const g=goal(it); let v=Math.round(ang(d.ring,e.clientX,e.clientY)*g.n); if(d.last!=null){ if(d.last>g.n*0.8&&v<g.n*0.2) v=g.n; if(d.last<g.n*0.2&&v>g.n*0.8) v=0; } d.last=v;
+    const t=tm[id]||(tm[id]={acc:0,run:null}); t.acc=v; if(t.run) t.run=Date.now(); focusTick(); },{passive:false});
+  const end=()=>{ if(!d) return; const m=d.moved; d=null; if(m){ block=true; setTimeout(()=>block=false,350); const id=focusId; const g=goal(ITEM.get(id)); if(done.has(id)&&(tm[id]?.acc||0)<g.n){ done.delete(id); delete stamp[id]; } save(); render(); try{ tauSync(); }catch(_){} } };
+  document.addEventListener("pointerup",end); document.addEventListener("pointercancel",end);
+  document.addEventListener("click",e=>{ if(block && e.target.closest&&e.target.closest(".fcring")){ e.stopPropagation(); e.preventDefault(); } },true); })();
+function itmTick(){ document.querySelectorAll("[data-itm]").forEach(el=>{ const id=el.dataset.itm, it=ITEM.get(id); if(!it) return; const g=goal(it), e=elapsed(id), run=!!(tm[id]&&tm[id].run), ov=e>=g.n;
+  if(el.classList.contains("dial")) return; el.querySelector("[data-itleft]").textContent = ov? "+"+fmtMS((e-g.n)*60) : fmtMS((g.n-e)*60);
+  el.querySelector("[data-itsub]").textContent = ov? "目標 "+dur(g.n)+" をこえました" : (run? "目標 "+dur(g.n) : (e>0.01? "ひと休み中・目標 "+dur(g.n) : "目標 "+dur(g.n)));
+  el.querySelector("[data-itarc]").setAttribute("stroke-dasharray",Math.max(0,Math.min(100,e/g.n*100))+" 100");
+  const b=el.querySelector(".itGo"); b.textContent = run? "⏸ ひと休み" : (e>0.01? "▶ つづける" : "▶ はじめる"); el.classList.toggle("run",run); }); }
 function numHtml(it){ const g=goal(it); if(g.n<=1) return ""; const p=progress(it.id), isMin=g.u==="分";
   const st = isMin? (g.n>=30?5:1) : (g.n>21?10:1);
   return `<div class="numwrap"><div class="nlab">途中までやった${isMin?"時間":"回数"}</div>
@@ -813,13 +845,15 @@ function cardHtml(it, curId){
   const tBtn = (!isD&&!isS&&it.min&&!it.gpl&&!it.pl&&it.id!=="uta")? `<button class="go" data-act="timer" data-id="${it.id}" type="button">${tOn?"⏱ 計測中（下のバー）":"⏱ "+dur(goal(it).u==="分"?goal(it).n:it.min)+"タイマー"}</button>`:"";
   /* 2026-12-07 本人「歌は大きく読むではなく歌のメニューに飛べる？」 */ const rBtn = it.id==="uta"? `<button class="go${tBtn?" alt":""}" data-act="timer" data-id="uta" type="button">♪ 歌のメニューへ</button>` : readKey(it)? `<button class="go${tBtn?" alt":""}" data-act="read" data-id="${readKey(it)}" type="button">📖 大きく読む</button>`:"";
   const topBtns = (tBtn||rBtn)? `<div class="dtop">${tBtn}${rBtn}</div>`:"";
+  // 2026-12-08 本人「途中の時間の所は使っていないので、そこを時計（全画面と同じ形）に。iPhoneのアラームのボタンもこの中に」
+  const useItm = !isD && !isS && goal(it).u==="分" && !it.gpl && !it.pl && it.id!=="uta";
   return `<div class="card${isD?" done":""}${isS?" skip":""}${openId===it.id?" open":""}${curId===it.id?" cur":""}" data-card="${it.id}" data-sec="${it.fixed?"x":it.am?"am":"pm"}">
     <div class="row">
       <button class="chk" data-act="chk" data-id="${it.id}" type="button" aria-label="${isD?"済をはずす":"済にする"}"><i>${IC_CHK}</i></button>
       <button class="main" data-act="open" data-id="${it.id}" type="button" aria-expanded="${openId===it.id}"><span class="dot" style="background:${COLOR(it)}"></span><span class="nm">${esc(it.name)}${sub?`<small>${sub}</small>`:""}</span>${readKey(it)?'<span class="rbadge">読む</span>':""}${it.id==="f05_0"?'<span class="rbadge">馬歩</span>':""}</button>
       ${cntHtml(it)}
     </div>
-    <div class="det">${topBtns}<p>${info}</p>${numHtml(it)}${it.grp==="kyogaku"?kpHtml():""}<div class="acts">${acts}</div>${it.pl?songsHtml():""}</div>
+    <div class="det">${useItm? itmHtml(it,u) : topBtns+`<p>${info}</p>`+numHtml(it)}${it.grp==="kyogaku"?kpHtml():""}<div class="acts">${acts}</div>${it.pl?songsHtml():""}</div>
   </div>`;
 }
 
@@ -845,10 +879,10 @@ function render(){
   $("sLeft").textContent=dur(seq.reduce((a,s)=>a+s.min,0)); try{ wkRender(); }catch(_){}
   { const sp=Math.round(durTotal(durM)); $("sSpent").textContent=dur(sp||0); const st=Object.values(stamp).filter(v=>v!=null); $("sLast").textContent=st.length? fmt(Math.max(...st)) : "--:--"; } $("sEnd").textContent=seq.length? fmt(end):"済";
   $("cFixed").textContent=FIXED.length; $("cFlex").textContent=GROUPS.size;
-  $("tabFixed").setAttribute("aria-selected",tab==="fixed"); $("tabFlex").setAttribute("aria-selected",tab==="flex");
+  $("tabFixed").setAttribute("aria-selected",tab==="fixed"); $("tabFlex").setAttribute("aria-selected",tab==="flex"); $("tabBody").setAttribute("aria-selected",tab==="body"); $("cBody").textContent=FLEX.filter(f=>f.body).length;
   const cur=first? first.id:null; let h="";
   // 2026-12-06 本人「未達のみ表示と完了含む表示」：のこりだけ／ぜんぶ を切りかえ（端末に覚える）
-  const pool = tab==="fixed"? FIXED : FLEX, nAll=pool.length, nLeft=pool.filter(f=>!done.has(f.id)).length;
+  const pool = tab==="fixed"? FIXED : tab==="body"? FLEX.filter(f=>f.body) : FLEX.filter(f=>!f.body), nAll=pool.length, nLeft=pool.filter(f=>!done.has(f.id)).length;
   // 2026-12-07 本人「やり途中（時間・回数が途中）のものだけのタブも」
   const isMid = it => !done.has(it.id) && ((tm[it.id]&&(tm[it.id].run||elapsed(it.id)>0.05)) || (cnt[it.id]||0)>0);
   const nMid = pool.filter(isMid).length;
@@ -864,9 +898,11 @@ function render(){
       h+=items.filter(show).map(it=>cardHtml(it,cur)).join("");
     });
   } else {
-    const L=learned(FLEX).filter(show), am=L.filter(f=>f.am), pm=L.filter(f=>!f.am);
+    // 2026-12-08 本人「老六路と腎回しだけ別のタブに」：体の修行は「体」タブへ
+    const L=learned(FLEX).filter(f=> tab==="body"? f.body : !f.body).filter(show), am=tab==="body"? L : L.filter(f=>f.am), pm=tab==="body"? [] : L.filter(f=>!f.am);
     if(!midOnly) h+=`<p class="dhint">長押ししたまま上下に動かすと、並べかえられます</p>`;
-    if(am.length||!midOnly) h+=`<div class="sec">朝<span style="font-weight:500;font-size:.85rem">（11時までに）</span></div>`+am.map(it=>cardHtml(it,cur)).join("");
+    if(tab==="body") h+=`<div class="sec">体の修行<span style="font-weight:500;font-size:.85rem">（2/14まで毎日）</span></div>`+am.map(it=>cardHtml(it,cur)).join("");
+    else if(am.length||!midOnly) h+=`<div class="sec">朝<span style="font-weight:500;font-size:.85rem">（11時までに）</span></div>`+am.map(it=>cardHtml(it,cur)).join("");
     if(pm.length||(!hideDone&&!midOnly)) h+=`<div class="sec">夕方・夜</div>`+pm.map(it=>cardHtml(it,cur)).join("");
   }
   $("list").innerHTML=h;
@@ -921,6 +957,10 @@ $("list").addEventListener("click",e=>{
   if(act==="chk"){ setDone(id, !done.has(id)); }
   else if(act==="inc"){ const g=goal(ITEM.get(id)); if(done.has(id)||g.n>21){ openId=id; render(); return; } const c=(cnt[id]||0)+1; cnt[id]=c; if(c>=g.n) setDone(id,true); }
   else if(act==="setn"||act==="addn"){ const g=goal(ITEM.get(id)); const inp=document.querySelector('input[data-n="'+id+'"]'); let v= act==="setn"? parseInt(inp&&inp.value,10) : b.dataset.k==="all"? g.n : Math.round(progress(id))+(+b.dataset.k); if(!isFinite(v)||v<0) v=0; v=Math.min(v,g.n); if(done.has(id)&&v<g.n){ done.delete(id); delete stamp[id]; } if(g.u==="分") tm[id]={acc:v,run:null}; else cnt[id]=v; if(v>=g.n) setDone(id,true); }
+  else if(act==="itgo"){ if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(t.run){ t.acc=elapsed(id); t.run=null; save(); render(); try{ tauSync(); }catch(_){} } else { t.run=Date.now(); save(); render(); tbStart(id); } setTimeout(itmTick,0); return; }
+  else if(act==="itadj"){ const t=tm[id]||(tm[id]={acc:0,run:null}); const e=elapsed(id); const nv=Math.max(0,e+(+b.dataset.k)); if(t.run){ t.run=Date.now(); } t.acc=nv; save(); render(); try{ tauSync(); }catch(_){} setTimeout(itmTick,0); return; }
+  else if(act==="itbell"){ $("fcBell").click(); render(); return; }
+  else if(act==="itios"){ $("fcIos").click(); render(); return; }
   else if(act==="timer"){ if(id==="uta"){ showView("vSong"); return; } if((id==="mabu"||id==="tanto")&&done.has(id)){ done.delete(id); delete stamp[id]; tm[id]={acc:0,run:null}; } if(done.has(id)) return; const t=tm[id]||(tm[id]={acc:0,run:null}); if(!t.run) t.run=Date.now(); save(); render(); tbStart(id); return; }
   else if(act==="all"){ (GROUPS.get(b.dataset.grp)||[]).forEach(x=>setDone(x,true)); }
   else if(act==="skip"){ skipped.add(id); openId=null; }
@@ -931,6 +971,7 @@ $("list").addEventListener("click",e=>{
 });
 $("tabFixed").addEventListener("click",()=>{ tab="fixed"; setJ("shugyo-tab",tab); openId=null; render(); });
 $("tabFlex").addEventListener("click",()=>{ tab="flex"; setJ("shugyo-tab",tab); openId=null; render(); });
+$("tabBody").addEventListener("click",()=>{ tab="body"; setJ("shugyo-tab",tab); openId=null; render(); });
 // 「今これ」の右上：音声つきは ▶ 流す、時間の修行は ⏱ タイマー（2026-12-05 本人「飛ばすの上に音を出せるもの・アラーム」）
 // 今これに「文章を読む」（2026-12-05 本人「瞑想系も読めるように」）
 function nowReadUi(it){ const r=$("nowRead"); const k=it&&!done.has(it.id)? readKey(it) : null; r.hidden=!k; r.dataset.id=k||""; }
@@ -1142,7 +1183,7 @@ setTimeout(iosUi,500);
 // 2026-12-08 本人「今これを押したら、その修行のカードへ」：今これの名前の所を押すと、一覧のそのカードを開いてそこへ移る
 let NOW_ID=null;
 document.addEventListener("click",e=>{ const n=e.target.closest&&e.target.closest("#nowName,#nowLabel,#nowAmount"); if(!n||!NOW_ID) return; const it=ITEM.get(NOW_ID); if(!it) return;
-  const want=it.fixed?"fixed":"flex"; if(tab!==want){ tab=want; setJ("shugyo-tab",tab); } midOnly=false; openId=NOW_ID; render();
+  const want=it.fixed?"fixed":it.body?"body":"flex"; if(tab!==want){ tab=want; setJ("shugyo-tab",tab); } midOnly=false; openId=NOW_ID; render();
   setTimeout(()=>{ const c=document.querySelector('[data-card="'+NOW_ID+'"]'); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },60); });
 function rdCntKey(){ const it=rdItem&&ITEM.get(rdItem); if(!it) return null; return goal(it).u==="回"? rdItem : rdItem+":rd"; }
 function rdEndHtml(){ const k=rdCntKey(); const it=rdItem&&ITEM.get(rdItem); const n=k? (cnt[k]||0) : (window._rdN||0); const g=it&&goal(it).u==="回"? goal(it).n : 0;
@@ -1232,7 +1273,7 @@ function gyakuFinish(){ const t=tm.gyakuten; if(!t||!t.run||done.has("gyakuten")
   const key=d.getHours()<4? T : addDay(T,1); const sl=getJ("shugyo-sleep-"+key,{})||{}; sl.bed=fmt(d.getHours()*60+d.getMinutes()); setJ("shugyo-sleep-"+key,sl);
   save(); render(); }
 function focusTick(){
-  try{ gyakuFinish(); }catch(_){}
+  try{ gyakuFinish(); }catch(_){} try{ itmTick(); }catch(_){}
   const id=focusId && ITEM.get(focusId)? focusId : runningId(); const chip=$("fchip");
   if(!id){ chip.hidden=true; tbUpdate(null); return; }
   const g=goal(ITEM.get(id)), e=done.has(id)? g.n : elapsed(id), left=(g.n-e)*60, run=!!(tm[id]&&tm[id].run)&&!done.has(id);
@@ -1256,12 +1297,15 @@ function overSec(id){ const t=tm[id]; if(!t||!ITEM.get(id)) return 0; return Mat
 let tbMsgT=null;
 // 2026-12-07 本人「YouTubeやアーカイブを見ている時に鈴が鳴らない」：iPhoneのショートカット「修行タイマー」で、時計アプリのタイマーも同じ分数でかける（YouTubeの上でも必ず鳴る）
 function iosOn(){ try{ return localStorage.getItem("navi-iostimer")==="1"; }catch(e){ return false; } }
-function iosUi(){ const b=$("fcIos"); if(b) b.textContent="📱 iPhoneでも："+(iosOn()?"オン":"オフ"); }
+function iosUi(){ const b=$("fcIos"); if(b) b.textContent="📱 iPhone："+(iosOn()?"オン":"オフ"); }
 function iosTimer(id){ if(!iosOn()) return; const it=ITEM.get(id); if(!it) return; const g=goal(it); if(g.u!=="分") return; const m=Math.max(1,Math.round(g.n-elapsed(id))); try{ location.href="shortcuts://run-shortcut?name="+encodeURIComponent("修行タイマー")+"&input=text&text="+m; }catch(e){} }
-function tbStart(id){ setTimeout(()=>iosTimer(id),300); primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; tbPick=id; focusTick(); }
+function tbStart(id){ setTimeout(()=>iosTimer(id),300);
+  // タイマーを始めたら、一覧のそのカードを開いて時計を見せる
+  if(ITEM.get(id) && !ITEM.get(id).sub && openId!==id){ const it=ITEM.get(id), want=it.fixed?"fixed":it.body?"body":"flex"; if(tab!==want){ tab=want; setJ("shugyo-tab",tab); } openId=id; setTimeout(()=>{ render(); const c=document.querySelector('[data-card="'+id+'"]'); if(c&&curView==="vToday") c.scrollIntoView({behavior:"smooth",block:"start"}); },30); } primeBell(); tauSync(); setTimeout(()=>tauSync(),50); try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume&&AC.resume(); }catch(e){} focusId=id; tbPick=id; focusTick(); }
 function tbUpdate(rid){ const bar=$("tbar"); if(!bar) return;
   if(tbMsgT) return;
-  if(!rid || !$("focus").hidden){ bar.hidden=true; document.body.classList.remove("tbon"); return; }
+  // 2026-12-08 本人「下のバーにタイマーを出すと気づかない。カードの中（アコーディオン）に全部まとめて」：下のバーは出さない
+  if(true || !rid || !$("focus").hidden){ bar.hidden=true; document.body.classList.remove("tbon"); return; }
   const it=ITEM.get(rid), g=goal(it), e=elapsed(rid), r=!!(tm[rid]&&tm[rid].run), ov=e>=g.n;
   bar.hidden=false; document.body.classList.add("tbon"); bar.classList.toggle("up", !$("pbar").hidden); bar.dataset.id=rid;
   $("tbDot").className="tdot"+(r?"":" off"); $("tbName").textContent=it.name+(ov? "　🔔 目標 "+dur(g.n)+" をこえました" : r? "" : "　⏸ 止めています");
