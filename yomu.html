@@ -11,7 +11,7 @@ button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);bord
 .txt{padding:16px 18px 160px;max-width:38em;margin:0 auto}.txt h4{font-size:calc(var(--fs)*1.1);margin:1.4em 0 .6em;color:var(--accent)}
 .txt p{font-size:var(--fs);line-height:2.05;letter-spacing:.04em;margin:0 0 1.2em}.txt p.q{background:#ffffff0d;border-radius:12px;padding:10px 14px}
 .vs{transition:background .25s,opacity .25s;border-radius:4px}.on .vs.vdone{opacity:.5}
-.vs.vnow{background:rgba(255,214,64,.42);box-shadow:0 0 0 2px rgba(255,214,64,.25)}
+.vs.vnow{background:rgba(255,214,64,.42);box-shadow:0 0 0 2px rgba(255,214,64,.25)}.vs.vjust{background:rgba(255,214,64,.12)}.on .vs.vdone{opacity:.45}
 .bar{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:8px;z-index:6}
 .bar button{min-height:56px;border-radius:999px;padding:0 20px;box-shadow:0 6px 18px #0006}
 #vfBtn{background:#2fb36b;border-color:#2fb36b;color:#fff;font-size:1.05rem}#vfBtn.stop{background:#c0392b;border-color:#c0392b}
@@ -41,21 +41,22 @@ function openU(u){ const bt=BLOG[u]; if(!bt){ showList(); return; } vfStop(); cu
   $("txt").innerHTML=`<h4>${esc(bt.t)}</h4>`+bt.p.map(q=>typeof q==="object"? `<h4>${esc(q.h)}</h4>` : `<p${/\n/.test(q)&&q.split("\n").every(l=>l.length<44)?' class="q"':""}>${sp(q)}</p>`).join("")+`<p class="src">出典：ヨーガ・スクール・カイラスのブログ</p>`;
   $("txt").hidden=false; window.scrollTo(0,0); history.replaceState(null,"","?u="+encodeURIComponent(u));
   VF.sents=[...$("txt").querySelectorAll(".vs")]; VF.sents.forEach(s=>s._n=norm(s.textContent));
-  const last=LS.get("yomu-pos-"+u,null); if(last!=null&&VF.sents[last]){ show(last,true); msg("前回の続き（黄色の文）から読めます。",4000); } }
+  const last=LS.get("yomu-pos-"+u,null); if(last!=null&&last>=-1&&VF.sents[last+1]){ show(last,true); msg("前回の続き（黄色の文）から読めます。",4000); } }
 // ---- 声で追う ----
 const VF={on:false,rec:null,sents:[],cur:0,heard:"",base:""};
 const norm=s=>(s||"").replace(/[\s　、。，．,.!?！？「」『』（）()…・―ー〜~：:；;"'”“’‘\-]/g,"").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 function big(s){const a=new Map(); for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2); a.set(k,(a.get(k)||0)+1);} return a;}
 function score(t,x){const A=big(t),B=big(x); let h=0,n=0; A.forEach((c,k)=>{n+=c; if(B.has(k)) h+=Math.min(c,B.get(k));}); return n?h/n:0;}
-function show(i,scroll){ VF.sents.forEach((s,j)=>{s.classList.toggle("vnow",j===i); s.classList.toggle("vdone",j<i);}); VF.cur=i; if(curU) LS.set("yomu-pos-"+curU,i); const s=VF.sents[i]; if(s&&scroll!==false) s.scrollIntoView({block:"center",behavior:"smooth"}); }
-function match(){ const tail=norm(VF.heard).slice(-26); if(tail.length<4) return; let best=-1,bs=0; const f=Math.max(0,VF.cur-1), t=Math.min(VF.sents.length-1,VF.cur+8);
-  for(let j=f;j<=t;j++){ const x=VF.sents[j]._n+(VF.sents[j+1]?VF.sents[j+1]._n.slice(0,10):""); let sc=score(tail,x); if(j<VF.cur) sc*=.8; if(j>VF.cur+3) sc*=.85; if(sc>bs){bs=sc;best=j;} }
-  if(best>=0&&bs>=.34&&best!==VF.cur){ show(best); VF.heard=""; VF.base=""; } }
+// 2026-12-12 雄一さん「読み終えたところは薄く、次に読む文を今の黄色に」：VF.cur＝読み終えた文、その次の文を黄色で光らせる
+function show(i,scroll){ VF.sents.forEach((s,j)=>{s.classList.toggle("vnow",j===i+1); s.classList.toggle("vjust",j===i); s.classList.toggle("vdone",j<=i);}); VF.cur=i; if(curU) LS.set("yomu-pos-"+curU,i); const s=VF.sents[Math.min(i+1,VF.sents.length-1)]; if(s&&scroll!==false) s.scrollIntoView({block:"center",behavior:"smooth"}); }
+function match(){ const tail=norm(VF.heard).slice(-26); if(tail.length<4) return; let best=-1,bs=0; const f=Math.max(0,VF.cur), t=Math.min(VF.sents.length-1,VF.cur+8);
+  for(let j=f;j<=t;j++){ const x=VF.sents[j]._n+(VF.sents[j+1]?VF.sents[j+1]._n.slice(0,10):""); let sc=score(tail,x); if(j>VF.cur+4) sc*=.85; if(sc>bs){bs=sc;best=j;} }
+  if(best>=0&&bs>=.34&&best>VF.cur){ show(best); VF.heard=""; VF.base=""; } }
 function msg(t,ms){ const m=$("msg"); m.textContent=t; m.hidden=false; clearTimeout(m._t); m._t=setTimeout(()=>m.hidden=true,ms||6000); }
 let wl=null; async function wake(on){ try{ if(on&&navigator.wakeLock) wl=await navigator.wakeLock.request("screen"); else if(wl){ wl.release(); wl=null; } }catch(e){} }
 function vfStop(){ VF.on=false; try{VF.rec&&VF.rec.abort();}catch(e){} VF.rec=null; $("vfBtn").textContent="🎙 声で追う"; $("vfBtn").classList.remove("stop"); $("txt").classList.remove("on"); wake(false); }
 function vfStart(){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ msg("このブラウザでは声の聞き取りが使えません。iPhoneのSafariで開いてください。",9000); return; }
-  if(!VF.sents.length) return; if(!VF.sents.some(s=>s.classList.contains("vnow"))){ const mid=window.innerHeight*.35; let st=VF.sents.findIndex(s=>s.getBoundingClientRect().bottom>mid); show(st<0?0:st,false); }
+  if(!VF.sents.length) return; if(!VF.sents.some(s=>s.classList.contains("vnow"))){ const mid=window.innerHeight*.35; let st=VF.sents.findIndex(s=>s.getBoundingClientRect().bottom>mid); show((st<0?0:st)-1,false); }
   VF.on=true; VF.heard=""; VF.base=""; $("vfBtn").textContent="⏹ やめる"; $("vfBtn").classList.add("stop"); $("txt").classList.add("on"); wake(true);
   msg("黄色の文から読みはじめてください。つまずいたら、続きの文をタップするとそこから追います。");
   const go=()=>{ if(!VF.on) return; const r=new SR(); VF.rec=r; r.lang="ja-JP"; r.continuous=true; r.interimResults=true;
@@ -65,6 +66,6 @@ function vfStart(){ const SR=window.SpeechRecognition||window.webkitSpeechRecogn
     try{ r.start(); }catch(e){ setTimeout(go,600); } };
   go(); }
 $("vfBtn").onclick=()=>VF.on?vfStop():vfStart();
-$("txt").onclick=e=>{ const s=e.target.closest(".vs"); if(!s) return; const i=VF.sents.indexOf(s); if(i>=0){ VF.heard=""; VF.base=""; show(i,false); } };
+$("txt").onclick=e=>{ const s=e.target.closest(".vs"); if(!s) return; const i=VF.sents.indexOf(s); if(i>=0){ VF.heard=""; VF.base=""; show(i-1,false); } };
 const qu=new URLSearchParams(location.search).get("u"); if(qu&&BLOG[qu]) openU(qu); else showList();
 </script></body></html>
