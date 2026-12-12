@@ -50,7 +50,7 @@ const norm=s=>(s||"").replace(/[\s　、。，．,.!?！？「」『』（）()�
 function big(s){const a=new Map(); for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2); a.set(k,(a.get(k)||0)+1);} return a;}
 function score(t,x){const A=big(t),B=big(x); let h=0,n=0; A.forEach((c,k)=>{n+=c; if(B.has(k)) h+=Math.min(c,B.get(k));}); return n?h/n:0;}
 // 2026-12-12 雄一さん「読み終えたところは薄く、次に読む文を今の黄色に」：VF.cur＝読み終えた文、その次の文を黄色で光らせる
-function show(i,scroll){ VF.cut=VF.full.length; VF.sents.forEach((s,j)=>{s.classList.toggle("vnow",j===i+1); s.classList.toggle("vjust",j===i); s.classList.toggle("vdone",j<=i);}); VF.cur=i; if(curU) LS.set("yomu-pos-"+curU,i); const s=VF.sents[Math.min(i+1,VF.sents.length-1)]; if(s&&scroll!==false) s.scrollIntoView({block:"center",behavior:"smooth"}); }
+function show(i,scroll){ VF.cut=VF.full.length; VF.sents.forEach((s,j)=>{s.classList.toggle("vnow",j===i+1);  s.classList.toggle("vdone",j<=i);}); VF.cur=i; if(curU) LS.set("yomu-pos-"+curU,i); const s=VF.sents[Math.min(i+1,VF.sents.length-1)]; if(s&&scroll!==false) s.scrollIntoView({block:"center",behavior:"smooth"}); }
 function cov(h,x){ // 文の頭から順に、聞き取れたところまでの割合（前の文の言い回しが似ていても先走らないように）
   if(x.length<2) return h.includes(x)?1:0; const st=[0,1,2].map(i=>x.slice(i,i+2)).filter(q=>q.length===2); if(!st.some(q=>h.includes(q))) return 0;
   let p=0,hit=0,n=x.length-1; for(let i=0;i<n;i++){ const q=x.slice(i,i+2), f=h.indexOf(q,p); if(f>=0&&(hit===0||f-p<8)){ hit++; p=f+1; } } return hit/n; }
